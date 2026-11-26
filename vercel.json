@@ -1,0 +1,73 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "vite"
+    },
+    "api": {
+      "root": ".",
+      "runtime": "node",
+      "entrypoint": "server/dev-server.ts",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "relay",
+          "format": "url",
+          "env": "RELAY_URL"
+        }
+      ]
+    },
+    "docs": {
+      "root": "apps/docs",
+      "framework": "nextjs"
+    },
+    "relay": {
+      "root": "relay",
+      "runtime": "node",
+      "entrypoint": "src/main.ts"
+    },
+    "connector": {
+      "root": "connector",
+      "runtime": "container"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/.well-known/openmausbot/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/downloads/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/docs",
+      "destination": {
+        "service": "docs"
+      }
+    },
+    {
+      "source": "/docs/(.*)",
+      "destination": {
+        "service": "docs"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}
