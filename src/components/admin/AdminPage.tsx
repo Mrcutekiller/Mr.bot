@@ -5,7 +5,8 @@ import { cn } from "@/lib/cn";
 import { intlLocale, t } from "@/lib/i18n";
 import { formatUsd } from "@/lib/usage";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
-import { api, useStore } from "@/state/store";
+import { api } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 import { ActivitySection } from "../ActivitySection";
 import { Card, Segmented } from "../SettingsPrimitives";
@@ -99,7 +100,8 @@ function PaymentsList({ payments }: { payments: Payments }) {
 /** Everything an admin needs on one page: what the AI fleet and the month look like, the money plans made, who is
  * signed in, the license state, the bills, and the activity log underneath. */
 export function AdminPage() {
-  const { state, dispatch } = useStore();
+  const dispatch = useStoreDispatch();
+  const instances = useStoreSelector((s) => s.instances);
   const ownerOrAdmin = useOwnerOrAdmin();
   const back = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<Tab>("overview");
@@ -136,8 +138,8 @@ export function AdminPage() {
 
   if (ownerOrAdmin === false) return null;
 
-  const ready = state.instances.filter((instance) => instance.snapshot.state === "available").length;
-  const total = state.instances.length;
+  const ready = instances.filter((instance) => instance.snapshot.state === "available").length;
+  const total = instances.length;
   const turns = overview?.usage.total?.turns ?? 0;
   const cost = overview?.usage.total?.costUsd ?? null;
   const budget = overview?.usage.budget ?? null;
