@@ -1,17 +1,35 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from "react";
 import {
   BookOpen,
   Brain,
   CheckCircle2,
+  FileText,
   Lightbulb,
+  LoaderCircle,
   Mic,
+  Paperclip,
   PencilRuler,
   RotateCcw,
+  Send,
   Sparkles,
   Volume2,
   VolumeX,
   XCircle,
 } from "lucide-react";
+import { api } from "@/state/api";
+import { useSpeech } from "@/lib/tts/useSpeech";
+import { speaker } from "@/lib/tts";
+import { composeMessage, discardUnsentUpload, fileAttachmentFromFile, type FileAttachment } from "@/lib/composer-attachments";
+import { randomUuid } from "@/lib/random-uuid";
+import {
+  completedStudyTutorReply,
+  parseStudyTutorLesson,
+  STUDY_TUTOR_BOT_DESCRIPTION,
+  STUDY_TUTOR_BOT_NAME,
+  studyTutorPrompt,
+  type StudyTutorLesson,
+  type StudyTutorMessage,
+} from "./study-tutor";
 
 interface WhiteboardStep {
   badge: string;
@@ -39,6 +57,66 @@ interface StudyPreset {
   hint: string;
   hintAm: string;
   steps: WhiteboardStep[];
+}
+
+interface StudyTutorBot {
+  id: string;
+  name: string;
+  threadId: string;
+  description?: string;
+}
+
+async function loadOrCreateStudyTutorBot(): Promise<StudyTutorBot> {
+  const { bots } = await api<{ bots: StudyTutorBot[] }>("/api/bots?messages=1");
+  const existing = bots.find((bot) => bot.description === STUDY_TUTOR_BOT_DESCRIPTION);
+  if (existing) return existing;
+  const { bot } = await api<{ bot: StudyTutorBot }>("/api/bots", {
+    method: "POST",
+    body: JSON.stringify({
+      name: STUDY_TUTOR_BOT_NAME,
+      title: STUDY_TUTOR_BOT_NAME,
+      description: STUDY_TUTOR_BOT_DESCRIPTION,
+      useDefaults: false,
+    }),
+  });
+  return bot;
+}
+
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function waitForStudyTutorReply(
+  threadId: string,
+  userMessageId: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { messages } = await api<{ messages: StudyTutorMessage[] }>(
+      `/api/threads/${encodeURIComponent(threadId)}/messages?limit=80`,
+      { signal, timeoutMs: 15_000 },
+    );
+    const reply = completedStudyTutorReply(messages, userMessageId);
+    if (reply) return reply;
+    await wait(800, signal);
+  }
+  throw new Error("The Study Tutor did not finish in time. Please try again.");
 }
 
 const PRESETS: StudyPreset[] = [
@@ -179,10 +257,20 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [tutorMode, setTutorMode] = useState<"direct" | "socratic">("direct");
   const [voiceOn, setVoiceOn] = useState(true);
-  const [speaking, setSpeaking] = useState(false);
   const [visibleSteps, setVisibleSteps] = useState(0);
   const [seconds, setSeconds] = useState(0);
+  const [tutorQuestion, setTutorQuestion] = useState("");
+  const [studyNotes, setStudyNotes] = useState("");
+  const [studyFile, setStudyFile] = useState<File | null>(null);
+  const [tutorLesson, setTutorLesson] = useState<StudyTutorLesson | null>(null);
+  const [tutorBotId, setTutorBotId] = useState<string>();
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState("");
+  const speech = useSpeech();
   const stepTimersRef = useRef<number[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const askAbortRef = useRef<AbortController | null>(null);
+  const activeSpeechIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     setLocalLang(lang);
@@ -192,6 +280,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const preset = PRESETS[presetIndex];
   const isAnswered = selected !== null;
   const isCorrect = selected === preset.correctIndex;
+  const speaking = speech.messageId === activeSpeechIdRef.current && speech.status !== "idle";
 
   const defaultCaption = isAm
     ? "በግራ በኩል መልስ ይምረጡ — ወዲያውኑ ምላሽ ሰጥቼ በዋይትቦርድ ላይ አሳያችኋለሁ!"
@@ -199,8 +288,8 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const [caption, setCaption] = useState(defaultCaption);
 
   useEffect(() => {
-    if (!isAnswered) setCaption(defaultCaption);
-  }, [isAm, isAnswered, defaultCaption]);
+    if (!isAnswered && !tutorLesson) setCaption(defaultCaption);
+  }, [isAm, isAnswered, tutorLesson, defaultCaption]);
 
   useEffect(() => {
     if (isAnswered) return;
@@ -211,26 +300,31 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   useEffect(() => {
     return () => {
       stepTimersRef.current.forEach((t) => window.clearTimeout(t));
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      askAbortRef.current?.abort();
+      const activeSpeechId = activeSpeechIdRef.current;
+      if (activeSpeechId && speaker.state.messageId === activeSpeechId) speaker.stop();
     };
   }, []);
 
-  const speak = (text: string) => {
-    if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 1.05;
-    utter.pitch = 1.04;
-    utter.onstart = () => setSpeaking(true);
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utter);
+  const stopTutorSpeech = () => {
+    const activeSpeechId = activeSpeechIdRef.current;
+    if (activeSpeechId && speaker.state.messageId === activeSpeechId) speaker.stop();
+    activeSpeechIdRef.current = undefined;
+  };
+
+  const speak = (text: string, botId = tutorBotId) => {
+    if (!voiceOn || !text.trim()) return;
+    stopTutorSpeech();
+    const messageId = `study-tutor-${randomUuid()}`;
+    activeSpeechIdRef.current = messageId;
+    void speaker.speak(text, { botId, messageId });
   };
 
   const triggerAnswer = (index: number) => {
+    stopTutorSpeech();
     setSelected(index);
+    setTutorLesson(null);
+    setAskError("");
     stepTimersRef.current.forEach((t) => window.clearTimeout(t));
     stepTimersRef.current = [];
     setVisibleSteps(0);
@@ -251,15 +345,104 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     });
   };
 
+  const handleAskTutor = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!tutorQuestion.trim() && !studyNotes.trim() && !studyFile) {
+      setAskError(isAm ? "ጥያቄ፣ ማስታወሻ ወይም PDF/ጽሑፍ ፋይል ያስገቡ።" : "Enter a question, paste notes, or choose a PDF/text file.");
+      return;
+    }
+    if (studyNotes.length > 30_000) {
+      setAskError(isAm ? "ማስታወሻዎ ከ30,000 ቁምፊዎች መብለጥ የለበትም።" : "Pasted notes must be 30,000 characters or fewer.");
+      return;
+    }
+
+    askAbortRef.current?.abort();
+    const controller = new AbortController();
+    askAbortRef.current = controller;
+    setAsking(true);
+    setAskError("");
+    setSelected(null);
+    setTutorLesson(null);
+    setCaption(isAm ? "ጥያቄዎን ለአስተማሪው እያዘጋጀሁ ነው…" : "Sending your lesson to the Study Tutor…");
+    setVisibleSteps(0);
+    stopTutorSpeech();
+    stepTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    stepTimersRef.current = [];
+
+    let uploadedFile: FileAttachment | null = null;
+    let messageSubmitted = false;
+    try {
+      const bot = await loadOrCreateStudyTutorBot();
+      setTutorBotId(bot.id);
+
+      if (studyFile) {
+        uploadedFile = await fileAttachmentFromFile(studyFile);
+        if (!uploadedFile) {
+          throw new Error("Choose a supported PDF, text, or Markdown file.");
+        }
+      }
+
+      const prompt = studyTutorPrompt(tutorQuestion, studyNotes, localLang);
+      const text = uploadedFile ? composeMessage(prompt, [uploadedFile]) : prompt;
+      const sendId = randomUuid();
+      messageSubmitted = true;
+      const sent = await api<{ message?: StudyTutorMessage }>(
+        `/api/bots/${encodeURIComponent(bot.id)}/messages`,
+        {
+          method: "POST",
+          body: JSON.stringify({ text, threadId: bot.threadId, sendId }),
+          signal: controller.signal,
+        },
+      );
+      let userMessageId = sent.message?.id;
+      if (!userMessageId) {
+        const { messages } = await api<{ messages: StudyTutorMessage[] }>(
+          `/api/threads/${encodeURIComponent(bot.threadId)}/messages?limit=80`,
+          { signal: controller.signal, timeoutMs: 15_000 },
+        );
+        userMessageId = [...messages].reverse().find((message) => message.role === "user" && message.sendId === sendId)?.id;
+      }
+      if (!userMessageId) throw new Error("The Study Tutor accepted the request but its reply could not be tracked.");
+
+      const rawReply = await waitForStudyTutorReply(bot.threadId, userMessageId, controller.signal);
+      const lesson = parseStudyTutorLesson(rawReply);
+      setTutorLesson(lesson);
+      setCaption(lesson.spoken);
+      speak(lesson.spoken, bot.id);
+      lesson.steps.forEach((_, index) => {
+        const timer = window.setTimeout(() => setVisibleSteps(index + 1), 350 + index * 450);
+        stepTimersRef.current.push(timer);
+      });
+      setStudyFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setAskError(error instanceof Error ? error.message : String(error));
+      setCaption(isAm ? "ምላሹ ሲዘጋጅ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።" : "I couldn't finish that lesson. Please try again.");
+      if (uploadedFile && !messageSubmitted) discardUnsentUpload(uploadedFile);
+    } finally {
+      if (askAbortRef.current === controller) askAbortRef.current = null;
+      setAsking(false);
+    }
+  };
+
+  const handleStudyFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setStudyFile(event.currentTarget.files?.[0] ?? null);
+    setAskError("");
+  };
+
+  const removeStudyFile = () => {
+    setStudyFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   const reset = (nextIdx = presetIndex) => {
     stepTimersRef.current.forEach((t) => window.clearTimeout(t));
     stepTimersRef.current = [];
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeaking(false);
+    stopTutorSpeech();
     setPresetIndex(nextIdx);
     setSelected(null);
+    setTutorLesson(null);
     setVisibleSteps(0);
     setSeconds(0);
     setCaption(defaultCaption);
@@ -307,11 +490,9 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
             onClick={() => {
               const next = !voiceOn;
               setVoiceOn(next);
-              if (!next && typeof window !== "undefined" && "speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-                setSpeaking(false);
-              }
+              if (!next) stopTutorSpeech();
             }}
+            aria-pressed={voiceOn}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#12151a] px-3.5 py-1.5 text-[12px] text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50"
           >
             {voiceOn ? <Volume2 size={13} className="text-[#3ecf8e]" /> : <VolumeX size={13} className="text-[#a1a1aa]" />}
@@ -337,6 +518,77 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           </button>
         ))}
       </div>
+
+      <form onSubmit={handleAskTutor} className="mt-5 rounded-2xl border border-[#3ecf8e]/25 bg-[#0d0e11] p-4 sm:p-5">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-[15px] font-semibold text-white">
+            {isAm ? "የራስዎን ጥያቄ ወይም የጥናት ፋይል ያስገቡ" : "Ask about your PDF or notes"}
+          </h3>
+          <p className="text-[12px] text-[#a1a1aa]">
+            {isAm ? "በእውነተኛ ጥያቄዎ እና በተጫነው ጽሑፍ ላይ የተመሰረተ የዋይትቦርድ ትምህርት ያግኙ።" : "Get a live whiteboard lesson from your question and the material you provide."}
+          </p>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-[12px] font-medium text-[#e4e4e7]">
+            {isAm ? "ጥያቄዎ ወይም የሞከሩት መልስ" : "Your question or attempted answer"}
+            <textarea
+              value={tutorQuestion}
+              onChange={(event) => setTutorQuestion(event.currentTarget.value)}
+              maxLength={2_000}
+              rows={3}
+              placeholder={isAm ? "ምን እንዲያብራራልዎ ይፈልጋሉ?" : "What would you like the tutor to explain?"}
+              className="resize-y rounded-xl border border-white/10 bg-[#12151a] px-3 py-2.5 text-[13px] font-normal text-white outline-none placeholder:text-[#71717a] focus:border-[#3ecf8e]/60"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[12px] font-medium text-[#e4e4e7]">
+            {isAm ? "ማስታወሻዎች (አማራጭ)" : "Paste study notes (optional)"}
+            <textarea
+              value={studyNotes}
+              onChange={(event) => setStudyNotes(event.currentTarget.value)}
+              maxLength={30_000}
+              rows={3}
+              placeholder={isAm ? "የትምህርት ጽሑፍ እዚህ ይለጥፉ…" : "Paste a passage, notes, or an answer attempt…"}
+              className="resize-y rounded-xl border border-white/10 bg-[#12151a] px-3 py-2.5 text-[13px] font-normal text-white outline-none placeholder:text-[#71717a] focus:border-[#3ecf8e]/60"
+            />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#12151a] px-3 py-2 text-[12px] font-medium text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50">
+            <Paperclip size={14} className="text-[#3ecf8e]" />
+            {isAm ? "PDF ወይም ጽሑፍ ይምረጡ" : "Choose PDF or text file"}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+              onChange={handleStudyFileChange}
+              className="sr-only"
+            />
+          </label>
+          {studyFile && (
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] text-[#e4e4e7]">
+              <FileText size={13} className="shrink-0 text-[#3ecf8e]" />
+              <span className="max-w-[220px] truncate">{studyFile.name}</span>
+              <button type="button" onClick={removeStudyFile} aria-label="Remove selected file" className="ml-1 text-[#a1a1aa] hover:text-white">
+                ×
+              </button>
+            </span>
+          )}
+          <button
+            type="submit"
+            disabled={asking}
+            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-4 py-2 text-[12px] font-semibold text-black transition-colors hover:bg-[#61dca0] disabled:cursor-wait disabled:opacity-60"
+          >
+            {asking ? <LoaderCircle size={14} className="animate-spin" /> : <Send size={14} />}
+            {asking ? (isAm ? "እያስተማረ ነው…" : "Teaching…") : (isAm ? "አስተማሪውን ጠይቅ" : "Ask Study Tutor")}
+          </button>
+        </div>
+        <p className="mt-2 text-[10px] leading-relaxed text-[#71717a]">
+          {isAm
+            ? "የጥናት ጽሑፉ ሲላክ ብቻ ወደ Mr.bot የተዋቀረው AI ይሄዳል። የጥናት አስተማሪው የተለየ የውይይት ታሪክ ይይዛል።"
+            : "Your material is sent to Mr.bot's configured AI only when you submit. Lessons stay in a dedicated Study Tutor conversation."}
+        </p>
+        {askError && <p role="alert" className="mt-2 text-[12px] text-rose-300">{askError}</p>}
+      </form>
 
       {/* Split workspace */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
@@ -386,7 +638,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[12px] text-[#a1a1aa]">
             <span className="inline-flex items-center gap-1.5">
               <Mic size={13} className="text-[#3ecf8e]" />
-              {isAm ? "ፎቶ፣ የእጅ ጽሑፍ እና ድምፅ ይቀበላል" : "Supports photo upload, handwriting & voice"}
+              {isAm ? "የPDF/ጽሑፍ ትምህርት ወይም ናሙና ጥያቄ" : "Use the material tutor above or try a sample"}
             </span>
             <button
               type="button"
@@ -409,8 +661,10 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
               </span>
               <span className="text-[11px] text-[#3ecf8e]">
                 {speaking
-                  ? (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…")
-                  : isAnswered
+                  ? (speech.status === "preparing" ? (isAm ? "● ድምፅ እየተዘጋጀ ነው…" : "● Preparing voice…") : (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…"))
+                  : asking
+                    ? (isAm ? "AI ትምህርቱን እያዘጋጀ ነው…" : "AI is preparing your lesson…")
+                    : isAnswered || tutorLesson
                     ? (isAm ? "ማብራሪያው ተጠናቋል" : "Lesson drawn")
                     : (isAm ? "መልስዎን በመጠበቅ ላይ" : "Waiting for your answer")}
               </span>
@@ -418,7 +672,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
             {/* Whiteboard steps */}
             <div className="mt-4 min-h-[210px] space-y-2.5 rounded-xl border border-dashed border-white/15 bg-[#12151a]/80 p-4">
-              {!isAnswered ? (
+              {!isAnswered && !tutorLesson ? (
                 <div className="flex h-[180px] flex-col items-center justify-center text-center text-[#71717a]">
                   <Lightbulb size={26} className="mb-2 text-[#3ecf8e]/70" />
                   <p className="text-[13px] text-[#a1a1aa]">
@@ -427,6 +681,27 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
                       : "Choose an answer on the left (try a wrong one to hear Mr.bot react & teach you!)"}
                   </p>
                 </div>
+              ) : tutorLesson ? (
+                tutorLesson.steps.slice(0, visibleSteps).map((step) => (
+                  <div
+                    key={`${step.badge}-${step.title}`}
+                    className={`rounded-lg border px-3.5 py-2.5 transition-all ${
+                      step.tone === "danger"
+                        ? "border-rose-500/35 bg-rose-500/10"
+                        : step.tone === "success"
+                          ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
+                          : "border-sky-400/30 bg-sky-500/10"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
+                        {step.badge} · {step.title}
+                      </span>
+                      <span className="text-[11px] text-[#a1a1aa]">{step.note}</span>
+                    </div>
+                    <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
+                  </div>
+                ))
               ) : (
                 preset.steps.slice(0, visibleSteps).map((step) => (
                   <div
@@ -455,16 +730,18 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           {/* Mascot + Waveform + Live Captions */}
           <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
             <div
-              className={`grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-transform ${
-                isAnswered && !isCorrect
+              className={`grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-transform ${
+                speaking
+                  ? "animate-pulse scale-105 border-[#3ecf8e]/80 bg-[#3ecf8e]/15 ring-2 ring-[#3ecf8e]/30"
+                  : tutorLesson?.isCorrect === false || (!tutorLesson && isAnswered && !isCorrect)
                   ? "animate-bounce border-rose-500/50 bg-rose-500/15"
-                  : isAnswered && isCorrect
+                  : tutorLesson?.isCorrect === true || (!tutorLesson && isAnswered && isCorrect)
                     ? "border-[#3ecf8e]/60 bg-[#3ecf8e]/15"
                     : "border-white/15 bg-black"
               }`}
-              aria-hidden="true"
+              aria-label={speaking ? "Mr.bot Tutor is speaking" : "Mr.bot Tutor"}
             >
-              <img src="/app-icon.svg" alt="Mr.bot" className="h-10 w-10 rounded-xl object-cover" />
+              <img src="/app-icon.svg" alt="" className="h-12 w-12 rounded-xl object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
@@ -481,7 +758,8 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
                   ))}
                 </div>
               </div>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#e4e4e7]">{caption}</p>
+              <p aria-live="polite" className="mt-1 text-[12px] leading-relaxed text-[#e4e4e7]">{caption}</p>
+              {speech.error && <p role="status" className="mt-1 text-[10px] text-amber-300">Voice: {speech.error}</p>}
             </div>
           </div>
         </div>

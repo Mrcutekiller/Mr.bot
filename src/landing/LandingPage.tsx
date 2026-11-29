@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { serverFetch } from "../lib/relay-server";
 import { isConnected, readSessionState, type SessionState } from "../lib/session";
+import { fetchSupabaseFeedback, submitSupabaseFeedback } from "../lib/supabase";
 
 interface DownloadItem {
   available: boolean;
@@ -368,9 +369,6 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [heroSpot, setHeroSpot] = useState<{ x: number; y: number } | null>(null);
   const [showTechStack, setShowTechStack] = useState(false);
-  const [beforeVideoFailed, setBeforeVideoFailed] = useState(false);
-  const [afterVideoFailed, setAfterVideoFailed] = useState(false);
-
   // CBE Birr checkout modal state
   const [session, setSession] = useState<SessionState | null>(null);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
@@ -398,10 +396,34 @@ export function LandingPage() {
       .catch(() => setStatus(null));
     void serverFetch("/api/feedback")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { entries?: FeedbackEntry[] } | null) => {
-        if (Array.isArray(d?.entries)) setFeedbackList(d.entries);
+      .then(async (d: { entries?: FeedbackEntry[] } | null) => {
+        if (Array.isArray(d?.entries)) {
+          setFeedbackList(d.entries);
+          return;
+        }
+        const rows = await fetchSupabaseFeedback().catch(() => []);
+        if (rows.length > 0) {
+          setFeedbackList(rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            rating: r.rating,
+            message: r.message,
+            createdAt: Date.parse(r.created_at) || Date.now(),
+          })));
+        }
       })
-      .catch(() => { });
+      .catch(async () => {
+        const rows = await fetchSupabaseFeedback().catch(() => []);
+        if (rows.length > 0) {
+          setFeedbackList(rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            rating: r.rating,
+            message: r.message,
+            createdAt: Date.parse(r.created_at) || Date.now(),
+          })));
+        }
+      });
   }, []);
 
   const activeBot = PREVIEW_BOTS.find((b) => b.id === activeBotId) ?? PREVIEW_BOTS[0]!;
@@ -469,16 +491,42 @@ export function LandingPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: fbName, rating: fbRating, message: fbMessage }),
       });
-      const data = (await res.json()) as { entries?: FeedbackEntry[]; error?: string };
-      if (!res.ok) {
-        setFbStatus(data.error ?? "Could not send feedback.");
-      } else {
+      if (res.ok) {
+        const data = (await res.json()) as { entries?: FeedbackEntry[]; error?: string };
         if (Array.isArray(data.entries)) setFeedbackList(data.entries);
         setFbMessage("");
         setFbStatus(isAm ? "እናመሰግናለን! አስተያየትዎ ተልኳል።" : "Thank you! Your feedback has been posted.");
+      } else {
+        const sbRow = await submitSupabaseFeedback({ name: fbName, rating: fbRating, message: fbMessage });
+        if (sbRow) {
+          setFeedbackList((prev) => [{
+            id: sbRow.id,
+            name: sbRow.name,
+            rating: sbRow.rating,
+            message: sbRow.message,
+            createdAt: Date.parse(sbRow.created_at) || Date.now(),
+          }, ...prev]);
+          setFbMessage("");
+          setFbStatus(isAm ? "እናመሰግናለን! አስተያየትዎ ተልኳል።" : "Thank you! Your feedback has been posted.");
+        } else {
+          setFbStatus("Could not send feedback.");
+        }
       }
     } catch {
-      setFbStatus("Could not send feedback.");
+      const sbRow = await submitSupabaseFeedback({ name: fbName, rating: fbRating, message: fbMessage }).catch(() => null);
+      if (sbRow) {
+        setFeedbackList((prev) => [{
+          id: sbRow.id,
+          name: sbRow.name,
+          rating: sbRow.rating,
+          message: sbRow.message,
+          createdAt: Date.parse(sbRow.created_at) || Date.now(),
+        }, ...prev]);
+        setFbMessage("");
+        setFbStatus(isAm ? "እናመሰግናለን! አስተያየትዎ ተልኳል።" : "Thank you! Your feedback has been posted.");
+      } else {
+        setFbStatus("Could not send feedback.");
+      }
     } finally {
       setFbBusy(false);
     }
@@ -818,95 +866,56 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Live Demo Video Showcase (Before / After Clip) */}
+        {/* Real product screen recordings */}
         <section id="demo-video" className="mt-16 sm:mt-20">
           <div className="text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
               <Video size={13} />
-              {isAm ? "የቪዲዮ ስቱዲዮ ቅድመ-እይታ (Before → After)" : "Live Video Showcase · Before → After"}
+              {isAm ? "የMr.bot እውነተኛ የማያ ገጽ ቅጂ" : "Real Mr.bot Screen Recording"}
             </div>
             <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
-              {isAm ? "ከጽሑፍ ወደ TikTok / IG / YouTube ቪዲዮ" : "One prompt to a ready-to-post 9:16 Reel"}
+              {isAm ? "የመልዕክት መጻፊያውን ከለውጡ በፊት እና በኋላ ይመልከቱ" : "The message composer, before and after"}
             </h2>
             <p className="mt-2 text-[14px] text-[#a1a1aa]">
               {isAm
-                ? "Mr.bot AI ቪዲዮ ይፈጥራል፣ ወደ 9:16 ቆርጦ የአማርኛ (ግዕዝ) እና የእንግሊዝኛ ጽሑፍ ያክላል፣ ከዚያ 24/7 በራሱ ይለጥፋል።"
-                : "Auto-crop to 9:16 TikTok, Reels & Shorts with accurate Amharic (Ge'ez) & English burned-in auto-captions."}
+                ? "የመጻፊያውን እውነተኛ ቅጂዎች ይመልከቱ። የቀድሞውንና የተሻሻለውን አቀማመጥ ለማነፃፀር ይጫኑ።"
+                : "Watch real screen recordings of the composer update. Press play to compare the original and updated layout."}
             </p>
           </div>
 
           <div className="mt-8 grid items-center gap-6 rounded-2xl border border-white/10 bg-[#0d0e11] p-5 sm:p-8 lg:grid-cols-2">
-            {/* Before: Prompt + Raw 16:9 Video */}
             <div className="rounded-xl border border-white/10 bg-black/60 p-5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#d4d4d8]">
-                  BEFORE · Raw 16:9 Clip
+                  BEFORE · Original Composer
                 </span>
-                <span className="text-[11px] text-[#71717a]">Uncropped · No Captions</span>
+                <span className="text-[11px] text-[#71717a]">Real app recording</span>
               </div>
-              <div className="mt-4 rounded-lg border border-white/10 bg-[#121418] p-3.5 text-[13px] text-[#e4e4e7]">
-                <p className="text-[11px] uppercase tracking-wider text-[#71717a]">Your Prompt</p>
-                <p className="mt-1">&ldquo;Ethiopian coffee ceremony in Addis Ababa, warm morning sunlight, steam rising, cinematic 4k.&rdquo;</p>
-              </div>
-              {!beforeVideoFailed ? (
-                <video
-                  src="/assets/demo-before.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  onError={() => setBeforeVideoFailed(true)}
-                  className="mt-4 aspect-video w-full rounded-lg border border-white/10 bg-black object-cover"
-                />
-              ) : (
-                <div className="mt-4 flex aspect-video items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-[#1b1f26] via-[#0e1013] to-[#1a2621] p-4 text-center">
-                  <div>
-                    <Sparkles size={24} className="mx-auto text-[#3ecf8e]" />
-                    <p className="mt-2 text-[13px] font-medium text-white">Raw 16:9 AI Clip Generated</p>
-                    <p className="mt-1 text-[11px] text-[#a1a1aa]">No captions · Needs vertical 9:16 crop</p>
-                  </div>
-                </div>
-              )}
+              <video
+                src="/assets/composer-dock-before.mp4"
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Mr.bot composer before the update"
+                className="mt-4 w-full rounded-lg border border-white/10 bg-black"
+              />
             </div>
 
-            {/* After: 9:16 Vertical + Amharic (Ge'ez) Auto-Captions */}
-            <div className="flex flex-col items-center rounded-xl border border-[#3ecf8e]/40 bg-[#0c1310] p-5">
-              <div className="flex w-full items-center justify-between">
+            <div className="rounded-xl border border-[#3ecf8e]/40 bg-[#0c1310] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full bg-[#3ecf8e]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#3ecf8e]">
-                  AFTER · 9:16 + Amharic (Ge&apos;ez) Auto-Captions
+                  AFTER · Updated Composer
                 </span>
-                <span className="font-mono text-[11px] text-[#3ecf8e]">1080×1920</span>
+                <span className="text-[11px] text-[#3ecf8e]">Real app recording</span>
               </div>
-              {!afterVideoFailed ? (
-                <video
-                  src="/assets/demo-after.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  onError={() => setAfterVideoFailed(true)}
-                  className="mt-4 h-[290px] w-[168px] rounded-[22px] border-2 border-white/20 bg-black object-cover shadow-2xl"
-                />
-              ) : (
-                <div className="relative mt-4 flex h-[290px] w-[168px] flex-col justify-between overflow-hidden rounded-[22px] border-2 border-white/20 bg-gradient-to-b from-[#172820] via-[#0c120f] to-black p-3 shadow-2xl">
-                  <div className="flex items-center justify-between text-[10px] text-white/80">
-                    <span>9:16 Reel</span>
-                    <span className="rounded bg-[#3ecf8e] px-1.5 py-0.5 font-semibold text-black">HD</span>
-                  </div>
-                  <div className="text-center">
-                    <p className="rounded-md bg-black/75 px-2 py-1 text-[12px] font-bold text-white shadow">
-                      የአዲስ አበባ ቡና ☕✨
-                    </p>
-                    <p className="mt-1 text-[10px] font-medium text-[#3ecf8e]">Amharic (Ge&apos;ez) Auto-Captions</p>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
-                      <div className="h-full w-2/3 rounded-full bg-[#3ecf8e]" />
-                    </div>
-                    <p className="text-center text-[10px] text-[#d4d4d8]">24/7 TikTok · IG · YouTube</p>
-                  </div>
-                </div>
-              )}
+              <video
+                src="/assets/composer-dock-after.mp4"
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Mr.bot composer after the update"
+                className="mt-4 w-full rounded-lg border border-[#3ecf8e]/30 bg-black"
+              />
             </div>
           </div>
         </section>
