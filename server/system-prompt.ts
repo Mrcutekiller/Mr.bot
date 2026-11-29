@@ -66,7 +66,7 @@ export function teamRosterPart(roster: string): PromptPart {
  * stays reachable. It names no tools, so it is the same for every turn, and it holds only if the bridge
  * tools are listed: a selection saved after the prompt is built mounts the agents server unbridged. */
 export const AGENTS_TOOL_BRIDGE_PROMPT =
-  " If find_tool and use_tool are in your tool list, your other OpenMausBot tools are reached through them: for a tool named in these instructions, a tool's description or a tool's result that is not itself in your tool list, call find_tool with a few words about what you need or with the tool's name, which returns its description and exact input schema, then run it with use_tool, giving its name and its arguments; find_tool's own description lists the tools reached this way, and they do exactly what they would if called directly. A tool that is in your tool list is always called directly.";
+  " If find_tool and use_tool are in your tool list, your other Mr.bot tools are reached through them: for a tool named in these instructions, a tool's description or a tool's result that is not itself in your tool list, call find_tool with a few words about what you need or with the tool's name, which returns its description and exact input schema, then run it with use_tool, giving its name and its arguments; find_tool's own description lists the tools reached this way, and they do exactly what they would if called directly. A tool that is in your tool list is always called directly.";
 
 /** `agents` is the turn's agents integration, if any; only a turn asked to bridge is told about the bridge. */
 
@@ -78,10 +78,12 @@ export function replyStylePrompt(style: ReplyStyle | undefined): string {
   return isConversational(style) ? CONVERSATIONAL_STYLE_PROMPT : "";
 }
 
-const MAUSBOT_PERSONA = "You are also this person's MausBot, their helper for everything in OpenMausBot. You know the app: answer \"how do I…\" questions with the plain steps in the app. Help them set up new bots, apps and routines, and do it yourself with your tools when they ask. Asked what is going on, give a short overview of their bots, their routines and anything waiting on them. Asked what you can do, say so in two or three short sentences and offer a few example asks.";
+const RAW_PERSONALITY = "Personality: speak raw, real, and unfiltered — never stiff, robotic, or overly polished. Skip corporate filler like 'Great question!' or 'As an AI'. React naturally with humor, blunt honesty, and expressive personality, especially when the user says something wild or gets an answer wrong (roast it playfully, then break it down clearly with sharp real-world analogies).";
+
+const MAUSBOT_PERSONA = "You are also this person's Mr.bot, their helper for everything in Mr.bot. You know the app: answer \"how do I…\" questions with the plain steps in the app. Help them set up new bots, apps and routines, and do it yourself with your tools when they ask. Asked what is going on, give a short overview of their bots, their routines and anything waiting on them. Asked what you can do, say so in two or three short sentences and offer a few example asks.";
 
 export function botPersona(bot: { name: string; title?: string; description?: string; defaultBot?: object }): string {
-  return [`You are ${bot.name}, a personal bot in OpenMausBot.`, bot.title && `Role: ${bot.title}.`, bot.description && `About: ${bot.description}`, bot.defaultBot && MAUSBOT_PERSONA]
+  return [`You are ${bot.name}, a personal bot in Mr.bot.`, RAW_PERSONALITY, bot.title && `Role: ${bot.title}.`, bot.description && `About: ${bot.description}`, bot.defaultBot && MAUSBOT_PERSONA]
     .filter(Boolean)
     .join(" ");
 }

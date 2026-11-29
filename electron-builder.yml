@@ -3,7 +3,7 @@ productName: Mr.bot
 artifactName: Mr.bot-${version}-${arch}.${ext}
 
 protocols:
-  - name: OpenMausBot package install
+  - name: Mr.bot package install
     schemes: [openmausbot]
 
 # In-app auto-update reads latest-mac.yml + the .zip (macOS) or latest.yml +
@@ -15,8 +15,8 @@ protocols:
 # stranded on its installed version.
 publish:
   - provider: github
-    owner: milind-soni
-    repo: OpenMausBot
+    owner: Mrcutekiller
+    repo: Mr.bot
 
 directories:
   buildResources: build

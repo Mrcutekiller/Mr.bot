@@ -1,0 +1,491 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  BookOpen,
+  Brain,
+  CheckCircle2,
+  Lightbulb,
+  Mic,
+  PencilRuler,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  XCircle,
+} from "lucide-react";
+
+interface WhiteboardStep {
+  badge: string;
+  title: string;
+  titleAm: string;
+  visual: string;
+  note: string;
+  noteAm: string;
+  tone: "danger" | "success" | "info";
+}
+
+interface StudyPreset {
+  id: string;
+  subject: string;
+  subjectAm: string;
+  question: string;
+  questionAm: string;
+  options: string[];
+  optionsAm: string[];
+  correctIndex: number;
+  wrongReaction: string;
+  wrongReactionAm: string;
+  rightReaction: string;
+  rightReactionAm: string;
+  hint: string;
+  hintAm: string;
+  steps: WhiteboardStep[];
+}
+
+const PRESETS: StudyPreset[] = [
+  {
+    id: "rbc",
+    subject: "Biology · 101",
+    subjectAm: "ባዮሎጂ · 101",
+    question: "Where are red blood cells made?",
+    questionAm: "ቀይ የደም ሴሎች የት ነው የሚመረቱት?",
+    options: ["The heart", "Bone marrow", "The lungs", "The stomach"],
+    optionsAm: ["ልብ ውስጥ", "የአጥንት መቅኒ (Bone marrow)", "ሳንባ ውስጥ", "ጨጓራ ውስጥ"],
+    correctIndex: 1,
+    wrongReaction:
+      "Wait — what are you studying?! The heart PUMPS the blood, it doesn't MAKE the blood! Red blood cells are made in your bone marrow. That's like saying a delivery truck manufactures your package just because it brought it to your door!",
+    wrongReactionAm:
+      "ቆይ ምን እያጠናህ ነው?! ልብ ደምን ይረጫል እንጂ አያመርትም! ቀይ የደም ሴሎች የሚመረቱት በአጥንት መቅኒ (Bone marrow) ውስጥ ነው። ልክ እቃውን ያመጣው መኪና እቃውን ሰራው እንደማለት ነው!",
+    rightReaction:
+      "Spot on! Your bone marrow is the factory making red blood cells, while the heart is the pump delivering them around your body.",
+    rightReactionAm:
+      "ትክክል! የአጥንት መቅኒ ቀይ የደም ሴሎችን የሚያመርት ፋብሪካ ሲሆን ልብ ደግሞ በሰውነት ውስጥ የሚያሰራጭ ፓምፕ ነው።",
+    hint: "Think about which organ is the delivery pump vs. the factory inside your bones.",
+    hintAm: "ደምን የሚረጨው ፓምፕ እና በአጥንት ውስጥ ያለው ፋብሪካ የቱ እንደሆነ አስብ።",
+    steps: [
+      {
+        badge: "✗ Myth",
+        title: "HEART = PUMPS",
+        titleAm: "ልብ = ይረጫል",
+        visual: "❤️  Pumps blood (≠ makes blood)",
+        note: "Just the delivery truck",
+        noteAm: "አቅራቢው መኪና ብቻ",
+        tone: "danger",
+      },
+      {
+        badge: "✓ Fact",
+        title: "BONE MARROW = MAKES RBCs",
+        titleAm: "የአጥንት መቅኒ = ያመርታል",
+        visual: "🦴  Produces ~2M red blood cells/sec",
+        note: "The real factory",
+        noteAm: "ትክክለኛው ፋብሪካ",
+        tone: "success",
+      },
+      {
+        badge: "💡 Analogy",
+        title: "Factory vs. Delivery",
+        titleAm: "ፋብሪካ እና አቅራቢ",
+        visual: "🏭 Factory (Marrow)  →  🚚 Truck (Heart)",
+        note: "Never confuse the truck with the factory",
+        noteAm: "አቅራቢውን ከፋብሪካው ጋር አታምታታ",
+        tone: "info",
+      },
+    ],
+  },
+  {
+    id: "euee",
+    subject: "Grade 12 · EUEE Prep",
+    subjectAm: "12ኛ ክፍል · EUEE ዝግጅት",
+    question: "EUEE Math: If f(x) = x³ − 6x + 2, what is f'(2)?",
+    questionAm: "የ12ኛ ክፍል ፈተና (EUEE): f(x) = x³ − 6x + 2 ከሆነ፣ f'(2) ስንት ነው?",
+    options: ["4", "6", "8", "12"],
+    optionsAm: ["4", "6", "8", "12"],
+    correctIndex: 1,
+    wrongReaction:
+      "Hold up! You plugged 2 into f(x) instead of taking the derivative f'(x) first! Differentiate x³ − 6x + 2 to get 3x² − 6, then plug in x = 2: 3(4) − 6 = 6. Classic EUEE trap — don't fall for it!",
+    wrongReactionAm:
+      "ቆይ! መጀመሪያ Derivative (f'(x)) ሳትሰራ 2ን ቀጥታ አስገባህ! የ x³ − 6x + 2 derivative 3x² − 6 ነው። አሁን x = 2 ስታስገባ 3(4) − 6 = 6 ይሆናል። ይህ የተለመደ የEUEE ወጥመድ ነው!",
+    rightReaction:
+      "Clean EUEE solve! Differentiate to f'(x) = 3x² − 6, plug in x = 2, and you get 3(4) − 6 = 6.",
+    rightReactionAm:
+      "በጣም ጥሩ! መጀመሪያ f'(x) = 3x² − 6 ካገኘህ በኋላ x = 2 ስታስገባ 3(4) − 6 = 6 ይመጣል።",
+    hint: "Apply the power rule first to find f'(x), then substitute x = 2.",
+    hintAm: "መጀመሪያ Power Rule ተጠቅመህ f'(x) ን ፈልግ፣ ከዚያ x = 2 አስገባ።",
+    steps: [
+      {
+        badge: "Step 1",
+        title: "Differentiate f(x)",
+        titleAm: "f(x) ን Differentiate አድርግ",
+        visual: "f'(x) = 3x² − 6 + 0 = 3x² − 6",
+        note: "Power rule: d/dx(xⁿ) = nxⁿ⁻¹",
+        noteAm: "የPower Rule ሕግ",
+        tone: "info",
+      },
+      {
+        badge: "Step 2",
+        title: "Substitute x = 2",
+        titleAm: "x = 2 ን አስገባ",
+        visual: "f'(2) = 3(2)² − 6 = 12 − 6 = 6",
+        note: "Evaluate after differentiating",
+        noteAm: "Derivative ከሰራህ በኋላ አስላ",
+        tone: "success",
+      },
+    ],
+  },
+  {
+    id: "physics",
+    subject: "Physics · Mechanics",
+    subjectAm: "ፊዚክስ · መካኒክስ",
+    question: "If mass is 4 kg and acceleration is 3 m/s², what is the net force?",
+    questionAm: "መጠነ ቁስ (mass) 4 kg እና ፍጥነት (acceleration) 3 m/s² ከሆነ፣ ኃይል (Force) ስንት ነው?",
+    options: ["1.33 N", "7 N", "12 N", "0.75 N"],
+    optionsAm: ["1.33 N", "7 N", "12 N", "0.75 N"],
+    correctIndex: 2,
+    wrongReaction:
+      "Whoa, don't add or divide them! Newton's Second Law is F = m × a, not m + a. Multiply 4 kg × 3 m/s² and you get 12 Newtons!",
+    wrongReactionAm:
+      "አይሆንም! አትደምራቸው ወይም አታካፍላቸው! የኒውተን ሁለተኛ ሕግ F = m × a ነው። 4 kg × 3 m/s² = 12 Newtons!",
+    rightReaction:
+      "Yes! F = m × a = 4 × 3 = 12 N. Textbook Newton's Second Law!",
+    rightReactionAm:
+      "ትክክል! F = m × a = 4 × 3 = 12 N።",
+    hint: "Use Newton's Second Law: Force equals mass times acceleration.",
+    hintAm: "የኒውተን ሁለተኛ ሕግ ተጠቀም፡ ኃይል = መጠነ ቁስ × ፍጥነት።",
+    steps: [
+      {
+        badge: "Formula",
+        title: "Newton's 2nd Law",
+        titleAm: "የኒውተን 2ኛ ሕግ",
+        visual: "F = m × a",
+        note: "Force (N) = Mass (kg) × Accel (m/s²)",
+        noteAm: "ኃይል (N) = መጠነ ቁስ × ፍጥነት",
+        tone: "info",
+      },
+      {
+        badge: "Plug in",
+        title: "Multiply the values",
+        titleAm: "ቁጥሮቹን አባዛ",
+        visual: "F = 4 kg × 3 m/s² = 12 N",
+        note: "Never add mass and acceleration",
+        noteAm: "በፍጹም አትደምራቸው",
+        tone: "success",
+      },
+    ],
+  },
+];
+
+export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
+  const [localLang, setLocalLang] = useState<"en" | "am">(lang);
+  const [presetIndex, setPresetIndex] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [tutorMode, setTutorMode] = useState<"direct" | "socratic">("direct");
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const [visibleSteps, setVisibleSteps] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const stepTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    setLocalLang(lang);
+  }, [lang]);
+
+  const isAm = localLang === "am";
+  const preset = PRESETS[presetIndex];
+  const isAnswered = selected !== null;
+  const isCorrect = selected === preset.correctIndex;
+
+  const defaultCaption = isAm
+    ? "በግራ በኩል መልስ ይምረጡ — ወዲያውኑ ምላሽ ሰጥቼ በዋይትቦርድ ላይ አሳያችኋለሁ!"
+    : "Pick an answer on the left — I'll react live and draw it on the whiteboard!";
+  const [caption, setCaption] = useState(defaultCaption);
+
+  useEffect(() => {
+    if (!isAnswered) setCaption(defaultCaption);
+  }, [isAm, isAnswered, defaultCaption]);
+
+  useEffect(() => {
+    if (isAnswered) return;
+    const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [isAnswered, presetIndex]);
+
+  useEffect(() => {
+    return () => {
+      stepTimersRef.current.forEach((t) => window.clearTimeout(t));
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const speak = (text: string) => {
+    if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1.05;
+    utter.pitch = 1.04;
+    utter.onstart = () => setSpeaking(true);
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utter);
+  };
+
+  const triggerAnswer = (index: number) => {
+    setSelected(index);
+    stepTimersRef.current.forEach((t) => window.clearTimeout(t));
+    stepTimersRef.current = [];
+    setVisibleSteps(0);
+
+    const right = index === preset.correctIndex;
+    const reply = right
+      ? (isAm ? preset.rightReactionAm : preset.rightReaction)
+      : tutorMode === "socratic"
+        ? (isAm ? `ትክክል አይደለም! ${preset.hintAm} ዋይትቦርዱን ተመልከት እና እንደገና ሞክር!` : `Not quite! ${preset.hint} Look at the whiteboard — try again!`)
+        : (isAm ? preset.wrongReactionAm : preset.wrongReaction);
+
+    setCaption(reply);
+    speak(reply);
+
+    preset.steps.forEach((_, idx) => {
+      const id = window.setTimeout(() => setVisibleSteps(idx + 1), 450 + idx * 550);
+      stepTimersRef.current.push(id);
+    });
+  };
+
+  const reset = (nextIdx = presetIndex) => {
+    stepTimersRef.current.forEach((t) => window.clearTimeout(t));
+    stepTimersRef.current = [];
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+    setPresetIndex(nextIdx);
+    setSelected(null);
+    setVisibleSteps(0);
+    setSeconds(0);
+    setCaption(defaultCaption);
+  };
+
+  const formatTimer = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const options = isAm ? preset.optionsAm : preset.options;
+
+  return (
+    <section id="study-tutor" className="mt-16 sm:mt-20">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[11px] font-medium text-[#3ecf8e]">
+            <Sparkles size={12} />
+            {isAm ? "የMr.bot ስማርት የጥናት ዋይትቦርድ" : "Mr.bot Interactive Study Mode"}
+          </span>
+          <h2 className="mt-3 text-[26px] font-semibold tracking-tight text-white sm:text-[32px]">
+            {isAm ? "ስማርት AI ዋይትቦርድ እና የድምፅ አስተማሪ" : "Interactive Whiteboard & Reactive Voice Tutor"}
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-[14px] text-[#a1a1aa]">
+            {isAm
+              ? "በስልክም ሆነ በኮምፒውተር ይሠራል፡ የቤት ሥራ ፎቶ ይጫኑ ወይም ጥያቄ ይጠይቁ — በድምፅ ምላሽ፣ በዋይትቦርድ ማብራሪያ፣ በEUEE ዝግጅት እና በፍላሽካርድ ያጠናሉ።"
+              : "Works on both phone and PC: upload homework photos or ask any question for reactive voice explanations, step-by-step whiteboard analogies, Grade 12 EUEE prep, and flashcards."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLocalLang((l) => (l === "en" ? "am" : "en"))}
+            className="rounded-full border border-white/15 bg-[#12151a] px-3.5 py-1.5 text-[12px] font-medium text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50"
+          >
+            {isAm ? "EN | አማ (አማርኛ)" : "EN | አማ"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTutorMode((m) => (m === "direct" ? "socratic" : "direct"))}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#12151a] px-3.5 py-1.5 text-[12px] text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50"
+          >
+            <Brain size={13} className="text-[#3ecf8e]" />
+            {isAm ? (tutorMode === "direct" ? "ሁኔታ፡ ፈጣን ማብራሪያ" : "ሁኔታ፡ ፍንጭ ሰጪ") : `Mode: ${tutorMode === "direct" ? "Reactive Explain" : "Socratic Hints"}`}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !voiceOn;
+              setVoiceOn(next);
+              if (!next && typeof window !== "undefined" && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+                setSpeaking(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#12151a] px-3.5 py-1.5 text-[12px] text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50"
+          >
+            {voiceOn ? <Volume2 size={13} className="text-[#3ecf8e]" /> : <VolumeX size={13} className="text-[#a1a1aa]" />}
+            {isAm ? (voiceOn ? "ድምፅ፡ ክፍት" : "ድምፅ፡ ዝግ") : `Voice: ${voiceOn ? "On" : "Muted"}`}
+          </button>
+        </div>
+      </div>
+
+      {/* Subject tabs */}
+      <div className="mt-6 flex flex-wrap gap-2">
+        {PRESETS.map((item, idx) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => reset(idx)}
+            className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors ${
+              idx === presetIndex
+                ? "bg-[#3ecf8e] text-black"
+                : "border border-white/10 bg-[#12151a] text-[#a1a1aa] hover:text-white"
+            }`}
+          >
+            {isAm ? item.subjectAm : item.subject}
+          </button>
+        ))}
+      </div>
+
+      {/* Split workspace */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
+        {/* Left: Quiz / Question card */}
+        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e11] p-5 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between text-[12px] text-[#a1a1aa]">
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen size={13} className="text-[#3ecf8e]" />
+                {isAm ? preset.subjectAm : preset.subject}
+              </span>
+              <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-white">
+                {formatTimer(seconds)}
+              </span>
+            </div>
+
+            <h3 className="mt-4 text-[18px] font-semibold leading-snug text-white">
+              {isAm ? preset.questionAm : preset.question}
+            </h3>
+
+            <div className="mt-4 space-y-2.5">
+              {options.map((option, idx) => {
+                const picked = selected === idx;
+                const correct = idx === preset.correctIndex;
+                let style = "border-white/10 bg-[#12151a] text-[#e4e4e7] hover:border-white/30";
+                if (isAnswered) {
+                  if (correct) style = "border-[#3ecf8e] bg-[#3ecf8e]/15 text-white";
+                  else if (picked) style = "border-rose-500 bg-rose-500/15 text-rose-200";
+                  else style = "border-white/5 bg-[#12151a]/60 text-[#71717a]";
+                }
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => triggerAnswer(idx)}
+                    className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-[13px] font-medium transition-all ${style}`}
+                  >
+                    <span>{option}</span>
+                    {isAnswered && correct && <CheckCircle2 size={16} className="text-[#3ecf8e]" />}
+                    {isAnswered && picked && !correct && <XCircle size={16} className="text-rose-400" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-[12px] text-[#a1a1aa]">
+            <span className="inline-flex items-center gap-1.5">
+              <Mic size={13} className="text-[#3ecf8e]" />
+              {isAm ? "ፎቶ፣ የእጅ ጽሑፍ እና ድምፅ ይቀበላል" : "Supports photo upload, handwriting & voice"}
+            </span>
+            <button
+              type="button"
+              onClick={() => reset(presetIndex)}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-[11px] text-white hover:bg-white/5"
+            >
+              <RotateCcw size={11} />
+              {isAm ? "እንደገና" : "Reset"}
+            </button>
+          </div>
+        </div>
+
+        {/* Right: Interactive AI Whiteboard + Reactive Mascot */}
+        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e11] p-5 lg:col-span-7">
+          <div>
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#e4e4e7]">
+                <PencilRuler size={14} className="text-[#3ecf8e]" />
+                {isAm ? "ዋይትቦርድ አስተማሪ · ቀጥታ ማብራሪያ" : "Whiteboard Tutor · Live Visual Explanation"}
+              </span>
+              <span className="text-[11px] text-[#3ecf8e]">
+                {speaking
+                  ? (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…")
+                  : isAnswered
+                    ? (isAm ? "ማብራሪያው ተጠናቋል" : "Lesson drawn")
+                    : (isAm ? "መልስዎን በመጠበቅ ላይ" : "Waiting for your answer")}
+              </span>
+            </div>
+
+            {/* Whiteboard steps */}
+            <div className="mt-4 min-h-[210px] space-y-2.5 rounded-xl border border-dashed border-white/15 bg-[#12151a]/80 p-4">
+              {!isAnswered ? (
+                <div className="flex h-[180px] flex-col items-center justify-center text-center text-[#71717a]">
+                  <Lightbulb size={26} className="mb-2 text-[#3ecf8e]/70" />
+                  <p className="text-[13px] text-[#a1a1aa]">
+                    {isAm
+                      ? "በግራ በኩል መልስ ይምረጡ — Mr.bot እንዴት እንደሚመልስ እና እንደሚያስተምር ይዩ!"
+                      : "Choose an answer on the left (try a wrong one to hear Mr.bot react & teach you!)"}
+                  </p>
+                </div>
+              ) : (
+                preset.steps.slice(0, visibleSteps).map((step) => (
+                  <div
+                    key={step.title}
+                    className={`rounded-lg border px-3.5 py-2.5 transition-all ${
+                      step.tone === "danger"
+                        ? "border-rose-500/35 bg-rose-500/10"
+                        : step.tone === "success"
+                          ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
+                          : "border-sky-400/30 bg-sky-500/10"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
+                        {step.badge} · {isAm ? step.titleAm : step.title}
+                      </span>
+                      <span className="text-[11px] text-[#a1a1aa]">{isAm ? step.noteAm : step.note}</span>
+                    </div>
+                    <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Mascot + Waveform + Live Captions */}
+          <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
+            <div
+              className={`grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-transform ${
+                isAnswered && !isCorrect
+                  ? "animate-bounce border-rose-500/50 bg-rose-500/15"
+                  : isAnswered && isCorrect
+                    ? "border-[#3ecf8e]/60 bg-[#3ecf8e]/15"
+                    : "border-white/15 bg-black"
+              }`}
+              aria-hidden="true"
+            >
+              <img src="/app-icon.svg" alt="Mr.bot" className="h-10 w-10 rounded-xl object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-[#3ecf8e]">Mr.bot Tutor</span>
+                <div className="flex h-3 items-end gap-0.5" aria-hidden="true">
+                  {[40, 85, 60, 100, 50, 90, 65].map((h, i) => (
+                    <span
+                      key={i}
+                      style={{ height: speaking ? `${h}%` : "25%" }}
+                      className={`w-1 rounded-full transition-all duration-150 ${
+                        speaking ? "bg-[#3ecf8e]" : "bg-white/20"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#e4e4e7]">{caption}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -72,7 +72,7 @@ import {
 } from "./message-file.ts";
 import { avatarImageStatus } from "./avatar-image.ts"; import { assignmentReadRefusal } from "./assignment-read.ts";
 import { imageGenerationReady } from "./image-generation.ts"; import { configureHiggsfield, createHiggsfieldBackend } from "./higgsfield-mcp.ts";
-import { createImageToolRoutes } from "./routes/image-tools.ts"; import { createVideoToolRoutes } from "./routes/video-tools.ts"; import { createBufferToolRoutes } from "./routes/buffer-tools.ts"; import { AccountStore } from "./accounts.ts"; import { getDownloadsStatus, serveDownloadFile } from "./downloads.ts"; import { verifyCbeBirrPayment } from "./cbe-verify.ts"; import { FeedbackStore } from "./feedback.ts"; import { createMeetingsHost } from "./host/meetings-host.ts"; import { meetingsUnavailablePrompt } from "./meetings/prompt.ts";
+import { createImageToolRoutes } from "./routes/image-tools.ts"; import { createVideoToolRoutes } from "./routes/video-tools.ts"; import { createBufferToolRoutes } from "./routes/buffer-tools.ts"; import { AccountStore } from "./accounts.ts"; import { getDownloadsStatus, serveDownloadFile } from "./downloads.ts"; import { cbePaymentRoute, type CbePaymentDeps } from "./routes/cbe-payment.ts"; import { FeedbackStore } from "./feedback.ts"; import { createMeetingsHost } from "./host/meetings-host.ts"; import { meetingsUnavailablePrompt } from "./meetings/prompt.ts";
 import { createImageSettingsRoutes } from "./routes/image-settings.ts";
 import { fitsOnOneLine, parseBotProfilePatch } from "./bot-profile.ts"; import { createBotFields } from "./create-bot-fields.ts";
 import { routeDirectTurn } from "./turn-route.ts"; import { QuickModelFallback } from "./quick-model-fallback.ts"; import { COMPUTER_JOURNAL_PATH, createSavedSteps, personRequest, savedStepsEnabled } from "./saved-steps/saved-steps.ts";
@@ -12285,9 +12285,26 @@ ROUTES.push(createStatusRoutes({
   store, cfg,
   staticDir: STATIC_DIR,
   sharedWorkspaceFullAccessEnabled, adminActivityRecording, configStatus, broadcast, threadShown, records: privateRecords, boxOn: () => botBox.enabled(),
+  accountPlans: () => accounts.listPlans(),
   browserEngineInstall: { get: () => browserEngineInstall, set: (install) => { browserEngineInstall = install; } },
   browserEngineInstallError: { set: (error) => { browserEngineInstallError = error; } },
 }));
+
+// The landing page's CBE checkout, resolved here so the route can run before the auth gate.
+const cbePayment: CbePaymentDeps = {
+  sessions,
+  cookieName: SESSION_COOKIE,
+  loopbackTrust: LOOPBACK.trust,
+  trustLocalBrowser: LOOPBACK.localBrowsers,
+  loopbackMutationToken: () => desktopMutationToken,
+  companionMutationToken: () => companionMutationToken,
+  cliOwnerToken: () => cliOwnerToken,
+  sharedComputers: lendingEnabled,
+  ownerEmail: () => process.env.OMB_OWNER_EMAIL,
+  geminiKey: () => cfg.gemini?.key,
+  dataDir: DATA_DIR,
+  accounts,
+};
 
 ROUTES.push(desktopViewer.route, phoneScreen.route);
 ROUTES.push(createBrowserViewerRoutes({
@@ -12488,61 +12505,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (!added.ok) return json(res, 400, { error: added.error });
       return json(res, 201, { entry: added.entry, entries: feedbackStore.list() });
     }
-    if (method === "POST" && path === "/api/payments/cbe-verify") {
-      if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) {
-        return json(res, 415, { error: "Send payment verification as JSON (content-type: application/json)." });
-      }
-      const gate = resolveRequestAuth(req, {
-        sessions,
-        cookieName: SESSION_COOKIE,
-        streamPath: "/api/events",
-        url,
-        loopbackMutationToken: desktopMutationToken,
-        companionMutationToken,
-        features: { sharedComputers: lendingEnabled() },
-        loopbackTrust: LOOPBACK.trust,
-        cliOwnerToken,
-        trustLocalBrowser: LOOPBACK.localBrowsers,
-      });
-      const accountEmail = gate.auth?.kind === "session" ? gate.auth.session.email : gate.auth?.kind === "loopback" ? process.env.OMB_OWNER_EMAIL : undefined;
-      if (!gate.auth || !accountEmail) {
-        return json(res, 401, {
-          approved: false,
-          reason: "Please sign in or create an account first before paying so we can upgrade your account.",
-          mismatches: [],
-        });
-      }
-      const body = await readBody(req, 8 * 1024 * 1024);
-      const imageBase64 = typeof body?.imageBase64 === "string" ? body.imageBase64 : "";
-      const mimeType = typeof body?.mimeType === "string" ? body.mimeType : "image/png";
-      const qrUrl = typeof body?.qrUrl === "string" ? body.qrUrl : undefined;
-      const expectedAmount = typeof body?.expectedAmount === "number" ? body.expectedAmount : undefined;
-      const planName = typeof body?.planName === "string" ? body.planName : "Pro Autopilot";
-      const billingCycle = body?.billingCycle === "yearly" ? "yearly" : "monthly";
-      if (!imageBase64) return json(res, 400, { error: "Please upload your CBE Birr payment screenshot." });
-      try {
-        const result = await verifyCbeBirrPayment({
-          imageBase64,
-          mimeType,
-          qrUrl,
-          expectedAmount,
-          planName,
-          dataDir: DATA_DIR,
-          geminiApiKey: cfg.gemini?.key,
-        });
-        const upgradedPlan = result.approved
-          ? accounts.upgradePlan(accountEmail, {
-              name: planName,
-              billingCycle,
-              amount: result.receipt.amount ?? expectedAmount ?? 0,
-              tin: result.receipt.tin,
-            })
-          : null;
-        return json(res, 200, { ...result, accountEmail, ...(upgradedPlan ? { plan: upgradedPlan } : {}) });
-      } catch (error) {
-        return json(res, 500, { approved: false, reason: error instanceof Error ? error.message : String(error), mismatches: [] });
-      }
-    }
+    if (await cbePaymentRoute(cbePayment, req, res, url, path, method)) return;
     // Two public routes come first; everything else needs the loopback owner or a paired session with the right scope.
     if (method === "GET" && !path.startsWith("/api/") && !path.startsWith("/.well-known/") && (moveFreeze.screen(path) ? (res.writeHead(302, { location: moveFreeze.screen(path)!, "cache-control": "no-store" }).end(), true) : serveStatic(res, path, STATIC_DIR))) return;
     if (method === "GET" && path === "/.well-known/openmausbot/environment") {

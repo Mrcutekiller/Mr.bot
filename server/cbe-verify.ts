@@ -29,7 +29,7 @@ export interface CbeVerifyResult {
   receipt: ReceiptFields;
 }
 
-function normalizeTin(value: string): string {
+export function normalizeTin(value: string): string {
   return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 

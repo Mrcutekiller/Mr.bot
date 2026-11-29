@@ -94,11 +94,11 @@ export function MausBotWelcome({ viewer }: { viewer: WelcomeViewer | null }) {
   return createPortal(<MausBotWelcomeCard bot={shown} onClose={() => setClosed(true)} />, document.body);
 }
 
-const LINES = [[Sparkles, "mausbotWelcome.line.helper"], [BookOpen, "mausbotWelcome.line.knows"], [Wand2, "mausbotWelcome.line.setup"], [Crown, "mausbotWelcome.line.powers"]] as const;
+const LINES = [[Sparkles, "Mr.botWelcome.line.helper"], [BookOpen, "Mr.botWelcome.line.knows"], [Wand2, "Mr.botWelcome.line.setup"], [Crown, "Mr.botWelcome.line.powers"]] as const;
 
 export function MausBotWelcomeCard({ bot, onClose }: { bot: Bot; onClose: () => void }) {
   const { state, dispatch } = useStore();
-  const lines = state.config?.team ? LINES.filter(([, key]) => key !== "mausbotWelcome.line.powers") : LINES;
+  const lines = state.config?.team ? LINES.filter(([, key]) => key !== "Mr.botWelcome.line.powers") : LINES;
   const advanced = useAdvancedMode();
   const reduced = usePrefersReducedMotion();
   const [draft, setDraft] = useState<WelcomeDraft>(() => draftOf(bot));
@@ -171,7 +171,7 @@ export function MausBotWelcomeCard({ bot, onClose }: { bot: Bot; onClose: () => 
           <button
             ref={pictureRef}
             type="button"
-            aria-label={t("mausbotWelcome.customize", { name })}
+            aria-label={t("Mr.botWelcome.customize", { name })}
             aria-expanded={editing}
             aria-controls="mausbot-welcome-panel"
             data-mausbot-welcome-picture=""
@@ -188,7 +188,7 @@ export function MausBotWelcomeCard({ bot, onClose }: { bot: Bot; onClose: () => 
               <Pencil size={13} />
             </span>
           </button>
-          <h2 id="mausbot-welcome-title" className={cn("mt-3 text-ink", advanced ? "text-[20px] font-semibold" : "text-[17px] font-medium leading-6 tracking-[-0.008em]")}>{t("mausbotWelcome.title", { name })}</h2>
+          <h2 id="mausbot-welcome-title" className={cn("mt-3 text-ink", advanced ? "text-[20px] font-semibold" : "text-[17px] font-medium leading-6 tracking-[-0.008em]")}>{t("Mr.botWelcome.title", { name })}</h2>
           <ul className="mt-3 space-y-1.5 text-left text-[14px] leading-snug text-ink-secondary">
             {lines.map(([Icon, key]) => (
               <li key={key} className="flex items-start gap-2.5"><Icon size={15} className="mt-0.5 shrink-0 text-ink-tertiary" aria-hidden="true" />{t(key)}</li>
@@ -213,13 +213,13 @@ export function MausBotWelcomeCard({ bot, onClose }: { bot: Bot; onClose: () => 
         </div>
 
         <div className={cn("mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center", advanced ? "sm:justify-between" : "sm:justify-end")}>
-          <button type="button" data-mausbot-welcome-later="" onClick={() => choose(false)} title={t("mausbotWelcome.notNowHint", { name })}
+          <button type="button" data-mausbot-welcome-later="" onClick={() => choose(false)} title={t("Mr.botWelcome.notNowHint", { name })}
             className={advanced ? "rounded-full px-3 py-2 text-[13px] text-ink-secondary hover:bg-raised-hover hover:text-ink" : "ui-button ui-button-pill"}>
-            {t("mausbotWelcome.notNow")}
+            {t("Mr.botWelcome.notNow")}
           </button>
           <button type="button" data-mausbot-welcome-add="" onClick={() => choose(true)}
             className={advanced ? "rounded-full bg-accent px-5 py-2.5 text-[14px] font-medium text-accent-ink hover:brightness-110" : "ui-button ui-button-pill ui-button-primary"}>
-            {t("mausbotWelcome.add", { name })}
+            {t("Mr.botWelcome.add", { name })}
           </button>
         </div>
       </div>

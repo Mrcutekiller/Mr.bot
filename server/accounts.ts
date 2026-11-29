@@ -206,6 +206,11 @@ export class AccountStore {
     return account?.keys;
   }
 
+  /** Every account's standing plan, for the admin's payments list. Never the credential fields. */
+  listPlans(): Array<{ email: string; plan: AccountPlan }> {
+    return this.accounts.filter((account) => account.plan).map((account) => ({ email: normalizeEmail(account.email), plan: account.plan! }));
+  }
+
   upgradePlan(
     email: string,
     input: { name: string; billingCycle: "monthly" | "yearly"; amount: number; tin: string },

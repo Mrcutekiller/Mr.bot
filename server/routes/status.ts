@@ -11,6 +11,7 @@ import { reportableServerVersion } from "../environment.ts";
 import { fleetAvailable, fleetRequest, fleetSocketPath } from "../fleet-client.ts";
 import { noteKeyAccepted, noteKeyRejected } from "../key-rejections.ts";
 import { loadPlanUsage, planAccountsFromInstances } from "../plan-usage.ts";
+import { paymentsTotals, readPayments, withAccountPlans } from "../payments.ts";
 import { tregProviderApi } from "../included-services.ts";
 import { checkProviderKey, PROVIDER_KEY_KINDS, providerBaseUrl, type ProviderKeyKind } from "../provider-key-check.ts";
 import { checkTregKey } from "../research.ts";
@@ -38,6 +39,8 @@ export interface StatusRouteDeps {
   records?: Pick<PrivateRecords, "decisionRow" | "adminActionShown">;
   /** Whether bots run in the bot box: the MausBot connector reads it on a server its owner runs, on or off and nothing more. */
   boxOn?(): boolean;
+  /** Every account's standing plan, for the payments list (a server without accounts omits it). */
+  accountPlans?(): Array<{ email: string; plan: import("../accounts.ts").AccountPlan }>;
 }
 
 
@@ -178,6 +181,13 @@ export function createStatusRoutes(deps: StatusRouteDeps): RouteHandler {
         else if (verdict.reason === "rejected") noteKeyRejected(base, key);
       }
       return json(res, 200, verdict);
+    }
+
+    // The landing page's plan purchases: every verified CBE receipt, newest first. Unlisted, so it stays admin.
+    if (method === "GET" && path === "/api/payments") {
+      res.setHeader("cache-control", "no-store");
+      const rows = withAccountPlans(readPayments(DATA_DIR), deps.accountPlans?.() ?? []);
+      return json(res, 200, { rows, totals: paymentsTotals(rows), currency: "ETB" });
     }
 
     if (method === "GET" && path === "/api/decisions") {

@@ -1,8 +1,9 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
+import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, ShieldCheck, UsersRound, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import { useAppTriggers } from "@/lib/app-triggers";
 import { automationsFrom, hasUnseenProblemRun } from "@/lib/automations";
+import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { cn } from "@/lib/cn";
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
@@ -122,6 +123,7 @@ export function SidebarFooterNav({
   const webPanels = useWebPanels();
   const iconsOnly = density === "icons";
   const toolsLayout = useSidebarToolsLayout();
+  const ownerOrAdmin = useOwnerOrAdmin();
   const toolbar = advanced && !iconsOnly && toolsLayout === "toolbar";
   // 16 in rows, toolbars and 36px buttons; the avatars-only column's 46px buttons keep 20.
   const iconSize = iconsOnly && !rail ? 20 : 16;
@@ -191,6 +193,16 @@ export function SidebarFooterNav({
           active={state.activeView === "team-files"}
           icon={(active) => <FolderTree size={iconSize} className={tone(active)} />}
           onClick={() => dispatch({ type: "showTeamFiles" })}
+        />
+      )}
+      {ownerOrAdmin === true && (
+        <NavRow
+          id="admin"
+          label={t("sidebar.nav.admin")}
+          iconsOnly={iconsOnly || toolbar}
+          active={state.activeView === "admin"}
+          icon={(active) => <ShieldCheck size={iconSize} className={tone(active)} />}
+          onClick={() => dispatch({ type: "showAdmin" })}
         />
       )}
       {advanced && webPanels.map((panel) => (

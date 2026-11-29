@@ -23,7 +23,7 @@ export function GithubMark({ className = "size-10", plate = true }: { className?
 }
 
 const SOURCE: Record<"mausbot" | "token" | "cli", LocaleKey> = {
-  mausbot: "githubSignIn.source.mausbot",
+  mausbot: "githubSignIn.source.Mr.bot",
   cli: "githubSignIn.source.cli",
   token: "githubSignIn.source.token",
 };

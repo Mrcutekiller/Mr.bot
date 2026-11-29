@@ -43,14 +43,20 @@ html {
   40% { opacity: 1; transform: translateY(-3px); }
 }
 
+@keyframes mrbot-dramatic-rise {
+  0% { opacity: 0; transform: translateY(20px) scale(0.96); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .mrbot-float-a { animation: mrbot-float-a 5.5s ease-in-out infinite; }
   .mrbot-float-b { animation: mrbot-float-b 6.5s ease-in-out infinite; }
   .mrbot-glow-pulse { animation: mrbot-glow-pulse 6s ease-in-out infinite; }
-  .mrbot-enter { animation: mrbot-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .mrbot-enter-delay-1 { animation: mrbot-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
-  .mrbot-enter-delay-2 { animation: mrbot-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
-  .mrbot-enter-delay-3 { animation: mrbot-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+  .mrbot-dramatic { animation: mrbot-dramatic-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .mrbot-enter { animation: mrbot-dramatic-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .mrbot-enter-delay-1 { animation: mrbot-dramatic-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+  .mrbot-enter-delay-2 { animation: mrbot-dramatic-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both; }
+  .mrbot-enter-delay-3 { animation: mrbot-dramatic-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
   .mrbot-camera-drift { animation: mrbot-camera-drift 12s ease-in-out infinite; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .mrbot-camera-drift:hover { animation-play-state: paused; transform: perspective(1400px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0); }
   .mrbot-caret { animation: mrbot-caret-blink 0.625s steps(1) infinite; }

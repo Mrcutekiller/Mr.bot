@@ -55,11 +55,11 @@ describe("MausBot's first-launch welcome", () => {
 
   it("opens on MausBot's picture alone: the customise panel stays closed until the picture is clicked", () => {
     const html = renderToStaticMarkup(createElement(StoreProvider, null, createElement(MausBotWelcomeCard, { bot: maus, onClose: () => {} })));
-    expect(html).toContain(`aria-label="${t("mausbotWelcome.customize", { name: "MausBot" })}"`);
+    expect(html).toContain(`aria-label="${t("Mr.botWelcome.customize", { name: "MausBot" })}"`);
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('data-mausbot-welcome-panel="closed"');
     expect(html).toMatch(/data-mausbot-welcome-panel="closed"[^>]*|inert=""[^>]*data-mausbot-welcome-panel="closed"/);
-    expect(html).toContain(t("mausbotWelcome.title", { name: "MausBot" }));
-    expect(html).toContain(t("mausbotWelcome.add", { name: "MausBot" }));
+    expect(html).toContain(t("Mr.botWelcome.title", { name: "MausBot" }));
+    expect(html).toContain(t("Mr.botWelcome.add", { name: "MausBot" }));
   });
 });
