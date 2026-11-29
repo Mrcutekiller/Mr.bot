@@ -127,7 +127,7 @@ describe("buildSystemPrompt", () => {
 
     expect(built.stable).toBe(`You are Kiwi. Search past sessions.${REPLY_HABITS_PROMPT}`);
     // A German person once read "Now the edits." between a bot's German lines: every line they see is in their language.
-    expect(REPLY_HABITS_PROMPT).toContain("Write every line they see in their language, notes between steps and messages you pass on included");
+    expect(REPLY_HABITS_PROMPT).toContain("Language rule: Reply ONLY in English or Amharic (አማርኛ).");
     expect(built.volatile).toContain("likes tea");
     expect(built.volatile).toContain("@Fig");
     expect(built.volatile).toContain("today 20:48");

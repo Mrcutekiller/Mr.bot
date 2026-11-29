@@ -4,6 +4,7 @@ export const CREDENTIAL_PATCH = {
   // everyClaudeBot travels with the key, so no moment exists where a first key moves every signed-in Claude bot onto API billing.
   anthropicApiKey: (value, options) => ({ anthropic: { key: value, ...(options?.everyClaudeBot === false ? { everyClaudeBot: false } : {}) } }),
   openrouterApiKey: (value) => ({ openrouter: { key: value } }),
+  geminiApiKey: (value) => ({ gemini: { key: value } }),
   mistralApiKey: (value) => ({ mistral: { key: value } }),
   cerebrasApiKey: (value) => ({ cerebras: { key: value } }),
   groqApiKey: (value) => ({ groq: { key: value } }),
@@ -36,6 +37,7 @@ const PHONE_KEY_CREDENTIALS = Object.freeze({
   openai: "openaiApiKey",
   anthropic: "anthropicApiKey",
   openrouter: "openrouterApiKey",
+  gemini: "geminiApiKey",
   mistral: "mistralApiKey",
   cerebras: "cerebrasApiKey",
   groq: "groqApiKey",
