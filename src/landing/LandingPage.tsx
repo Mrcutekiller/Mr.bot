@@ -892,7 +892,7 @@ export function LandingPage() {
                 <span className="text-[11px] text-[#71717a]">Real app recording</span>
               </div>
               <video
-                src="/assets/composer-dock-before.mp4"
+                src="/landing/composer-dock-before.mp4"
                 controls
                 playsInline
                 preload="metadata"
@@ -909,7 +909,7 @@ export function LandingPage() {
                 <span className="text-[11px] text-[#3ecf8e]">Real app recording</span>
               </div>
               <video
-                src="/assets/composer-dock-after.mp4"
+                src="/landing/composer-dock-after.mp4"
                 controls
                 playsInline
                 preload="metadata"
