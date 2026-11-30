@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/state/api";
+import { AnimatedBotLogo } from "./AnimatedBotLogo";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { speaker } from "@/lib/tts";
 import { composeMessage, discardUnsentUpload, fileAttachmentFromFile, type FileAttachment } from "@/lib/composer-attachments";
@@ -651,15 +652,23 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           </div>
         </div>
 
-        {/* Right: Interactive AI Whiteboard + Reactive Mascot */}
-        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e11] p-5 lg:col-span-7">
+        {/* Right: Interactive AI Whiteboard + Reactive 3D Mascot */}
+        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#181818] p-5 lg:col-span-7">
           <div>
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#e4e4e7]">
-                <PencilRuler size={14} className="text-[#3ecf8e]" />
-                {isAm ? "ዋይትቦርድ አስተማሪ · ቀጥታ ማብራሪያ" : "Whiteboard Tutor · Live Visual Explanation"}
-              </span>
-              <span className="text-[11px] text-[#3ecf8e]">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
+              <div className="flex items-center gap-3">
+                <AnimatedBotLogo size={46} speaking={speaking || asking} interactive />
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                    <PencilRuler size={14} className="text-[#3ecf8e]" />
+                    {isAm ? "ዋይትቦርድ አስተማሪ · ቀጥታ ማብራሪያ" : "Whiteboard Tutor · Live Visual Explanation"}
+                  </span>
+                  <p className="text-[11px] text-[#a1a1aa]">
+                    {isAm ? "ደረጃ በደረጃ ዋይትቦርድ · ምሳሌ · ሶቅራጥሳዊ ጥያቄ" : "Study Tutor Skill · Myth vs Fact · Step by step · Analogy"}
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-2.5 py-1 text-[11px] font-medium text-[#3ecf8e]">
                 {speaking
                   ? (speech.status === "preparing" ? (isAm ? "● ድምፅ እየተዘጋጀ ነው…" : "● Preparing voice…") : (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…"))
                   : asking

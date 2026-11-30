@@ -3,6 +3,7 @@ import jsQR from "jsqr";
 import { QRCodeSVG } from "qrcode.react";
 import { copyText } from "../lib/copy-text";
 import { StudyTutorDemo } from "../components/StudyTutorDemo";
+import { AnimatedBotLogo } from "../components/AnimatedBotLogo";
 import { TaglineReveal } from "./TaglineReveal";
 import { DownloadCards, DownloadPageView } from "./DownloadPageView";
 import { LandingFaqSection, LandingFooter } from "./LandingFaqFooter";
@@ -654,678 +655,684 @@ export function LandingPage() {
           />
         ) : (
           <>
-        {/* Hero — B5: max 680px, text gradient only, single primary CTA above the fold */}
-        <section className="relative flex flex-col items-center pt-12 text-center sm:pt-20">
-          <div className="mrbot-enter mb-4 flex items-center justify-center gap-3">
-            <BotMark size={36} />
-            <span className="caption-3 inline-flex items-center rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
-              {isAm ? "ለኢትዮጵያ የተዘጋጀ · በብር ይክፈሉ" : "Built for Ethiopia · Pay in ETB"}
-            </span>
-          </div>
-
-          <h1 className="heading-1 mrbot-enter-delay-1 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
-            {isAm ? (
-              <>
-                የኢትዮጵያ AI ስቱዲዮ
-                <br />
-                ለቪዲዮ፣ ለጥናት እና ለ24/7 ስራ
-              </>
-            ) : (
-              <>
-                Create videos, study faster,
-                <br />
-                and automate 24/7 in Birr
-              </>
-            )}
-          </h1>
-
-          <p className="body-3 mrbot-enter-delay-1 mt-4 max-w-[680px] text-[#a1a1aa]">
-            {isAm
-              ? "ቪዲዮዎችን በአማርኛ ጽሑፍ ያዘጋጁ፣ 24/7 በራሱ ፖስት እንዲያደርግ ያድርጉ፣ ወይም በስማርት ዋይትቦርድ አጥኑ — ሁሉንም በሲቢኢ ብር እና በቴሌብር።"
-              : "Generate vertical videos with Amharic captions, run scheduled social posts around the clock, and study with an interactive AI whiteboard."}
-          </p>
-
-          <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
-            <a
-              href="/pair"
-              className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
-            >
-              {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
-              <ArrowRight size={16} />
-            </a>
-            <p className="caption-2 text-[#a1a1aa]">
-              {isAm ? "ክሬዲት ካርድ አያስፈልግም · ለAndroid እና Windows ይገኛል" : "No credit card required · Also available for Android and Windows"}
-            </p>
-          </div>
-        </section>
-
-        {/* Cinematic 3D Perspective Slab */}
-        <section id="preview" className="mrbot-enter-delay-3 mt-12">
-          <div
-            className="mrbot-camera-drift relative overflow-hidden rounded-[14px] bg-[#0e1013]"
-            style={{
-              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.1), 0 32px 64px rgba(0,0,0,0.7)",
-            }}
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse 68% 58% at 64% 48%, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0.55) 100%)",
-              }}
-            />
-
-            <div className="relative grid min-h-[380px] md:min-h-[430px] md:grid-cols-[270px_1fr]">
-              <div className="border-b border-white/[0.07] bg-[#111317] p-3 md:border-b-0 md:border-r">
-                <div className="flex items-center justify-between px-1 pb-2.5 md:pb-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#eab308]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" />
-                  </div>
-                  <span className="text-[11px] text-[#71717a]">Click a bot</span>
-                </div>
-                <div className="mb-3 hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-black/50 px-2.5 py-1.5 text-[12px] text-[#71717a] md:flex">
-                  <Search size={13} />
-                  <span>Search</span>
-                </div>
-                <div className="flex gap-1.5 overflow-x-auto pb-1 md:block md:space-y-1 md:overflow-visible md:pb-0">
-                  {PREVIEW_BOTS.map((bot) => {
-                    const isSelected = bot.id === activeBot.id;
-                    return (
-                      <button
-                        key={bot.id}
-                        type="button"
-                        onClick={() => setActiveBotId(bot.id)}
-                        className={`flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-all duration-300 active:scale-[0.98] md:w-full md:gap-2.5 ${isSelected ? "bg-white/[0.09] text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
-                          }`}
-                      >
-                        <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-black/60 md:h-7 md:w-7">
-                          <BotMark size={15} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-[12px] font-medium">{bot.name}</span>
-                            <span className="hidden text-[10px] text-[#71717a] md:inline">{bot.time}</span>
-                          </div>
-                          <p className="hidden truncate text-[11px] text-[#71717a] md:block">{bot.sub}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between bg-[#0c0d10] p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <BotMark size={18} />
-                    <span className="text-[14px] font-semibold text-white">{activeBot.name}</span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#15171c] px-3 py-1 text-[11px] text-[#d4d4d8]">
-                    <Sparkles size={11} className="text-[#3ecf8e]" />
-                    English &amp; አማርኛ
-                  </span>
-                </div>
-
-                <div key={activeBot.id} className="mrbot-enter my-5 space-y-3 text-[13px]">
-                  <p className="text-center text-[11px] text-[#71717a]">Today 7:30 AM</p>
-                  {activeBot.messages.map((msg, idx) =>
-                    msg.from === "user" ? (
-                      <div key={idx} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl bg-[#272a30] px-4 py-2 text-white">
-                          {msg.text}
-                        </div>
-                      </div>
-                    ) : (
-                      <div key={idx} className="max-w-lg rounded-2xl bg-[#181a20] px-4 py-2.5 text-[#e4e4e7]">
-                        {msg.text}
-                      </div>
-                    ),
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-[12px] text-[#71717a] sm:text-[13px]">
-                  <span className="truncate">
-                    {isAm ? "Mr.botን በአማርኛ ወይም በእንግሊዝኛ ማንኛውንም ነገር ይጠይቁ..." : "Ask Mr.bot anything in English or አማርኛ..."}
-                  </span>
-                  <span className="ml-3 shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-[#a1a1aa]">Send</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Audience Split: For Creators vs For Students */}
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
-              <span className="inline-flex items-center rounded-full bg-[#3ecf8e]/15 px-3 py-1 text-[11px] font-semibold text-[#3ecf8e]">
-                {isAm ? "ለይዘት ፈጣሪዎች" : "For Creators"}
-              </span>
-              <h3 className="mt-3 text-[18px] font-semibold text-white">
-                {isAm ? "ቪዲዮ ይፍጠሩ፣ በአማርኛ ይጻፉ፣ 24/7 ፖስት ያድርጉ" : "Create videos, add Amharic captions, autopost 24/7"}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
-                {isAm
-                  ? "በAI ቪዲዮ ያዘጋጁ፣ በራሱ ወደ 9:16 TikTok እና Reels ይቀይሩ፣ ትክክለኛ የአማርኛ (ግዕዝ) እና የእንግሊዝኛ ጽሑፍ ይጨምሩ — ኮምፒውተርዎ ቢጠፋም 24/7 በራሱ ፖስት ያድርግልዎ።"
-                  : "Generate AI videos, auto-crop to 9:16 TikToks and Reels, and burn in accurate Amharic (Ge'ez) and English captions — with 24/7 cloud autoposting even when your PC is off."}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
-              <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
-                {isAm ? "ለተማሪዎች" : "For Students"}
-              </span>
-              <h3 className="mt-3 text-[18px] font-semibold text-white">
-                {isAm ? "የግል AI አስተማሪዎ — በዋይትቦርድ እና በድምፅ" : "Your personal AI tutor — on a whiteboard & by voice"}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
-                {isAm
-                  ? "የቤት ሥራዎን ፎቶ አንስተው በዝርዝር ይረዱ፣ ደረጃ በደረጃ ፍንጭ ያግኙ፣ ፍላሽካርዶችን ይፍጠሩ እና ለ12ኛ ክፍል ብሔራዊ ፈተና (EUEE) በአማርኛ ወይም በእንግሊዝኛ ይዘጋጁ።"
-                  : "Snap a photo of your homework for step-by-step explanations, unlock Socratic hints, build instant flashcards, and prep for Ethiopia's Grade 12 national exam (EUEE) in English or Amharic."}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Outcome Strip + Collapsible Tech Stack */}
-        <section className="mt-12 rounded-2xl border border-white/10 bg-[#181818] p-6">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[#a1a1aa] sm:gap-x-8">
-            {OUTCOME_PILLS.map((item) => (
-              <span key={item} className="caption-1 transition-colors duration-300 hover:text-white">{item}</span>
-            ))}
-          </div>
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => setShowTechStack((v) => !v)}
-              className="caption-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1F1F1F] px-3 py-1.5 text-[#a1a1aa] transition-colors duration-300 hover:border-white/25 hover:text-white"
-            >
-              <span>{showTechStack ? "Hide Tech Stack & Models" : "View Tech Stack & Models"}</span>
-              <ChevronDown size={13} className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showTechStack ? "rotate-180" : ""}`} />
-            </button>
-            {showTechStack ? (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                {TECH_STACK.map((tech) => (
-                  <span key={tech} className="caption-4 rounded-full border border-white/10 bg-[#272727] px-3 py-1 text-[#d4d4d8]">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        {/* Mandatory B11 Tagline Reveal */}
-        <TaglineReveal lang={lang} />
-
-        {/* Video-inspired 02 / 03 alternating parallax scroll scenes */}
-        <EditorialStoryScenes lang={lang} />
-
-        {/* How It Works */}
-        <section id="workflow" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
-              {isAm ? <>በ3 ቀላል ደረጃዎች <span className="text-[#3ecf8e]">በራስ-ሰር</span> ይጀምሩ</> : <>From idea to <span className="text-[#3ecf8e]">autopilot</span> in 3 steps</>}
-            </h2>
-            <p className="mt-2 text-[14px] text-[#a1a1aa]">
-              {isAm ? "AI ውይይት፣ ቪዲዮ ፈጠራ እና ራስ-ሰር መለጠፊያ በአንድ ቦታ።" : "One workspace for AI chat, video creation, editing, and social publishing."}
-            </p>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {WORKFLOW_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.step} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/25">
-                  <div className="flex items-center justify-between">
-                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#3ecf8e]/15 text-[#3ecf8e]">
-                      <Icon size={20} />
-                    </div>
-                    <span className="font-mono text-[12px] text-[#71717a]">{item.step}</span>
-                  </div>
-                  <h3 className="mt-4 text-[16px] font-semibold text-white">{isAm ? item.titleAm : item.title}</h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">{isAm ? item.descAm : item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Real product screen recordings */}
-        <section id="demo-video" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
-              <Video size={13} />
-              {isAm ? "የMr.bot እውነተኛ የማያ ገጽ ቅጂ" : "Real Mr.bot Screen Recording"}
-            </div>
-            <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
-              {isAm ? "የመልዕክት መጻፊያውን ከለውጡ በፊት እና በኋላ ይመልከቱ" : "The message composer, before and after"}
-            </h2>
-            <p className="mt-2 text-[14px] text-[#a1a1aa]">
-              {isAm
-                ? "የመጻፊያውን እውነተኛ ቅጂዎች ይመልከቱ። የቀድሞውንና የተሻሻለውን አቀማመጥ ለማነፃፀር ይጫኑ።"
-                : "Watch real screen recordings of the composer update. Press play to compare the original and updated layout."}
-            </p>
-          </div>
-
-          <div className="mt-8 grid items-center gap-6 rounded-2xl border border-white/10 bg-[#0d0e11] p-5 sm:p-8 lg:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-black/60 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#d4d4d8]">
-                  BEFORE · Original Composer
+            {/* Hero — B5: max 680px, text gradient only, single primary CTA above the fold */}
+            <section className="relative flex flex-col items-center pt-12 text-center sm:pt-20">
+              <div className="mrbot-enter mb-5 flex flex-col items-center justify-center gap-3">
+                <AnimatedBotLogo size={64} speaking={false} interactive />
+                <span className="caption-3 inline-flex items-center rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
+                  {isAm ? "ለኢትዮጵያ የተዘጋጀ · በብር ይክፈሉ" : "Built for Ethiopia · Pay in ETB"}
                 </span>
-                <span className="text-[11px] text-[#71717a]">Real app recording</span>
               </div>
-              <video
-                src="/landing/composer-dock-before.mp4"
-                controls
-                playsInline
-                preload="metadata"
-                aria-label="Mr.bot composer before the update"
-                className="mt-4 w-full rounded-lg border border-white/10 bg-black"
-              />
-            </div>
 
-            <div className="rounded-xl border border-[#3ecf8e]/40 bg-[#0c1310] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-[#3ecf8e]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#3ecf8e]">
-                  AFTER · Updated Composer
-                </span>
-                <span className="text-[11px] text-[#3ecf8e]">Real app recording</span>
-              </div>
-              <video
-                src="/landing/composer-dock-after.mp4"
-                controls
-                playsInline
-                preload="metadata"
-                aria-label="Mr.bot composer after the update"
-                className="mt-4 w-full rounded-lg border border-[#3ecf8e]/30 bg-black"
-              />
-            </div>
-          </div>
-        </section>
+              <h1 className="heading-1 mrbot-enter-delay-1 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
+                {isAm ? (
+                  <>
+                    የኢትዮጵያ AI ስቱዲዮ
+                    <br />
+                    ለቪዲዮ፣ ለጥናት እና ለ24/7 ስራ
+                  </>
+                ) : (
+                  <>
+                    Create videos, study faster,
+                    <br />
+                    and automate 24/7 in Birr
+                  </>
+                )}
+              </h1>
 
-        <StudyTutorDemo lang={lang} />
+              <p className="body-3 mrbot-enter-delay-1 mt-4 max-w-[680px] text-[#a1a1aa]">
+                {isAm
+                  ? "ቪዲዮዎችን በአማርኛ ጽሑፍ ያዘጋጁ፣ 24/7 በራሱ ፖስት እንዲያደርግ ያድርጉ፣ ወይም በስማርት ዋይትቦርድ አጥኑ — ሁሉንም በሲቢኢ ብር እና በቴሌብር።"
+                  : "Generate vertical videos with Amharic captions, run scheduled social posts around the clock, and study with an interactive AI whiteboard."}
+              </p>
 
-        {/* Downloads Section */}
-        <section id="downloads" className="mt-16 sm:mt-24">
-          <div className="mx-auto max-w-[680px] text-center">
-            <h2 className="heading-3 text-white">
-              {isAm ? <><span className="text-[#3ecf8e]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#3ecf8e]">Mr.bot</span></>}
-            </h2>
-            <p className="body-6 mt-2 text-[#a1a1aa]">
-              {isAm ? "በአንድሮይድ ስልክ፣ በWindows ኮምፒውተር ወይም በድር 24/7 ይጠቀሙ።" : "Run Mr.bot on your Android phone, Windows PC, or straight in your browser 24/7."}
-            </p>
-          </div>
-
-          <DownloadCards
-            lang={lang}
-            android={android}
-            windows={windows}
-            androidHref={androidHref}
-            windowsHref={windowsHref}
-            androidFilename={androidFilename}
-            windowsFilename={windowsFilename}
-          />
-        </section>
-
-        {/* Pricing Section (Ethiopia · ETB · CBE Birr & Telebirr) */}
-        <section id="pricing" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
-              {isAm ? "በሲቢኢ ብር እና በቴሌብር ይክፈሉ · ቪዛ ካርድ አያስፈልግም" : "Pay with CBE Birr & Telebirr · No Visa card required"}
-            </div>
-            <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
-              {isAm ? "ቀላል የኢትዮጵያ ብር ክፍያ" : "Simple local pricing for Ethiopia"}
-            </h2>
-            <p className="mt-2 text-[14px] text-[#a1a1aa]">
-              {isAm
-                ? "በሲቢኢ ብር ወይም በቴሌብር QR ይክፈሉ እና የደረሰኝ ስክሪንሾት ይላኩ — ከ60 ሰከንድ ባነሰ ጊዜ በራሱ ይረጋገጣል።"
-                : "Pay with CBE Birr & Telebirr QR and upload your receipt screenshot — verified automatically in under 60 seconds."}
-            </p>
-            <div className="mt-5 inline-flex items-center rounded-full border border-white/15 bg-[#0d0e11] p-1 text-[12px]">
-              <button
-                type="button"
-                onClick={() => setBillingCycle("monthly")}
-                className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "monthly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
-                  }`}
-              >
-                {isAm ? "በወር (Monthly)" : "Monthly"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle("yearly")}
-                className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "yearly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
-                  }`}
-              >
-                {isAm ? "በዓመት · 20% ቅናሽ" : "Yearly · Save 20%"}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {ETHIOPIA_PLANS.map((plan) => {
-              const displayPrice = billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
-              const numericAmount = billingCycle === "yearly" ? plan.yearlyNumeric : plan.monthlyNumeric;
-              const periodLabel = isAm ? "/ በወር" : "/ month";
-              const features = isAm ? plan.featuresAm : plan.features;
-              return (
-                <div
-                  key={plan.name}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1.5 ${plan.highlight
-                      ? "border-[#3ecf8e]/60 bg-[#0d1411] shadow-lg shadow-[#3ecf8e]/10 hover:border-[#3ecf8e]"
-                      : "border-white/10 bg-[#0d0e11] hover:border-white/25"
-                    }`}
+              <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
+                <a
+                  href="/pair"
+                  className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[17px] font-semibold text-white">{isAm ? plan.nameAm : plan.name}</h3>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${plan.highlight
-                            ? "bg-[#3ecf8e]/20 text-[#3ecf8e]"
-                            : "bg-white/10 text-[#a1a1aa]"
-                          }`}
-                      >
-                        {isAm ? plan.badgeAm : plan.badge}
+                  {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
+                  <ArrowRight size={16} />
+                </a>
+                <p className="caption-2 text-[#a1a1aa]">
+                  {isAm ? "ክሬዲት ካርድ አያስፈልግም · ለAndroid እና Windows ይገኛል" : "No credit card required · Also available for Android and Windows"}
+                </p>
+              </div>
+            </section>
+
+            {/* Cinematic 3D Perspective Slab */}
+            <section id="preview" className="mrbot-enter-delay-3 mt-12">
+              <div
+                className="mrbot-camera-drift relative overflow-hidden rounded-[14px] bg-[#0e1013]"
+                style={{
+                  boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.1), 0 32px 64px rgba(0,0,0,0.7)",
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 68% 58% at 64% 48%, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0.55) 100%)",
+                  }}
+                />
+
+                <div className="relative grid min-h-[380px] md:min-h-[430px] md:grid-cols-[270px_1fr]">
+                  <div className="border-b border-white/[0.07] bg-[#111317] p-3 md:border-b-0 md:border-r">
+                    <div className="flex items-center justify-between px-1 pb-2.5 md:pb-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#eab308]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" />
+                      </div>
+                      <span className="text-[11px] text-[#71717a]">Click a bot</span>
+                    </div>
+                    <div className="mb-3 hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-black/50 px-2.5 py-1.5 text-[12px] text-[#71717a] md:flex">
+                      <Search size={13} />
+                      <span>Search</span>
+                    </div>
+                    <div className="flex gap-1.5 overflow-x-auto pb-1 md:block md:space-y-1 md:overflow-visible md:pb-0">
+                      {PREVIEW_BOTS.map((bot) => {
+                        const isSelected = bot.id === activeBot.id;
+                        return (
+                          <button
+                            key={bot.id}
+                            type="button"
+                            onClick={() => setActiveBotId(bot.id)}
+                            className={`flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-all duration-300 active:scale-[0.98] md:w-full md:gap-2.5 ${isSelected ? "bg-white/[0.09] text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
+                              }`}
+                          >
+                            <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-black/60 md:h-7 md:w-7">
+                              <BotMark size={15} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-[12px] font-medium">{bot.name}</span>
+                                <span className="hidden text-[10px] text-[#71717a] md:inline">{bot.time}</span>
+                              </div>
+                              <p className="hidden truncate text-[11px] text-[#71717a] md:block">{bot.sub}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between bg-[#0c0d10] p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <BotMark size={18} />
+                        <span className="text-[14px] font-semibold text-white">{activeBot.name}</span>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#15171c] px-3 py-1 text-[11px] text-[#d4d4d8]">
+                        <Sparkles size={11} className="text-[#3ecf8e]" />
+                        English &amp; አማርኛ
                       </span>
                     </div>
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-[28px] font-bold text-white">{displayPrice}</span>
-                      <span className="text-[12px] text-[#71717a]">{periodLabel}</span>
+
+                    <div key={activeBot.id} className="mrbot-enter my-5 space-y-3 text-[13px]">
+                      <p className="text-center text-[11px] text-[#71717a]">Today 7:30 AM</p>
+                      {activeBot.messages.map((msg, idx) =>
+                        msg.from === "user" ? (
+                          <div key={idx} className="flex justify-end">
+                            <div className="max-w-[85%] rounded-2xl bg-[#272a30] px-4 py-2 text-white">
+                              {msg.text}
+                            </div>
+                          </div>
+                        ) : (
+                          <div key={idx} className="max-w-lg rounded-2xl bg-[#181a20] px-4 py-2.5 text-[#e4e4e7]">
+                            {msg.text}
+                          </div>
+                        ),
+                      )}
                     </div>
-                    {billingCycle === "yearly" && numericAmount > 0 ? (
-                      <p className="mt-1 text-[11px] font-medium text-[#3ecf8e]">
-                        {isAm ? "በዓመት ሲከፈል · 20% ቅናሽ" : "Billed yearly · Save 20%"}
-                      </p>
-                    ) : null}
-                    <p className="mt-2 text-[12px] leading-relaxed text-[#a1a1aa]">{isAm ? plan.descriptionAm : plan.description}</p>
-                    <ul className="mt-4 space-y-2">
-                      {features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-[12px] text-[#d4d4d8]">
-                          <Check size={14} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
+
+                    <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-[12px] text-[#71717a] sm:text-[13px]">
+                      <span className="truncate">
+                        {isAm ? "Mr.botን በአማርኛ ወይም በእንግሊዝኛ ማንኛውንም ነገር ይጠይቁ..." : "Ask Mr.bot anything in English or አማርኛ..."}
+                      </span>
+                      <span className="ml-3 shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-[#a1a1aa]">Send</span>
+                    </div>
                   </div>
-                  {numericAmount > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => openCbeModal(plan)}
-                      className={`mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-semibold transition-all duration-200 active:scale-[0.97] ${plan.highlight
-                          ? "bg-[#3ecf8e] text-black"
-                          : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
-                        }`}
-                    >
-                      {isAm ? plan.ctaAm : plan.cta}
-                      <ArrowRight size={13} />
-                    </button>
-                  ) : (
-                    <a
-                      href={plan.href}
-                      className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-[12px] font-semibold text-white transition-all duration-200 hover:bg-white/10 active:scale-[0.97]"
-                    >
-                      {isAm ? plan.ctaAm : plan.cta}
-                      <ArrowRight size={13} />
-                    </a>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Pricing Trust Bar */}
-          <div className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#0d0e11] p-4 sm:grid-cols-3 sm:p-5">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
-              <div>
-                <p className="text-[13px] font-semibold text-white">
-                  {isAm ? "ፈጣን የክፍያ ማረጋገጫ" : "Fast Receipt Verification"}
-                </p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  {isAm
-                    ? "የሲቢኢ ብር እና የቴሌብር QR የክፍያ ደረሰኝዎ ከ60 ሰከንድ ባነሰ ጊዜ በራሱ ተረጋግጦ ፓኬጅዎ ይከፈታል።"
-                    : "Your CBE Birr and Telebirr QR receipts are verified automatically in under 60 seconds so your plan activates right away."}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MessageCircle size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
-              <div>
-                <p className="text-[13px] font-semibold text-white">
-                  {isAm ? "ቀጥተኛ የሰው ድጋፍ" : "Direct Human Backup"}
-                </p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  {isAm
-                    ? "ደረሰኝዎ ባይነበብ ወይም ማንኛውም ችግር ቢያጋጥምዎ፣ የድጋፍ ቡድናችን በፍጥነት ገብቶ ያስተካክልልዎታል።"
-                    : "Blurry screenshot or stuck verification? Reach out to our support team and we'll review and activate it quickly."}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
-              <div>
-                <p className="text-[13px] font-semibold text-white">
-                  {isAm ? "ደህንነቱ የተጠበቀ እና ሚስጥራዊ" : "Private & Isolated"}
-                </p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  {isAm
-                    ? "ፋይሎችዎ እና በፍላጎትዎ የሚያስገቧቸው API ቁልፎች በምስጠራ (Encryption) ተጠብቀው ለብቻቸው ይቀመጣሉ።"
-                    : "Your uploaded files and optional custom API keys stay encrypted and isolated to your account."}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* About Us Section */}
-        <section id="about" className="mt-16 sm:mt-20">
-          <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-5 sm:p-10">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
-                {isAm ? "ስለ እኛ · ለኢትዮጵያ የተሰራ" : "About Us · Built for Ethiopia"}
-              </div>
-              <h2 className="mt-3 text-[24px] font-bold tracking-tight text-white sm:text-[32px]">
-                {isAm ? <>በ<span className="text-[#3ecf8e]">Biruk (Mr.cute)</span> የተሰራ</> : <>Created by <span className="text-[#3ecf8e]">Biruk (Mr.cute)</span></>}
-              </h2>
-              <p className="mt-4 text-[14px] leading-relaxed text-[#d4d4d8]">
-                <strong className="text-white">Mr.bot</strong> was built by <strong className="text-white">Biruk (Mr.cute)</strong> with one clear mission: Ethiopians need powerful AI tools, video automation, and online business assistants more than anyone — yet global platforms lock us out by requiring international Mastercard/Visa cards and USD ($).
-              </p>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#a1a1aa]">
-                With Mr.bot, you don&apos;t need a foreign card or dollars. Start free or pay locally in <strong className="text-white">ETB (ብር)</strong> using <strong className="text-white">CBE Birr &amp; Telebirr</strong>, chat in <strong className="text-white">English or አማርኛ</strong>, generate &amp; edit videos with Amharic captions for TikTok, Instagram, and YouTube, and let your AI team work 24/7 even when your PC is off.
-              </p>
-            </div>
-
-            <div className="mt-7 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/10 bg-black/40 p-4">
-                <h3 className="text-[14px] font-semibold text-white">No Mastercard or USD Needed</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  Pay directly in ETB with CBE Birr &amp; Telebirr QR verification, or start free with zero API key setup.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/40 p-4">
-                <div className="flex items-center gap-2">
-                  <Globe size={15} className="text-[#3ecf8e]" />
-                  <h3 className="text-[14px] font-semibold text-white">English &amp; አማርኛ Native</h3>
-                </div>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  Replies cleanly in English and Amharic, with accurate Amharic (Ge&apos;ez) video captions and voice tutoring.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-black/40 p-4">
-                <h3 className="text-[14px] font-semibold text-white">24/7 Video &amp; Social Autopilot</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
-                  Auto-crop to 9:16 TikTok, Reels &amp; Shorts, burn in captions, and autopost 24/7 even when your PC is off.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-xl border border-white/10 bg-black/50 p-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-[14px] font-semibold text-white">Follow for other cool developments</p>
-                <p className="text-[12px] text-[#a1a1aa]">See new AI tools, updates, and open-source projects by Biruk (Mr.cute).</p>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                <a
-                  href="https://instagram.com/mrcute_killer"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-4 py-2 text-[12px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
-                >
-                  <Instagram size={15} />
-                  <span>@mrcute_killer</span>
-                  <ExternalLink size={12} />
-                </a>
-                <a
-                  href="https://github.com/Mrcutekiller"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
-                >
-                  <Code2 size={15} className="text-[#3ecf8e]" />
-                  <span>GitHub · Mrcutekiller</span>
-                  <ExternalLink size={12} />
-                </a>
-                <a
-                  href="https://t.me/mrcute_killer"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
-                >
-                  <MessageCircle size={15} className="text-[#3ecf8e]" />
-                  <span>Telegram</span>
-                  <ExternalLink size={12} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[32px]">
-              {isAm ? "ተደጋጋሚ ጥያቄዎች" : "Frequently asked questions"}
-            </h2>
-          </div>
-          <div className="mx-auto mt-8 max-w-3xl space-y-3">
-            {FAQS.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div key={item.q} className="rounded-2xl border border-white/10 bg-[#0d0e11] transition-colors hover:border-white/20">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[14px] font-medium text-white"
-                  >
-                    <span>{isAm ? item.qAm : item.q}</span>
-                    <Plus size={16} className={`shrink-0 text-[#3ecf8e] transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`} />
-                  </button>
-                  {isOpen ? (
-                    <div className="mrbot-enter border-t border-white/[0.06] px-5 py-3.5 text-[13px] leading-relaxed text-[#a1a1aa]">
-                      {isAm ? item.aAm : item.a}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Feature Requests & Feedback Section */}
-        <section id="feedback" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
-              {isAm ? "የማሻሻያ ሀሳቦች እና አስተያየት" : "Feature Requests & Feedback"}
-            </div>
-            <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[32px]">
-              {isAm ? "ቀጥሎ ምን እንድንገነባ ይፈልጋሉ?" : "Feature Requests & Feedback"}
-            </h2>
-            <p className="mt-2 text-[14px] text-[#a1a1aa]">
-              {isAm ? "ሀሳብዎን ወይም ማሻሻያ የሚፈልግ ነገር እዚህ ይጻፉ።" : "Tell us what you love or what feature we should build next."}
-            </p>
-          </div>
-
-          <div className={`mt-8 grid gap-6 ${feedbackList.length > 0 ? "lg:grid-cols-[1fr_1.1fr]" : "mx-auto max-w-xl"}`}>
-            <form onSubmit={(e) => void submitFeedback(e)} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-white">{isAm ? "ደረጃ ይስጡ" : "Your Rating"}</span>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      aria-label={`Rate ${star} stars`}
-                      onClick={() => setFbRating(star)}
-                      className="p-0.5 transition-transform hover:scale-110"
-                    >
-                      <Star
-                        size={18}
-                        className={star <= fbRating ? "fill-[#3ecf8e] text-[#3ecf8e]" : "text-[#52525b]"}
-                      />
-                    </button>
-                  ))}
                 </div>
               </div>
 
-              <label className="mt-4 block text-[12px] text-[#a1a1aa]" htmlFor="fb-name">
-                {isAm ? "ስም (አማራጭ)" : "Your Name (optional)"}
-              </label>
-              <input
-                id="fb-name"
-                value={fbName}
-                onChange={(e) => setFbName(e.target.value)}
-                placeholder={isAm ? "ለምሳሌ፡ አበበ" : "e.g. Abebe"}
-                maxLength={60}
-                className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
-              />
+              {/* Audience Split: For Creators vs For Students */}
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
+                  <span className="inline-flex items-center rounded-full bg-[#3ecf8e]/15 px-3 py-1 text-[11px] font-semibold text-[#3ecf8e]">
+                    {isAm ? "ለይዘት ፈጣሪዎች" : "For Creators"}
+                  </span>
+                  <h3 className="mt-3 text-[18px] font-semibold text-white">
+                    {isAm ? "ቪዲዮ ይፍጠሩ፣ በአማርኛ ይጻፉ፣ 24/7 ፖስት ያድርጉ" : "Create videos, add Amharic captions, autopost 24/7"}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
+                    {isAm
+                      ? "በAI ቪዲዮ ያዘጋጁ፣ በራሱ ወደ 9:16 TikTok እና Reels ይቀይሩ፣ ትክክለኛ የአማርኛ (ግዕዝ) እና የእንግሊዝኛ ጽሑፍ ይጨምሩ — ኮምፒውተርዎ ቢጠፋም 24/7 በራሱ ፖስት ያድርግልዎ።"
+                      : "Generate AI videos, auto-crop to 9:16 TikToks and Reels, and burn in accurate Amharic (Ge'ez) and English captions — with 24/7 cloud autoposting even when your PC is off."}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
+                  <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
+                    {isAm ? "ለተማሪዎች" : "For Students"}
+                  </span>
+                  <h3 className="mt-3 text-[18px] font-semibold text-white">
+                    {isAm ? "የግል AI አስተማሪዎ — በዋይትቦርድ እና በድምፅ" : "Your personal AI tutor — on a whiteboard & by voice"}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
+                    {isAm
+                      ? "የቤት ሥራዎን ፎቶ አንስተው በዝርዝር ይረዱ፣ ደረጃ በደረጃ ፍንጭ ያግኙ፣ ፍላሽካርዶችን ይፍጠሩ እና ለ12ኛ ክፍል ብሔራዊ ፈተና (EUEE) በአማርኛ ወይም በእንግሊዝኛ ይዘጋጁ።"
+                      : "Snap a photo of your homework for step-by-step explanations, unlock Socratic hints, build instant flashcards, and prep for Ethiopia's Grade 12 national exam (EUEE) in English or Amharic."}
+                  </p>
+                </div>
+              </div>
+            </section>
 
-              <label className="mt-4 block text-[12px] text-[#a1a1aa]" htmlFor="fb-msg">
-                {isAm ? "ሀሳብዎ ወይም አስተያየትዎ" : "Feedback or Feature Request"}
-              </label>
-              <textarea
-                id="fb-msg"
-                rows={3}
-                value={fbMessage}
-                onChange={(e) => setFbMessage(e.target.value)}
-                placeholder={isAm ? "ሀሳብዎን እዚህ ይጻፉ..." : "Write your feedback or feature request..."}
-                maxLength={1000}
-                className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
-              />
-
-              {fbStatus ? (
-                <p className="mt-2.5 text-[12px] text-[#3ecf8e]">{fbStatus}</p>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={fbBusy || !fbMessage.trim()}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2.5 text-[13px] font-semibold text-black transition-all duration-200 disabled:opacity-50 active:scale-[0.97]"
-              >
-                {fbBusy ? "Sending..." : isAm ? "አስተያየት ላክ" : "Send Feedback"}
-              </button>
-            </form>
-
-            {feedbackList.length > 0 ? (
-              <div className="space-y-3">
-                {feedbackList.slice(0, 4).map((item) => (
-                  <div key={item.id} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-white">{item.name}</span>
-                      <div className="flex items-center gap-0.5">
-                        {Array.from({ length: item.rating }).map((_, idx) => (
-                          <Star key={idx} size={12} className="fill-[#3ecf8e] text-[#3ecf8e]" />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#d4d4d8]">{item.message}</p>
-                  </div>
+            {/* Outcome Strip + Collapsible Tech Stack */}
+            <section className="mt-12 rounded-2xl border border-white/10 bg-[#181818] p-6">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[#a1a1aa] sm:gap-x-8">
+                {OUTCOME_PILLS.map((item) => (
+                  <span key={item} className="caption-1 transition-colors duration-300 hover:text-white">{item}</span>
                 ))}
               </div>
-            ) : null}
-          </div>
-        </section>
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowTechStack((v) => !v)}
+                  className="caption-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1F1F1F] px-3 py-1.5 text-[#a1a1aa] transition-colors duration-300 hover:border-white/25 hover:text-white"
+                >
+                  <span>{showTechStack ? "Hide Tech Stack & Models" : "View Tech Stack & Models"}</span>
+                  <ChevronDown size={13} className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showTechStack ? "rotate-180" : ""}`} />
+                </button>
+                {showTechStack ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    {TECH_STACK.map((tech) => (
+                      <span key={tech} className="caption-4 rounded-full border border-white/10 bg-[#272727] px-3 py-1 text-[#d4d4d8]">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
 
-        <LandingFaqSection lang={lang} />
+            {/* Mandatory B11 Tagline Reveal */}
+            <TaglineReveal lang={lang} />
+
+            {/* Video-inspired 02 / 03 alternating parallax scroll scenes */}
+            <EditorialStoryScenes lang={lang} />
+
+            {/* How It Works */}
+            <section id="workflow" className="mt-16 sm:mt-20">
+              <div className="text-center">
+                <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
+                  {isAm ? <>በ3 ቀላል ደረጃዎች <span className="text-[#3ecf8e]">በራስ-ሰር</span> ይጀምሩ</> : <>From idea to <span className="text-[#3ecf8e]">autopilot</span> in 3 steps</>}
+                </h2>
+                <p className="mt-2 text-[14px] text-[#a1a1aa]">
+                  {isAm ? "AI ውይይት፣ ቪዲዮ ፈጠራ እና ራስ-ሰር መለጠፊያ በአንድ ቦታ።" : "One workspace for AI chat, video creation, editing, and social publishing."}
+                </p>
+              </div>
+              <div className="mt-8 grid gap-5 md:grid-cols-3">
+                {WORKFLOW_STEPS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.step} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/25">
+                      <div className="flex items-center justify-between">
+                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#3ecf8e]/15 text-[#3ecf8e]">
+                          <Icon size={20} />
+                        </div>
+                        <span className="font-mono text-[12px] text-[#71717a]">{item.step}</span>
+                      </div>
+                      <h3 className="mt-4 text-[16px] font-semibold text-white">{isAm ? item.titleAm : item.title}</h3>
+                      <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">{isAm ? item.descAm : item.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Real 9:16 TikTok Video Editing: side-by-side autoplay & auto-loop */}
+            <section id="demo-video" className="mt-16 sm:mt-24">
+              <div className="mx-auto max-w-[680px] text-center">
+                <div className="caption-3 inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
+                  <Video size={13} />
+                  {isAm ? "የቪዲዮ አርትዖት · በፊት እና በኋላ" : "9:16 Video Editing · Before & After"}
+                </div>
+                <h2 className="heading-3 mt-3 text-white">
+                  {isAm ? "ከራው ቪዲዮ ወደ ዝግጁ ቲክቶክ በራስ ሰር" : "Raw clip to ready TikTok, side by side"}
+                </h2>
+                <p className="body-6 mt-2 text-[#a1a1aa]">
+                  {isAm
+                    ? "ሁለቱም ቪዲዮዎች በራሳቸው ይጫወታሉ እና ይደጋገማሉ — የቀለም ማስተካከያ፣ ክሮፕ እና ጽሑፍ በFFmpeg።"
+                    : "Both clips autoplay and loop automatically: unedited 9:16 footage on the left, color graded and captioned by Mr.bot on the right."}
+                </p>
+              </div>
+
+              <div className="mx-auto mt-8 grid max-w-3xl gap-6 rounded-2xl border border-white/10 bg-[#181818] p-5 sm:grid-cols-2 sm:p-8">
+                <div className="rounded-xl border border-white/10 bg-[#1F1F1F] p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="caption-4 rounded-full bg-[#272727] px-2.5 py-0.5 text-[#d4d4d8]">
+                      BEFORE · Raw Clip
+                    </span>
+                    <span className="caption-5 text-[#a1a1aa]">16:9 unedited</span>
+                  </div>
+                  <video
+                    src="/landing/tiktok-before.mp4"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    controls
+                    preload="auto"
+                    aria-label="Raw unedited GTA6 clip before Mr.bot editing"
+                    className="mx-auto aspect-video w-full rounded-lg border border-white/10 bg-black object-cover"
+                  />
+                </div>
+
+                <div className="rounded-xl border border-[#3ecf8e]/40 bg-[#1F1F1F] p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="caption-4 rounded-full bg-[#3ecf8e]/20 px-2.5 py-0.5 text-[#3ecf8e]">
+                      AFTER · Edited by Mr.bot
+                    </span>
+                    <span className="caption-5 text-[#3ecf8e]">Color + Captions</span>
+                  </div>
+                  <video
+                    src="/landing/tiktok-after.mp4"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    controls
+                    preload="auto"
+                    aria-label="Edited 9:16 TikTok clip with color grade and captions by Mr.bot"
+                    className="mx-auto aspect-[9/16] max-h-[460px] w-full rounded-lg border border-[#3ecf8e]/30 bg-black object-cover"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <StudyTutorDemo lang={lang} />
+
+            {/* Downloads Section */}
+            <section id="downloads" className="mt-16 sm:mt-24">
+              <div className="mx-auto max-w-[680px] text-center">
+                <h2 className="heading-3 text-white">
+                  {isAm ? <><span className="text-[#3ecf8e]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#3ecf8e]">Mr.bot</span></>}
+                </h2>
+                <p className="body-6 mt-2 text-[#a1a1aa]">
+                  {isAm ? "በአንድሮይድ ስልክ፣ በWindows ኮምፒውተር ወይም በድር 24/7 ይጠቀሙ።" : "Run Mr.bot on your Android phone, Windows PC, or straight in your browser 24/7."}
+                </p>
+              </div>
+
+              <DownloadCards
+                lang={lang}
+                android={android}
+                windows={windows}
+                androidHref={androidHref}
+                windowsHref={windowsHref}
+                androidFilename={androidFilename}
+                windowsFilename={windowsFilename}
+              />
+            </section>
+
+            {/* Pricing Section (Ethiopia · ETB · CBE Birr & Telebirr) */}
+            <section id="pricing" className="mt-16 sm:mt-20">
+              <div className="text-center">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                  {isAm ? "በሲቢኢ ብር እና በቴሌብር ይክፈሉ · ቪዛ ካርድ አያስፈልግም" : "Pay with CBE Birr & Telebirr · No Visa card required"}
+                </div>
+                <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
+                  {isAm ? "ቀላል የኢትዮጵያ ብር ክፍያ" : "Simple local pricing for Ethiopia"}
+                </h2>
+                <p className="mt-2 text-[14px] text-[#a1a1aa]">
+                  {isAm
+                    ? "በሲቢኢ ብር ወይም በቴሌብር QR ይክፈሉ እና የደረሰኝ ስክሪንሾት ይላኩ — ከ60 ሰከንድ ባነሰ ጊዜ በራሱ ይረጋገጣል።"
+                    : "Pay with CBE Birr & Telebirr QR and upload your receipt screenshot — verified automatically in under 60 seconds."}
+                </p>
+                <div className="mt-5 inline-flex items-center rounded-full border border-white/15 bg-[#0d0e11] p-1 text-[12px]">
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle("monthly")}
+                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "monthly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                      }`}
+                  >
+                    {isAm ? "በወር (Monthly)" : "Monthly"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle("yearly")}
+                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "yearly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                      }`}
+                  >
+                    {isAm ? "በዓመት · 20% ቅናሽ" : "Yearly · Save 20%"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {ETHIOPIA_PLANS.map((plan) => {
+                  const displayPrice = billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
+                  const numericAmount = billingCycle === "yearly" ? plan.yearlyNumeric : plan.monthlyNumeric;
+                  const periodLabel = isAm ? "/ በወር" : "/ month";
+                  const features = isAm ? plan.featuresAm : plan.features;
+                  return (
+                    <div
+                      key={plan.name}
+                      className={`flex flex-col justify-between rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1.5 ${plan.highlight
+                        ? "border-[#3ecf8e]/60 bg-[#0d1411] shadow-lg shadow-[#3ecf8e]/10 hover:border-[#3ecf8e]"
+                        : "border-white/10 bg-[#0d0e11] hover:border-white/25"
+                        }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-[17px] font-semibold text-white">{isAm ? plan.nameAm : plan.name}</h3>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${plan.highlight
+                              ? "bg-[#3ecf8e]/20 text-[#3ecf8e]"
+                              : "bg-white/10 text-[#a1a1aa]"
+                              }`}
+                          >
+                            {isAm ? plan.badgeAm : plan.badge}
+                          </span>
+                        </div>
+                        <div className="mt-4 flex items-baseline gap-1.5">
+                          <span className="text-[28px] font-bold text-white">{displayPrice}</span>
+                          <span className="text-[12px] text-[#71717a]">{periodLabel}</span>
+                        </div>
+                        {billingCycle === "yearly" && numericAmount > 0 ? (
+                          <p className="mt-1 text-[11px] font-medium text-[#3ecf8e]">
+                            {isAm ? "በዓመት ሲከፈል · 20% ቅናሽ" : "Billed yearly · Save 20%"}
+                          </p>
+                        ) : null}
+                        <p className="mt-2 text-[12px] leading-relaxed text-[#a1a1aa]">{isAm ? plan.descriptionAm : plan.description}</p>
+                        <ul className="mt-4 space-y-2">
+                          {features.map((feat) => (
+                            <li key={feat} className="flex items-start gap-2 text-[12px] text-[#d4d4d8]">
+                              <Check size={14} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      {numericAmount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => openCbeModal(plan)}
+                          className={`mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-semibold transition-all duration-200 active:scale-[0.97] ${plan.highlight
+                            ? "bg-[#3ecf8e] text-black"
+                            : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
+                            }`}
+                        >
+                          {isAm ? plan.ctaAm : plan.cta}
+                          <ArrowRight size={13} />
+                        </button>
+                      ) : (
+                        <a
+                          href={plan.href}
+                          className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-[12px] font-semibold text-white transition-all duration-200 hover:bg-white/10 active:scale-[0.97]"
+                        >
+                          {isAm ? plan.ctaAm : plan.cta}
+                          <ArrowRight size={13} />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pricing Trust Bar */}
+              <div className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#0d0e11] p-4 sm:grid-cols-3 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <div>
+                    <p className="text-[13px] font-semibold text-white">
+                      {isAm ? "ፈጣን የክፍያ ማረጋገጫ" : "Fast Receipt Verification"}
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      {isAm
+                        ? "የሲቢኢ ብር እና የቴሌብር QR የክፍያ ደረሰኝዎ ከ60 ሰከንድ ባነሰ ጊዜ በራሱ ተረጋግጦ ፓኬጅዎ ይከፈታል።"
+                        : "Your CBE Birr and Telebirr QR receipts are verified automatically in under 60 seconds so your plan activates right away."}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <MessageCircle size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <div>
+                    <p className="text-[13px] font-semibold text-white">
+                      {isAm ? "ቀጥተኛ የሰው ድጋፍ" : "Direct Human Backup"}
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      {isAm
+                        ? "ደረሰኝዎ ባይነበብ ወይም ማንኛውም ችግር ቢያጋጥምዎ፣ የድጋፍ ቡድናችን በፍጥነት ገብቶ ያስተካክልልዎታል።"
+                        : "Blurry screenshot or stuck verification? Reach out to our support team and we'll review and activate it quickly."}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <div>
+                    <p className="text-[13px] font-semibold text-white">
+                      {isAm ? "ደህንነቱ የተጠበቀ እና ሚስጥራዊ" : "Private & Isolated"}
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      {isAm
+                        ? "ፋይሎችዎ እና በፍላጎትዎ የሚያስገቧቸው API ቁልፎች በምስጠራ (Encryption) ተጠብቀው ለብቻቸው ይቀመጣሉ።"
+                        : "Your uploaded files and optional custom API keys stay encrypted and isolated to your account."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* About Us Section */}
+            <section id="about" className="mt-16 sm:mt-20">
+              <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-5 sm:p-10">
+                <div className="max-w-3xl">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                    {isAm ? "ስለ እኛ · ለኢትዮጵያ የተሰራ" : "About Us · Built for Ethiopia"}
+                  </div>
+                  <h2 className="mt-3 text-[24px] font-bold tracking-tight text-white sm:text-[32px]">
+                    {isAm ? <>በ<span className="text-[#3ecf8e]">Biruk (Mr.cute)</span> የተሰራ</> : <>Created by <span className="text-[#3ecf8e]">Biruk (Mr.cute)</span></>}
+                  </h2>
+                  <p className="mt-4 text-[14px] leading-relaxed text-[#d4d4d8]">
+                    <strong className="text-white">Mr.bot</strong> was built by <strong className="text-white">Biruk (Mr.cute)</strong> with one clear mission: Ethiopians need powerful AI tools, video automation, and online business assistants more than anyone — yet global platforms lock us out by requiring international Mastercard/Visa cards and USD ($).
+                  </p>
+                  <p className="mt-3 text-[14px] leading-relaxed text-[#a1a1aa]">
+                    With Mr.bot, you don&apos;t need a foreign card or dollars. Start free or pay locally in <strong className="text-white">ETB (ብር)</strong> using <strong className="text-white">CBE Birr &amp; Telebirr</strong>, chat in <strong className="text-white">English or አማርኛ</strong>, generate &amp; edit videos with Amharic captions for TikTok, Instagram, and YouTube, and let your AI team work 24/7 even when your PC is off.
+                  </p>
+                </div>
+
+                <div className="mt-7 grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-white/10 bg-black/40 p-4">
+                    <h3 className="text-[14px] font-semibold text-white">No Mastercard or USD Needed</h3>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      Pay directly in ETB with CBE Birr &amp; Telebirr QR verification, or start free with zero API key setup.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-black/40 p-4">
+                    <div className="flex items-center gap-2">
+                      <Globe size={15} className="text-[#3ecf8e]" />
+                      <h3 className="text-[14px] font-semibold text-white">English &amp; አማርኛ Native</h3>
+                    </div>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      Replies cleanly in English and Amharic, with accurate Amharic (Ge&apos;ez) video captions and voice tutoring.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-black/40 p-4">
+                    <h3 className="text-[14px] font-semibold text-white">24/7 Video &amp; Social Autopilot</h3>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                      Auto-crop to 9:16 TikTok, Reels &amp; Shorts, burn in captions, and autopost 24/7 even when your PC is off.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-xl border border-white/10 bg-black/50 p-4 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="text-[14px] font-semibold text-white">Follow for other cool developments</p>
+                    <p className="text-[12px] text-[#a1a1aa]">See new AI tools, updates, and open-source projects by Biruk (Mr.cute).</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    <a
+                      href="https://instagram.com/mrcute_killer"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-4 py-2 text-[12px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
+                    >
+                      <Instagram size={15} />
+                      <span>@mrcute_killer</span>
+                      <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href="https://github.com/Mrcutekiller"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
+                    >
+                      <Code2 size={15} className="text-[#3ecf8e]" />
+                      <span>GitHub · Mrcutekiller</span>
+                      <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href="https://t.me/mrcute_killer"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
+                    >
+                      <MessageCircle size={15} className="text-[#3ecf8e]" />
+                      <span>Telegram</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* FAQ */}
+            <section id="faq" className="mt-16 sm:mt-20">
+              <div className="text-center">
+                <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[32px]">
+                  {isAm ? "ተደጋጋሚ ጥያቄዎች" : "Frequently asked questions"}
+                </h2>
+              </div>
+              <div className="mx-auto mt-8 max-w-3xl space-y-3">
+                {FAQS.map((item, index) => {
+                  const isOpen = openFaq === index;
+                  return (
+                    <div key={item.q} className="rounded-2xl border border-white/10 bg-[#0d0e11] transition-colors hover:border-white/20">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : index)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[14px] font-medium text-white"
+                      >
+                        <span>{isAm ? item.qAm : item.q}</span>
+                        <Plus size={16} className={`shrink-0 text-[#3ecf8e] transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`} />
+                      </button>
+                      {isOpen ? (
+                        <div className="mrbot-enter border-t border-white/[0.06] px-5 py-3.5 text-[13px] leading-relaxed text-[#a1a1aa]">
+                          {isAm ? item.aAm : item.a}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Feature Requests & Feedback Section */}
+            <section id="feedback" className="mt-16 sm:mt-20">
+              <div className="text-center">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                  {isAm ? "የማሻሻያ ሀሳቦች እና አስተያየት" : "Feature Requests & Feedback"}
+                </div>
+                <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[32px]">
+                  {isAm ? "ቀጥሎ ምን እንድንገነባ ይፈልጋሉ?" : "Feature Requests & Feedback"}
+                </h2>
+                <p className="mt-2 text-[14px] text-[#a1a1aa]">
+                  {isAm ? "ሀሳብዎን ወይም ማሻሻያ የሚፈልግ ነገር እዚህ ይጻፉ።" : "Tell us what you love or what feature we should build next."}
+                </p>
+              </div>
+
+              <div className={`mt-8 grid gap-6 ${feedbackList.length > 0 ? "lg:grid-cols-[1fr_1.1fr]" : "mx-auto max-w-xl"}`}>
+                <form onSubmit={(e) => void submitFeedback(e)} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-medium text-white">{isAm ? "ደረጃ ይስጡ" : "Your Rating"}</span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          aria-label={`Rate ${star} stars`}
+                          onClick={() => setFbRating(star)}
+                          className="p-0.5 transition-transform hover:scale-110"
+                        >
+                          <Star
+                            size={18}
+                            className={star <= fbRating ? "fill-[#3ecf8e] text-[#3ecf8e]" : "text-[#52525b]"}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <label className="mt-4 block text-[12px] text-[#a1a1aa]" htmlFor="fb-name">
+                    {isAm ? "ስም (አማራጭ)" : "Your Name (optional)"}
+                  </label>
+                  <input
+                    id="fb-name"
+                    value={fbName}
+                    onChange={(e) => setFbName(e.target.value)}
+                    placeholder={isAm ? "ለምሳሌ፡ አበበ" : "e.g. Abebe"}
+                    maxLength={60}
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
+                  />
+
+                  <label className="mt-4 block text-[12px] text-[#a1a1aa]" htmlFor="fb-msg">
+                    {isAm ? "ሀሳብዎ ወይም አስተያየትዎ" : "Feedback or Feature Request"}
+                  </label>
+                  <textarea
+                    id="fb-msg"
+                    rows={3}
+                    value={fbMessage}
+                    onChange={(e) => setFbMessage(e.target.value)}
+                    placeholder={isAm ? "ሀሳብዎን እዚህ ይጻፉ..." : "Write your feedback or feature request..."}
+                    maxLength={1000}
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
+                  />
+
+                  {fbStatus ? (
+                    <p className="mt-2.5 text-[12px] text-[#3ecf8e]">{fbStatus}</p>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={fbBusy || !fbMessage.trim()}
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2.5 text-[13px] font-semibold text-black transition-all duration-200 disabled:opacity-50 active:scale-[0.97]"
+                  >
+                    {fbBusy ? "Sending..." : isAm ? "አስተያየት ላክ" : "Send Feedback"}
+                  </button>
+                </form>
+
+                {feedbackList.length > 0 ? (
+                  <div className="space-y-3">
+                    {feedbackList.slice(0, 4).map((item) => (
+                      <div key={item.id} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-white">{item.name}</span>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: item.rating }).map((_, idx) => (
+                              <Star key={idx} size={12} className="fill-[#3ecf8e] text-[#3ecf8e]" />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#d4d4d8]">{item.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            <LandingFaqSection lang={lang} />
           </>
         )}
         <LandingFooter lang={lang} onOpenLegal={setLegalDoc} />
@@ -1483,8 +1490,8 @@ export function LandingPage() {
             {verifyResult ? (
               <div
                 className={`mt-4 rounded-xl border p-4 text-[13px] ${verifyResult.approved
-                    ? "border-[#3ecf8e]/50 bg-[#3ecf8e]/10 text-[#d1fae5]"
-                    : "border-red-500/40 bg-red-500/10 text-red-200"
+                  ? "border-[#3ecf8e]/50 bg-[#3ecf8e]/10 text-[#d1fae5]"
+                  : "border-red-500/40 bg-red-500/10 text-red-200"
                   }`}
               >
                 <div className="flex items-start gap-2.5">

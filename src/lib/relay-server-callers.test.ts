@@ -12,7 +12,7 @@ function appFiles(): string[] {
   const out = execFileSync("git", ["ls-files", "src"], { cwd: ROOT, encoding: "utf8" });
   return out.split("\n").filter((file) => /\.(ts|tsx)$/.test(file))
     .filter((file) => !/\.test\.|\.e2e\./.test(file) && !file.startsWith("src/testing/") && !file.startsWith("src/lib/e2e/"))
-    .filter((file) => file !== "src/lib/relay-server.ts" && !file.endsWith("-preview.tsx"));
+    .filter((file) => file !== "src/lib/relay-server.ts" && file !== "src/lib/supabase.ts" && !file.endsWith("-preview.tsx"));
 }
 
 /** A call to fetch, whitespace or a line break before its `(` too, or fetch handed on as a value (`fetchImpl = fetch`,

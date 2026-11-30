@@ -1,0 +1,108 @@
+import { useEffect, useRef, useState } from "react";
+
+// Outer body silhouette of public/app-icon.svg (without the static eye/mouth cutouts so eyes & mouth can animate independently).
+const BODY_PATH =
+  "M 855.02 307.86 C 853.52 311.72 852.03 315.58 850.54 319.44 C 847.65 326.93 844.71 334.40 841.76 341.87 C 836.84 354.31 832.20 366.84 827.57 379.39 C 821.95 394.57 816.25 409.71 810.56 424.86 C 805.83 437.46 801.11 450.05 796.40 462.65 C 787.38 486.76 778.27 510.81 768.83 534.76 C 763.60 548.10 758.73 561.55 753.95 575.06 C 749.45 587.42 744.60 599.64 739.78 611.88 C 735.43 622.96 731.25 634.06 727.28 645.28 C 721.93 660.40 716.12 675.31 710.24 690.23 C 705.89 701.30 701.71 712.41 697.74 723.63 C 693.08 736.80 688.09 749.80 682.97 762.80 C 676.91 778.19 671.13 793.65 665.60 809.25 C 653.91 841.70 641.59 873.92 628.95 906.00 C 623.71 919.35 618.85 932.79 614.07 946.31 C 609.57 958.67 604.72 970.89 599.90 983.13 C 595.55 994.20 591.37 1005.31 587.40 1016.53 C 553.14 1112.62 553.14 1112.62 516.31 1130.67 C 484.93 1144.17 457.26 1148.81 424.19 1137.67 C 400.29 1127.05 375.46 1112.10 364.88 1086.92 C 364.25 1085.10 363.61 1083.28 362.96 1081.41 C 362.22 1079.31 361.48 1077.21 360.72 1075.05 C 359.54 1071.62 359.54 1071.62 358.33 1068.13 C 357.48 1065.70 356.63 1063.28 355.75 1060.79 C 353.91 1055.53 352.07 1050.26 350.24 1045.00 C 347.33 1036.64 344.40 1028.28 341.47 1019.93 C 333.12 996.17 324.81 972.41 316.52 948.64 C 311.44 934.09 306.34 919.55 301.23 905.02 C 299.29 899.50 297.37 893.99 295.45 888.47 C 270.91 817.76 240.19 757.92 170.76 721.70 C 153.30 713.50 134.62 708.21 116.24 702.53 C 101.98 698.05 87.84 693.23 73.67 688.47 C 50.38 680.71 27.06 673.07 3.70 665.52 C -1.79 663.74 -7.29 661.95 -12.78 660.17 C -23.39 656.72 -34.01 653.33 -44.64 649.96 C -82.46 637.86 -119.55 625.93 -140.31 589.31 C -154.81 554.43 -162.14 524.71 -148.01 488.11 C -134.11 458.09 -112.06 437.84 -81.52 425.66 C -78.53 424.47 -75.54 423.27 -72.47 422.04 C -69.20 420.74 -65.93 419.44 -62.56 418.10 C -59.04 416.70 -55.53 415.30 -52.02 413.89 C -42.38 410.04 -32.74 406.21 -23.10 402.37 C -12.74 398.25 -2.38 394.11 7.98 389.97 C 32.87 380.04 57.78 370.12 82.69 360.20 C 94.40 355.54 106.10 350.87 117.81 346.21 C 121.30 344.82 121.30 344.82 124.87 343.40 C 129.59 341.52 134.31 339.63 139.04 337.75 C 150.99 332.99 162.93 328.23 174.88 323.47 C 177.26 322.52 179.65 321.57 182.10 320.59 C 196.72 314.77 211.34 308.95 225.96 303.13 C 287.71 278.54 349.42 253.88 411.11 229.15 C 439.23 217.88 467.36 206.64 495.49 195.39 C 518.02 186.39 540.53 177.37 563.04 168.32 C 578.42 162.13 593.81 155.98 609.20 149.84 C 618.02 146.33 626.84 142.80 635.64 139.24 C 739.26 97.41 739.26 97.41 793.85 115.12 C 875.04 150.01 884.06 234.58 855.02 307.86 Z";
+
+export function AnimatedBotLogo({
+  size = 56,
+  speaking = false,
+  interactive = true,
+  className = "",
+}: {
+  size?: number;
+  speaking?: boolean;
+  interactive?: boolean;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  useEffect(() => {
+    if (!interactive || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const onMove = (e: PointerEvent) => {
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 280));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 280));
+      setLook({ x: Math.round(dx * 16), y: Math.round(dy * 14) });
+      setTilt({ rx: Math.round(-dy * 10), ry: Math.round(dx * 12) });
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [interactive]);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        width: size,
+        height: size,
+        transform: `perspective(600px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+      }}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#181818] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1024 1024"
+        role="img"
+        aria-label="Mr.bot interactive 3D mascot"
+        className="h-full w-full rounded-2xl"
+      >
+        <defs>
+          <clipPath id="mrbot-anim-tile">
+            <rect width="1024" height="1024" rx="224" />
+          </clipPath>
+          <linearGradient id="mrbot-anim-grey" x1="18%" y1="10%" x2="84%" y2="94%">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.28" stopColor="#E6E8EB" />
+            <stop offset="0.58" stopColor="#B7BBC2" />
+            <stop offset="0.82" stopColor="#848A94" />
+            <stop offset="1" stopColor="#5B616B" />
+          </linearGradient>
+        </defs>
+
+        <g clipPath="url(#mrbot-anim-tile)">
+          <rect width="1024" height="1024" fill="#000000" />
+          <path fill="url(#mrbot-anim-grey)" d={BODY_PATH} />
+
+          {/* Animated Eyes (blink + pointer tracking) */}
+          <g style={{ transform: `translate(${look.x}px, ${look.y}px)` }}>
+            <g className="mrbot-eye-blink" style={{ transformOrigin: "347px 521px" }}>
+              <ellipse cx="347" cy="521" rx="46" ry="79" transform="rotate(10 347 521)" fill="#0B0D10" />
+              <circle cx="362" cy="488" r="14" fill="#3ECF8E" fillOpacity="0.9" />
+            </g>
+            <g className="mrbot-eye-blink" style={{ transformOrigin: "569px 557px" }}>
+              <ellipse cx="569" cy="557" rx="45" ry="79" transform="rotate(10 569 557)" fill="#0B0D10" />
+              <circle cx="584" cy="524" r="14" fill="#3ECF8E" fillOpacity="0.9" />
+            </g>
+          </g>
+
+          {/* Animated Mouth (smiles at rest, speaks rhythmically when speaking=true) */}
+          <g
+            className={speaking ? "mrbot-mouth-talk" : ""}
+            style={{ transformOrigin: "431px 704px" }}
+          >
+            <path
+              d="M 378 693 Q 431 720 484 710"
+              fill="none"
+              stroke="#0B0D10"
+              strokeWidth="30"
+              strokeLinecap="round"
+            />
+            {speaking ? (
+              <ellipse cx="431" cy="708" rx="34" ry="22" fill="#0B0D10" />
+            ) : null}
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+}

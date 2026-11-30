@@ -1461,6 +1461,129 @@
       }
     },
     {
+      "name": "generate_video",
+      "description": "Create a short AI video (.mp4) from a text prompt using free open-source Hugging Face models (such as Wan-AI/Wan2.1-T2V-1.3B, Lightricks/LTX-Video, or zai-org/CogVideoX-2b). The video is saved and attached to your reply.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Visual description of the video scene, motion, and style in English."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional Hugging Face text-to-video model ID (defaults to Wan-AI/Wan2.1-T2V-1.3B)."
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    },
+    {
+      "name": "edit_video",
+      "description": "Edit a video (.mp4) using ffmpeg: trim, resize/crop to 9:16 vertical (TikTok, Instagram Reels, YouTube Shorts), 16:9, or 1:1, merge clips, overlay background audio, or burn text captions. The edited video is attached to your reply.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Path of the input video file."
+          },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "9:16",
+              "16:9",
+              "1:1"
+            ],
+            "description": "Target aspect ratio (9:16 for TikTok/Reels/Shorts)."
+          },
+          "startSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 86400,
+            "description": "Start time in seconds to trim from."
+          },
+          "durationSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 3600,
+            "description": "Duration in seconds to keep."
+          },
+          "textOverlay": {
+            "type": "string",
+            "description": "Optional caption or title text to burn onto the video."
+          },
+          "audio": {
+            "type": "string",
+            "description": "Optional audio/music file path to mix."
+          },
+          "merge": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "description": "Optional list of additional clip paths to concatenate after the input clip."
+          }
+        },
+        "required": [
+          "input"
+        ]
+      }
+    },
+    {
+      "name": "buffer_list_channels",
+      "description": "List social media channels (TikTok, Instagram, YouTube, X, LinkedIn, etc.) connected to the user's Buffer account so you can get their channelIds before posting.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "buffer_post",
+      "description": "Publish or schedule a social media post (TikTok, Instagram, YouTube, etc.) via Buffer. Call buffer_list_channels first to get channelIds.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "description": "Buffer channel/profile IDs from buffer_list_channels."
+          },
+          "text": {
+            "type": "string",
+            "description": "Post caption, hashtags, and text."
+          },
+          "mediaUrl": {
+            "type": "string",
+            "description": "Optional public URL of the video or image to attach."
+          },
+          "scheduledAt": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Optional ISO-8601 timestamp to schedule the post."
+          },
+          "now": {
+            "type": "boolean",
+            "description": "Set true to publish immediately instead of adding to the Buffer queue."
+          }
+        },
+        "required": [
+          "channelIds",
+          "text"
+        ]
+      }
+    },
+    {
       "name": "message_person",
       "description": "Reach a person in their Inbox, with news they may miss here or when asked to tell someone something. Their answer comes back here. Only what you write goes.",
       "inputSchema": {

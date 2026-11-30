@@ -85,6 +85,7 @@ describe("what a bridged turn is listed", () => {
       "request_credential",
       "request_sign_in",
       "fill_login",
+      "buffer_post",
       "message_person",
       "share",
       "memory_update",
@@ -108,6 +109,7 @@ describe("what a bridged turn is listed", () => {
       "request_sign_in",
       "fill_login",
       "send_voice_note",
+      "buffer_post",
       "message_person",
       "share",
       "memory_update",
@@ -124,7 +126,7 @@ describe("what a bridged turn is listed", () => {
       const tools = availableTools(turn);
       const hot = createToolBridge(tools as BridgeTool[]).listed.length - 2;
       expect(hot, name).toBeGreaterThanOrEqual(12);
-      expect(hot, name).toBeLessThanOrEqual(17);
+      expect(hot, name).toBeLessThanOrEqual(18);
       expect(hot, name).toBeLessThan(tools.length / 2);
     }
   });
@@ -174,7 +176,7 @@ describe("what a bridged turn is listed", () => {
       }
     }
     // today that is publish_page and share, listed for themselves, and the two the hot list names anyway
-    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["publish_page", "post_to_room", "post_to_thread", "send_voice_note", "share"]);
+    expect(names(availableTools(profile({ ...FULL_CHIEF }))).filter((tool) => reportedAs(tool).some(isOutboundTool))).toEqual(["publish_page", "post_to_room", "post_to_thread", "send_voice_note", "buffer_post", "share"]);
     // and the bridge's own two names are not outward either
     for (const spelling of [...reportedAs(USE_TOOL), ...reportedAs(FIND_TOOL)]) expect(isOutboundTool(spelling), spelling).toBe(false);
     // derived, not listed by hand: a future tool named like a send is kept,

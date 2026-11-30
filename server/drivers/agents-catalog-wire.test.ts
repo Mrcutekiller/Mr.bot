@@ -57,7 +57,7 @@ function profiles(): Record<string, Profile> {
   all["default+legacy-switches"] = {
     env: { ...all.default!.env, OMB_ROOM_TURN: "1", OMB_OWN_THREAD_CREATION: "1", OMB_EXTERNAL_RUNTIME: "1", OMB_ACTIVE_WAITS: "0" },
   };
-  // The person's MausBot holds a Chief's powers and adds its notification pair; MAUSBOT_ADDS bounds what that costs.
+  // The person's Mr.bot holds a Chief's powers and adds its notification pair; MAUSBOT_ADDS bounds what that costs.
   for (const name of ["default", "skills+shared+voice"]) all[`${name}+mausbot`] = { env: { ...all[name]!.env, OMB_MAUSBOT: "1" } };
   // A chat that can never pick its computer: its Works on is Off, or it works on its team's computer. A room is one too.
   all["default+no-computer-pick"] = { env: { ...all.default!.env, OMB_COMPUTER_SELECTION: "0" } };
@@ -81,7 +81,7 @@ const CHIEF_PROFILE_TARGET = " A Chief of Staff may pass for_bot_id (from list_b
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "start_thread", "post_to_room"];
 const MAUSBOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 const BOARD_TOOLS = ["board_add", "board_list", "board_update"];
-/** MausBot's tools may make its list at most this much longer than the same Chief's without them. */
+/** Mr.bot's tools may make its list at most this much longer than the same Chief's without them. */
 const MAUSBOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
 /** Only on the person's own Cloud: never on the fullest profile, a Team Cloud's. */
@@ -91,46 +91,46 @@ const FULL = "skills+shared+voice+x+team+images+hosting";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 61509,
-  "voice": 62290,
-  "shared": 63774,
-  "shared+voice": 64555,
-  "skills": 63830,
-  "skills+voice": 64611,
-  "skills+shared": 66095,
-  "skills+shared+voice": 66876,
-  "non-chief": 52961,
-  "voice+non-chief": 53742,
-  "shared+non-chief": 55226,
-  "shared+voice+non-chief": 56007,
-  "skills+non-chief": 55282,
-  "skills+voice+non-chief": 56063,
-  "skills+shared+non-chief": 57547,
-  "skills+shared+voice+non-chief": 58328,
-  "skills+shared+voice+cloud-home": 66632,
-  "skills+shared+voice+non-chief+cloud-home": 58084,
-  "default+legacy-switches": 61509,
-  "default+mausbot": 62160,
-  "skills+shared+voice+mausbot": 67527,
-  "skills+shared+voice+x": 70715,
-  "skills+shared+voice+x+team": 70715,
-  "default+no-computer-pick": 60297,
-  "default+room": 56857,
-  "non-chief+room": 48309,
-  "skills+shared+voice+x+team+images": 72662,
-  "default+images": 63456,
-  "skills+shared+voice+x+team+images+hosting": 74525,
-  "default+hosting": 63372,
-  "default+tools-off": 57192,
-  "skills+shared+voice+x+team+board": 73047,
-  "default+room+board": 59189,
+  "default": 64630,
+  "voice": 65411,
+  "shared": 66895,
+  "shared+voice": 67676,
+  "skills": 67053,
+  "skills+voice": 67834,
+  "skills+shared": 69318,
+  "skills+shared+voice": 70099,
+  "non-chief": 56082,
+  "voice+non-chief": 56863,
+  "shared+non-chief": 58347,
+  "shared+voice+non-chief": 59128,
+  "skills+non-chief": 58505,
+  "skills+voice+non-chief": 59286,
+  "skills+shared+non-chief": 60770,
+  "skills+shared+voice+non-chief": 61551,
+  "skills+shared+voice+cloud-home": 69855,
+  "skills+shared+voice+non-chief+cloud-home": 61307,
+  "skills+shared+voice+x": 73938,
+  "skills+shared+voice+x+team": 73938,
+  "skills+shared+voice+x+team+images": 75885,
+  "default+legacy-switches": 64630,
+  "default+mausbot": 65281,
+  "skills+shared+voice+mausbot": 70750,
+  "default+no-computer-pick": 63418,
+  "default+room": 59978,
+  "non-chief+room": 51430,
+  "default+images": 66577,
+  "skills+shared+voice+x+team+images+hosting": 77748,
+  "default+hosting": 66493,
+  "skills+shared+voice+x+team+board": 75993,
+  "default+room+board": 62033,
+  "default+tools-off": 60313,
 };
 
 const RPC_PREFIX = '{"jsonrpc":"2.0","id":1,"result":';
 
 /** One tools/list `result` from a fresh proxy, sliced out of the raw stdout line, never re-serialized. */
 async function toolsListWire(entry: string, env: Record<string, string>): Promise<string> {
-  // A developer shell or an OpenMausBot turn can carry OMB_* switches; the profile must be the only source.
+  // A developer shell or an Mr.bot turn can carry OMB_* switches; the profile must be the only source.
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("OMB_")));
   const child = spawn(process.execPath, [entry], {
     env: { ...inherited, OMB_HARNESS_URL: "http://127.0.0.1:9", OMB_BOT_ID: "bot-golden", OMB_THREAD_ID: "thread-golden", OMB_COMMS_TOKEN: "unused", ...env },

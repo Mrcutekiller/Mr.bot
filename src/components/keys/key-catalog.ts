@@ -100,7 +100,7 @@ export const KEY_CATALOG: readonly KeyEntry[] = [
     target: providerKey("openrouter", { slot: "openrouterApiKey", placeholder: "sk-or-v1-…", href: "https://openrouter.ai/keys", test: "openrouter", analytics: "openrouter", shape: /^sk-or-/ }) },
   { id: "gemini", section: "ai", labelKey: "keys.gemini.label", purposeKey: "keys.purpose.gemini", name: "Google Gemini", env: ["OMB_GEMINI_CHAT_API_KEY"],
     words: ["google", "gemini", "aistudio", "ai studio"], mark: provider("openai-compat", "google"), kind: "key",
-    target: providerKey("gemini", { placeholder: "AIza…", href: "https://aistudio.google.com/api-keys", test: "gemini", analytics: "gemini", shape: /^AIza/ }) },
+    target: providerKey("gemini", { slot: "geminiApiKey", placeholder: "AIza…", href: "https://aistudio.google.com/api-keys", test: "gemini", analytics: "gemini", shape: /^AIza/ }) },
   { id: "mistral", section: "ai", labelKey: "keys.mistral.label", purposeKey: "keys.purpose.mistral", name: "Mistral", env: ["MISTRAL_API_KEY"],
     words: ["mistral"], mark: provider("mistral", "mistral"), kind: "key",
     target: providerKey("mistral", { slot: "mistralApiKey", placeholder: "…", placeholderKey: "keys.mistral.placeholder", href: "https://console.mistral.ai/api-keys", test: "mistral", analytics: "mistral" }) },
