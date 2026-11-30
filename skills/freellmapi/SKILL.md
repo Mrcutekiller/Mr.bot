@@ -13,7 +13,7 @@ description: Connect and route across 87+ free LLM providers (Groq, Gemini, Cere
    - Docker: `docker run -p 3000:3000 ghcr.io/tashfeenahmed/freellmapi`
    - Or clone `https://github.com/tashfeenahmed/freellmapi` and start its server.
 2. **Connect to Mr.bot**:
-   - In Mr.bot **Settings → API Keys → OpenAI-Compatible Endpoint** (or in `.env`):
+   - In Mr.bot **Settings → AI** (or in `.env`):
      - Set `OPENAI_COMPAT_URL` to your FreeLLMAPI `/v1` URL (for example `http://127.0.0.1:3000/v1`).
      - Set `OPENAI_COMPAT_API_KEY` to your FreeLLMAPI router key.
 3. **Automatic Failover**:

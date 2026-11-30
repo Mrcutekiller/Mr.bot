@@ -5,7 +5,7 @@ description: Turn raw phone or PC photos into cinematic 9:16 and 16:9 videos (re
 
 # ShortyEdit Photo-to-Video MCP for Mr.bot
 
-Connect [ShortyEdit](https://shortyedit.com) (`https://mcp.shortyedit.com/mcp`) as an MCP server in Mr.bot **Settings → MCP Servers** so bots can turn raw iPhone/Android/PC photos into edited cinematic videos.
+Connect [ShortyEdit](https://shortyedit.com) (`https://mcp.shortyedit.com/mcp`) as an MCP server in Mr.bot **Connect apps** so bots can turn raw iPhone/Android/PC photos into edited cinematic videos.
 
 ## Workflow (Phone or PC)
 

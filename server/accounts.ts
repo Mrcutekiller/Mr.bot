@@ -1,6 +1,13 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import {
+  currentDayKey,
+  currentWeekKey,
+  freeLlmDefaultsFromEnv,
+  freeQuotaLimits,
+  type FreeQuotaStatus,
+} from "./free-llm.ts";
 
 export interface UserApiKeys {
   groq?: string;
@@ -23,6 +30,13 @@ export interface AccountPlan {
   expiresAt: number;
 }
 
+export interface StoredAccountUsage {
+  dayKey: string;
+  dayUsed: number;
+  weekKey: string;
+  weekUsed: number;
+}
+
 export interface StoredAccount {
   id: string;
   email: string;
@@ -32,6 +46,7 @@ export interface StoredAccount {
   createdAt: number;
   keys: UserApiKeys;
   plan?: AccountPlan;
+  usage?: StoredAccountUsage;
 }
 
 interface AccountsFile {
@@ -249,22 +264,92 @@ export class AccountStore {
     return next;
   }
 
+  private hasOwnLlmKey(keys: UserApiKeys): boolean {
+    return Boolean(
+      keys.groq || keys.gemini || keys.openrouter || keys.openai || keys.anthropic || keys.xai || keys.openaiCompatKey,
+    );
+  }
+
+  freeQuotaStatus(email: string | null | undefined, now = Date.now()): FreeQuotaStatus {
+    const { dailyLimit, weeklyLimit } = freeQuotaLimits();
+    const dayKey = currentDayKey(now);
+    const weekKey = currentWeekKey(now);
+    if (!email || this.isOwnerEmail(email)) {
+      return { unlimited: true, reason: "owner", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
+    }
+    const account = this.findByEmail(email);
+    if (!account) {
+      return { unlimited: false, reason: "free_tier", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
+    }
+    if (account.plan && account.plan.expiresAt > now) {
+      return { unlimited: true, reason: "paid_plan", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
+    }
+    if (this.hasOwnLlmKey(account.keys)) {
+      return { unlimited: true, reason: "own_key", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
+    }
+    const dayUsed = account.usage?.dayKey === dayKey ? account.usage.dayUsed : 0;
+    const weekUsed = account.usage?.weekKey === weekKey ? account.usage.weekUsed : 0;
+    return { unlimited: false, reason: "free_tier", dayKey, dayUsed, dailyLimit, weekKey, weekUsed, weeklyLimit };
+  }
+
+  consumeFreeQuota(
+    email: string | null | undefined,
+    now = Date.now(),
+  ): { ok: true; quota: FreeQuotaStatus } | { ok: false; status: 429; error: string; quota: FreeQuotaStatus } {
+    const quota = this.freeQuotaStatus(email, now);
+    if (quota.unlimited) return { ok: true, quota };
+    if (quota.dayUsed >= quota.dailyLimit) {
+      return {
+        ok: false,
+        status: 429,
+        error: `Daily free AI limit reached (${quota.dayUsed}/${quota.dailyLimit} today). Upgrade your plan or add your own API key in Settings → AI to continue.`,
+        quota,
+      };
+    }
+    if (quota.weekUsed >= quota.weeklyLimit) {
+      return {
+        ok: false,
+        status: 429,
+        error: `Weekly free AI limit reached (${quota.weekUsed}/${quota.weeklyLimit} this week). Upgrade your plan or add your own API key in Settings → AI to continue.`,
+        quota,
+      };
+    }
+    const account = email ? this.findByEmail(email) : undefined;
+    if (account) {
+      account.usage = {
+        dayKey: quota.dayKey,
+        dayUsed: quota.dayUsed + 1,
+        weekKey: quota.weekKey,
+        weekUsed: quota.weekUsed + 1,
+      };
+      this.save();
+    }
+    return {
+      ok: true,
+      quota: { ...quota, dayUsed: quota.dayUsed + 1, weekUsed: quota.weekUsed + 1 },
+    };
+  }
+
   applyConfigStatus<T extends Record<string, unknown>>(status: T, email: string | null | undefined): T {
     if (!email || this.isOwnerEmail(email)) {
       return status;
     }
     const keys = this.getUserKeys(email) ?? {};
-    const flag = (val: string | undefined) => ({ configured: Boolean(val) });
+    const platform = freeLlmDefaultsFromEnv();
+    const flag = (val: string | undefined, shared: boolean) => ({ configured: Boolean(val || shared) });
     return {
       ...status,
-      groq: flag(keys.groq),
-      gemini: flag(keys.gemini),
-      openrouter: flag(keys.openrouter),
-      openai: flag(keys.openai),
-      anthropic: { ...(typeof status.anthropic === "object" && status.anthropic ? status.anthropic : {}), ...flag(keys.anthropic) },
-      xai: flag(keys.xai),
-      openaiCompat: { configured: Boolean(keys.openaiCompatKey || keys.openaiCompatUrl), url: keys.openaiCompatUrl ?? "" },
-      buffer: flag(keys.buffer),
+      groq: flag(keys.groq, platform.groqConfigured),
+      gemini: flag(keys.gemini, platform.geminiConfigured),
+      openrouter: flag(keys.openrouter, platform.openrouterConfigured),
+      openai: flag(keys.openai, false),
+      anthropic: { ...(typeof status.anthropic === "object" && status.anthropic ? status.anthropic : {}), ...flag(keys.anthropic, false) },
+      xai: flag(keys.xai, false),
+      openaiCompat: {
+        configured: Boolean(keys.openaiCompatKey || keys.openaiCompatUrl || platform.openaiCompatConfigured),
+        url: keys.openaiCompatUrl ?? platform.openaiCompatUrl,
+      },
+      buffer: flag(keys.buffer, false),
       postiz: { configured: false },
     };
   }

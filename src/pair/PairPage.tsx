@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, Cpu, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { DesktopWorkspaceSwitcher } from "../components/DesktopWorkspaceSwitcher";
 import { productName } from "../lib/brand";
 
@@ -23,9 +24,9 @@ import { formatPairingCode, PAIRING_INPUT_PROBLEM_KEY, readPairingInput } from "
 import { isPrivateHost } from "../../shared/private-host";
 import { serverFetch } from "../lib/relay-server";
 
-const input = "mt-1 w-full rounded-md border border-hairline/40 bg-inset px-3 py-2 text-[14px] text-ink outline-none focus:border-accent-border";
-const button = "mt-5 w-full rounded-md bg-accent px-4 py-2 text-[14px] font-medium text-accent-ink disabled:opacity-50";
-const fieldLabel = "mt-4 block text-[12px] font-medium text-ink-secondary";
+const input = "mt-1.5 w-full rounded-lg border border-white/15 bg-[#1F1F1F] px-3 py-2.5 text-sm text-white placeholder:text-[#71717a] outline-none transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-[#3ecf8e] focus-visible:ring-2 focus-visible:ring-[#3ecf8e]/40";
+const button = "button-md mt-6 w-full rounded-lg bg-[#3ecf8e] px-3 py-2.5 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]";
+const fieldLabel = "title-4 mt-4 block text-[#d4d4d8]";
 
 /** Only the desktop app pairs from a link at once; a browser asks, so a sent link cannot sign it in unseen. */
 export function pairsAutomatically(initialCode: string | null, desktop = typeof window !== "undefined" && Boolean(window.ogb?.workspaces)): boolean {
@@ -97,6 +98,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [accountAction, setAccountAction] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [signupKeys, setSignupKeys] = useState({ groq: "", gemini: "", openrouter: "", buffer: "" });
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
@@ -184,214 +186,395 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
     setError(null);
   }
 
+  const emailTrimmed = email.trim();
+  const emailValid = emailTrimmed.includes("@") && emailTrimmed.includes(".");
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-app px-6 text-ink">
-      <div className="absolute left-3 top-12 max-w-[280px]"><DesktopWorkspaceSwitcher /></div>
-      <div className="w-full max-w-[420px]">
-        {where && unencryptedPublic(where) ? <p role="alert" className="mb-4 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-[13px] text-warning">{t("pair.notEncrypted")}</p> : null}
-        {opening ? (
-          <p role="status" className="text-[20px] font-semibold">{cloudHome ? t("pair.openingCloud") : t("pair.connectingTo", { name: environment?.label ?? t("pair.thisMr.bot") })}</p>
-        ) : <>
-        <h1 className="text-[20px] font-semibold">{pairTitle(environment, mode === "email" ? "email" : "code")}</h1>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">
-          {environment && !cloudHome ? `${t("pair.version", { version: environment.version, platform: environment.platform })} ` : ""}
-          {mode === "account"
-            ? accountAction === "login"
-              ? "Sign in with your Mr.bot email and password."
-              : "Create your own Mr.bot account. Add your AI & Buffer API keys below or later in Settings."
-            : pairIntro({ mode, sent, email, cloudHome })}
-        </p>
-        {reasonWorthShowing(reason) && !connected ? <p className="mt-3 text-[13px] text-ink-secondary">{reasonWorthShowing(reason)}</p> : null}
-        {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">{t("pair.expired", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") })}</p> : null}
-        {!connected && teamPage(environment) ? <div data-team-sign-in className="mt-4 flex flex-col items-start gap-1.5">
-          <a href={teamPage(environment)!} className="rounded-md bg-accent px-4 py-2 text-[14px] font-medium text-accent-ink">{t("pair.team.open", { team: environment!.label })}</a>
-          <p className="text-[13px] text-ink-secondary">{t("pair.team.openHint")}</p>
-        </div> : null}
-        </>}
-        {opening ? null : connected ? (
-          <p className="mt-4 text-[14px]">
-            {t("pair.alreadyConnected")}{" "}
-            <a href="/" className="text-accent underline">
-              {t("pair.openApp")}
-            </a>
+    <div className="mrbot-landing min-h-screen bg-[#000000] px-4 py-6 text-white antialiased selection:bg-[#3ecf8e]/30 selection:text-white sm:px-6">
+      <div className="mx-auto flex max-w-5xl items-center justify-between">
+        <a
+          href="/"
+          className="caption-1 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#181818] px-3 py-1.5 text-[#a1a1aa] transition-colors duration-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        >
+          <ArrowLeft size={14} />
+          Back to home
+        </a>
+        <a
+          href="/download"
+          className="caption-1 rounded-full border border-white/10 bg-[#181818] px-3 py-1.5 text-[#a1a1aa] transition-colors duration-300 hover:text-white"
+        >
+          Downloads
+        </a>
+      </div>
+
+      <main className="mx-auto mt-10 grid w-full max-w-5xl items-start gap-8 lg:grid-cols-[1.05fr_1fr]">
+        <div className="absolute left-3 top-12 max-w-[280px]"><DesktopWorkspaceSwitcher /></div>
+
+        {/* Left panel: Value proposition, free AI models, and daily/weekly limits */}
+        <aside className="hidden rounded-2xl border border-white/10 bg-[#181818] p-8 lg:block">
+          <div className="flex items-center gap-3">
+            <img src="/app-icon.svg" alt="Mr.bot" width={40} height={40} className="rounded-lg object-cover" />
+            <span className="caption-3 rounded-full border border-[#3ecf8e]/30 bg-[#1F1F1F] px-3 py-1 text-[#3ecf8e]">
+              Free starter access included
+            </span>
+          </div>
+
+          <h2 className="heading-3 mt-6 bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
+            Your AI workspace across phone and desktop
+          </h2>
+          <p className="body-6 mt-3 text-[#a1a1aa]">
+            Create an account to chat, study with the interactive whiteboard, edit vertical videos, and automate posts 24/7.
           </p>
-        ) : mode === "account" ? (
-          <form onSubmit={submitAccount}>
-            <div className="mt-4 flex gap-2 border-b border-hairline/40 pb-2 text-[13px]">
-              <button
-                type="button"
-                onClick={() => { setAccountAction("login"); setError(null); }}
-                className={`rounded px-3 py-1 font-medium ${accountAction === "login" ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink"}`}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => { setAccountAction("signup"); setError(null); }}
-                className={`rounded px-3 py-1 font-medium ${accountAction === "signup" ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink"}`}
-              >
-                Create account
-              </button>
+
+          <div className="mt-8 space-y-4">
+            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-4">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#272727] text-[#3ecf8e]">
+                <Cpu size={18} />
+              </div>
+              <div>
+                <h3 className="title-3 text-white">Select any AI model</h3>
+                <p className="caption-2 mt-1 text-[#a1a1aa]">
+                  New accounts start with shared access to FreeLLMAPI, Groq, Gemini, and OpenRouter models.
+                </p>
+              </div>
             </div>
-            <label className={fieldLabel} htmlFor="account-email">Email</label>
-            <input
-              id="account-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              inputMode="email"
-              spellCheck={false}
-              className={input}
-            />
-            <label className={fieldLabel} htmlFor="account-password">Password</label>
-            <input
-              id="account-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={accountAction === "login" ? "current-password" : "new-password"}
-              className={input}
-            />
-            {accountAction === "signup" ? (
-              <details className="mt-4 rounded-md border border-hairline/40 p-3">
-                <summary className="cursor-pointer text-[13px] font-medium text-ink">
-                  API Keys (optional — or set up later in Settings)
-                </summary>
-                <div className="mt-2 space-y-2">
-                  <label className={fieldLabel} htmlFor="signup-groq">Groq API Key</label>
-                  <input id="signup-groq" type="password" value={signupKeys.groq} onChange={(e) => setSignupKeys((k) => ({ ...k, groq: e.target.value }))} placeholder="gsk_..." className={input} />
-                  <label className={fieldLabel} htmlFor="signup-gemini">Gemini API Key</label>
-                  <input id="signup-gemini" type="password" value={signupKeys.gemini} onChange={(e) => setSignupKeys((k) => ({ ...k, gemini: e.target.value }))} placeholder="AIza... or AQ..." className={input} />
-                  <label className={fieldLabel} htmlFor="signup-openrouter">OpenRouter API Key</label>
-                  <input id="signup-openrouter" type="password" value={signupKeys.openrouter} onChange={(e) => setSignupKeys((k) => ({ ...k, openrouter: e.target.value }))} placeholder="sk-or-v1-..." className={input} />
-                  <label className={fieldLabel} htmlFor="signup-buffer">Buffer API Key (TikTok / IG / YouTube)</label>
-                  <input id="signup-buffer" type="password" value={signupKeys.buffer} onChange={(e) => setSignupKeys((k) => ({ ...k, buffer: e.target.value }))} placeholder="Buffer access token" className={input} />
+
+            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-4">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#272727] text-[#3ecf8e]">
+                <Sparkles size={18} />
+              </div>
+              <div>
+                <h3 className="title-3 text-white">15/day and 50/week free quota</h3>
+                <p className="caption-2 mt-1 text-[#a1a1aa]">
+                  Use the built in daily and weekly allowance for free, or add your own API keys for unlimited runs.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-4">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#272727] text-[#3ecf8e]">
+                <ShieldCheck size={18} />
+              </div>
+              <div>
+                <h3 className="title-3 text-white">Pay locally in ETB</h3>
+                <p className="caption-2 mt-1 text-[#a1a1aa]">
+                  Upgrade anytime with CBE Birr or Telebirr receipt verification, with no foreign card required.
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Right panel: Auth card */}
+        <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#181818] p-6 sm:p-8 lg:max-w-none">
+          <div className="mb-6 flex items-center gap-3">
+            <img src="/app-icon.svg" alt="Mr.bot" width={36} height={36} className="rounded-lg object-cover" />
+            <div>
+              <span className="caption-3 text-[#3ecf8e]">Mr.bot Account</span>
+              {opening ? null : (
+                <h1 className="heading-5 text-white">
+                  {mode === "account"
+                    ? accountAction === "login"
+                      ? "Welcome back"
+                      : "Create your account"
+                    : pairTitle(environment, mode === "email" ? "email" : "code")}
+                </h1>
+              )}
+            </div>
+          </div>
+
+          {where && unencryptedPublic(where) ? (
+            <p role="alert" className="mb-4 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3 text-sm text-yellow-200">
+              {t("pair.notEncrypted")}
+            </p>
+          ) : null}
+
+          {opening ? (
+            <p role="status" className="title-1 text-white">
+              {cloudHome ? t("pair.openingCloud") : t("pair.connectingTo", { name: environment?.label ?? t("pair.thisMr.bot") })}
+            </p>
+          ) : (
+            <>
+              <p className="body-6 text-[#a1a1aa]">
+                {environment && !cloudHome ? `${t("pair.version", { version: environment.version, platform: environment.platform })} ` : ""}
+                {mode === "account"
+                  ? accountAction === "login"
+                    ? "Sign in with your Mr.bot email and password to open your workspace."
+                    : "Create your Mr.bot account. Add API keys below or configure them later in Settings."
+                  : pairIntro({ mode, sent, email, cloudHome })}
+              </p>
+
+              {reasonWorthShowing(reason) && !connected ? (
+                <p className="caption-2 mt-3 text-[#a1a1aa]">{reasonWorthShowing(reason)}</p>
+              ) : null}
+
+              {error && cloudHome && initialCode ? (
+                <p className="caption-2 mt-3 text-[#a1a1aa]">
+                  {t("pair.expired", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") })}
+                </p>
+              ) : null}
+
+              {!connected && teamPage(environment) ? (
+                <div data-team-sign-in className="mt-4 flex flex-col items-start gap-2">
+                  <a
+                    href={teamPage(environment)!}
+                    className="button-md inline-flex items-center rounded-lg bg-[#3ecf8e] px-3 py-2 text-black"
+                  >
+                    {t("pair.team.open", { team: environment!.label })}
+                  </a>
+                  <p className="caption-2 text-[#a1a1aa]">{t("pair.team.openHint")}</p>
                 </div>
-              </details>
-            ) : null}
-            {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
-            <button type="submit" disabled={busy || !email.includes("@") || !password} className={button}>
-              {busy ? "Please wait..." : accountAction === "login" ? "Sign in" : "Create account"}
-            </button>
-            <button type="button" onClick={() => switchMode("code")} className="mt-3 w-full text-[13px] text-ink-secondary underline">
-              {t("pair.useCode")}
-            </button>
-            <p className="mt-4 text-center text-[12px] text-ink-secondary">
-              <a href="/download" className="text-accent underline">Download Mr.bot for Android (APK) & Windows PC</a>
-            </p>
-          </form>
-        ) : mode === "email" ? (
-          <form onSubmit={submitEmail}>
-            <label className={fieldLabel} htmlFor="signin-email">
-              {t("cloudBuy.signIn.email")}
-            </label>
-            <input
-              id="signin-email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setSent(false);
-                setOtp("");
-              }}
-              autoComplete="email"
-              inputMode="email"
-              spellCheck={false}
-              className={input}
-            />
-            {sent ? (
-              <>
-                <label className={fieldLabel} htmlFor="signin-code">
-                  {t("pair.emailCode")}
-                </label>
+              ) : null}
+            </>
+          )}
+
+          {opening ? null : connected ? (
+            <div className="mt-6 rounded-xl border border-[#3ecf8e]/30 bg-[#1F1F1F] p-4">
+              <p className="body-5 text-white">
+                {t("pair.alreadyConnected")}{" "}
+                <a href="/" className="text-[#3ecf8e] underline">
+                  {t("pair.openApp")}
+                </a>
+              </p>
+            </div>
+          ) : mode === "account" ? (
+            <form onSubmit={submitAccount} noValidate>
+              <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-[#1F1F1F] p-1">
+                <button
+                  type="button"
+                  onClick={() => { setAccountAction("login"); setError(null); }}
+                  className={`button-sm rounded-lg px-3 py-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    accountAction === "login" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                  }`}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAccountAction("signup"); setError(null); }}
+                  className={`button-sm rounded-lg px-3 py-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    accountAction === "signup" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                  }`}
+                >
+                  Create account
+                </button>
+              </div>
+
+              <label className={fieldLabel} htmlFor="account-email">Email address</label>
+              <input
+                id="account-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                className={input}
+              />
+              {emailTrimmed.length > 0 && !emailValid ? (
+                <p className="caption-5 mt-1 text-[#a1a1aa]">Enter a valid email address.</p>
+              ) : null}
+
+              <label className={fieldLabel} htmlFor="account-password">Password</label>
+              <div className="relative">
                 <input
-                  id="signin-code"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder="12345678"
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  spellCheck={false}
-                  className={`${input} font-mono text-[15px] tracking-[0.12em]`}
+                  id="account-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={accountAction === "signup" ? "At least 6 characters" : "Enter your password"}
+                  autoComplete={accountAction === "login" ? "current-password" : "new-password"}
+                  className={`${input} pr-10`}
                 />
-                <label className={fieldLabel} htmlFor="signin-label">
-                  {t("pair.deviceLabel")}
-                </label>
-                <input id="signin-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
-              </>
-            ) : null}
-            {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
-            <button type="submit" disabled={busy || !email.includes("@") || (sent && otp.replace(/\D/g, "").length < 8)} className={button}>
-              {t(busy ? (sent ? "pair.signingIn" : "pair.sending") : sent ? "pair.signIn" : "cloudBuy.signIn.send")}
-            </button>
-            {sent ? (
-              <button type="button" onClick={() => setSent(false)} className="mt-3 w-full text-[13px] text-ink-secondary underline">
-                {t("pair.resend")}
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-[55%] -translate-y-1/2 rounded p-1 text-[#a1a1aa] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              {accountAction === "signup" ? (
+                <details className="mt-4 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
+                  <summary className="title-4 cursor-pointer text-white">
+                    Optional API keys (add now or later in Settings)
+                  </summary>
+                  <div className="mt-3 space-y-2">
+                    <label className={fieldLabel} htmlFor="signup-groq">Groq API Key</label>
+                    <input id="signup-groq" type="password" value={signupKeys.groq} onChange={(e) => setSignupKeys((k) => ({ ...k, groq: e.target.value }))} placeholder="gsk_..." className={input} />
+                    <label className={fieldLabel} htmlFor="signup-gemini">Gemini API Key</label>
+                    <input id="signup-gemini" type="password" value={signupKeys.gemini} onChange={(e) => setSignupKeys((k) => ({ ...k, gemini: e.target.value }))} placeholder="AIza... or AQ..." className={input} />
+                    <label className={fieldLabel} htmlFor="signup-openrouter">OpenRouter API Key</label>
+                    <input id="signup-openrouter" type="password" value={signupKeys.openrouter} onChange={(e) => setSignupKeys((k) => ({ ...k, openrouter: e.target.value }))} placeholder="sk-or-v1-..." className={input} />
+                    <label className={fieldLabel} htmlFor="signup-buffer">Buffer API Key (TikTok, IG, YouTube)</label>
+                    <input id="signup-buffer" type="password" value={signupKeys.buffer} onChange={(e) => setSignupKeys((k) => ({ ...k, buffer: e.target.value }))} placeholder="Buffer access token" className={input} />
+                  </div>
+                </details>
+              ) : null}
+
+              {error ? (
+                <p role="alert" className="body-6 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
+                  {error}
+                </p>
+              ) : null}
+
+              <button type="submit" disabled={busy || !emailValid || !password} className={button}>
+                {busy ? "Please wait..." : accountAction === "login" ? "Sign in" : "Create account"}
               </button>
-            ) : null}
-            <button type="button" onClick={() => switchMode("code")} className="mt-3 w-full text-[13px] text-ink-secondary underline">
-              {t("pair.useCode")}
-            </button>
-            <p className="mt-4 text-center text-[12px] text-ink-secondary">
-              <a href="/download" className="text-accent underline">Download Mr.bot for Android (APK) & Windows PC</a>
-            </p>
-          </form>
-        ) : (
-          <form onSubmit={submitCode}>
-            <label className={fieldLabel} htmlFor="pair-code">
-              {t("pair.code")}
-            </label>
-            <input
-              id="pair-code"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-                setAttemptId(newAttemptId());
-              }}
-              placeholder="XXXX-XXXX-XXXX"
-              aria-describedby={initialCode && code === initialCode ? "pair-code-from-link" : undefined}
-              autoComplete="one-time-code"
-              autoCapitalize="characters"
-              spellCheck={false}
-              className={`${input} font-mono text-[15px] tracking-[0.12em]`}
-            />
-            {initialCode && code === initialCode ? <p id="pair-code-from-link" className="mt-1 text-[12px] text-ink-secondary">{t("pair.fromLink")}</p> : null}
-            <label className={fieldLabel} htmlFor="pair-label">
-              {t("pair.deviceLabel")}
-            </label>
-            <input id="pair-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
-            {problem ? <p role="alert" className="mt-3 text-[13px] text-danger">{problem}</p> : error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
-            <button type="submit" disabled={busy || !codeReady(code)} className={button}>
-              {t(busy ? "pair.connecting" : "pair.connect")}
-            </button>
-            {where?.origin ? (
-              <p className="mt-3 text-[13px] text-ink-secondary">
-                {t("pair.onPhone")}{" "}
-                <a href={openInAppLink(where.origin, code)} className="text-accent underline">{t("pair.openInApp", { app: productName() })}</a>
-              </p>
-            ) : null}
-            {ownServer ? (
-              <p className="mt-3 text-[13px] text-ink-secondary">
-                {t("pair.noCode")} <code className="select-all rounded bg-inset px-1.5 py-0.5 text-[12px] text-ink">npx openmausbot pair</code>
-              </p>
-            ) : null}
-            {emailOffered ? (
-              <p className="mt-5 border-t border-hairline/40 pt-4 text-[13px] text-ink-secondary">
-                {t("pair.invitedByEmail")}{" "}
-                <button type="button" onClick={() => switchMode("email")} className="text-accent underline">
+
+              <button
+                type="button"
+                onClick={() => switchMode("code")}
+                className="caption-1 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors duration-300 hover:border-white/25 hover:text-white"
+              >
+                <KeyRound size={14} />
+                {t("pair.useCode")}
+              </button>
+            </form>
+          ) : mode === "email" ? (
+            <form onSubmit={submitEmail}>
+              <label className={fieldLabel} htmlFor="signin-email">
+                {t("cloudBuy.signIn.email")}
+              </label>
+              <input
+                id="signin-email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setSent(false);
+                  setOtp("");
+                }}
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                className={input}
+              />
+              {sent ? (
+                <>
+                  <label className={fieldLabel} htmlFor="signin-code">
+                    {t("pair.emailCode")}
+                  </label>
+                  <input
+                    id="signin-code"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="12345678"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    spellCheck={false}
+                    className={`${input} font-mono text-base tracking-[0.12em]`}
+                  />
+                  <label className={fieldLabel} htmlFor="signin-label">
+                    {t("pair.deviceLabel")}
+                  </label>
+                  <input id="signin-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
+                </>
+              ) : null}
+              {error ? (
+                <p role="alert" className="body-6 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
+                  {error}
+                </p>
+              ) : null}
+              <button type="submit" disabled={busy || !email.includes("@") || (sent && otp.replace(/\D/g, "").length < 8)} className={button}>
+                {t(busy ? (sent ? "pair.signingIn" : "pair.sending") : sent ? "pair.signIn" : "cloudBuy.signIn.send")}
+              </button>
+              {sent ? (
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  className="caption-1 mt-3 inline-flex w-full items-center justify-center rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors hover:border-white/25 hover:text-white"
+                >
+                  {t("pair.resend")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => switchMode("code")}
+                className="caption-1 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors hover:border-white/25 hover:text-white"
+              >
+                <KeyRound size={14} />
+                {t("pair.useCode")}
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("account")}
+                className="caption-1 mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Lock size={14} />
+                Sign in with password instead
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={submitCode}>
+              <label className={fieldLabel} htmlFor="pair-code">
+                {t("pair.code")}
+              </label>
+              <input
+                id="pair-code"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setAttemptId(newAttemptId());
+                }}
+                placeholder="XXXX-XXXX-XXXX"
+                aria-describedby={initialCode && code === initialCode ? "pair-code-from-link" : undefined}
+                autoComplete="one-time-code"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className={`${input} font-mono text-base tracking-[0.12em]`}
+              />
+              {initialCode && code === initialCode ? (
+                <p id="pair-code-from-link" className="caption-2 mt-1.5 text-[#a1a1aa]">{t("pair.fromLink")}</p>
+              ) : null}
+              <label className={fieldLabel} htmlFor="pair-label">
+                {t("pair.deviceLabel")}
+              </label>
+              <input id="pair-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
+              {problem ? (
+                <p role="alert" className="body-6 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">{problem}</p>
+              ) : error ? (
+                <p role="alert" className="body-6 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">{error}</p>
+              ) : null}
+              <button type="submit" disabled={busy || !codeReady(code)} className={button}>
+                {t(busy ? "pair.connecting" : "pair.connect")}
+              </button>
+              {where?.origin ? (
+                <p className="caption-2 mt-3 text-[#a1a1aa]">
+                  {t("pair.onPhone")}{" "}
+                  <a href={openInAppLink(where.origin, code)} className="text-[#3ecf8e] underline">{t("pair.openInApp", { app: productName() })}</a>
+                </p>
+              ) : null}
+              {ownServer ? (
+                <p className="caption-2 mt-3 text-[#a1a1aa]">
+                  {t("pair.noCode")} <code className="select-all rounded bg-[#1F1F1F] px-1.5 py-0.5 text-xs text-white">npx openmausbot pair</code>
+                </p>
+              ) : null}
+              {emailOffered ? (
+                <button
+                  type="button"
+                  onClick={() => switchMode("email")}
+                  className="caption-1 mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors hover:border-white/25 hover:text-white"
+                >
+                  <Mail size={14} />
                   {t("pair.useEmail")}
                 </button>
-              </p>
-            ) : null}
-            <p className="mt-3 text-[13px] text-ink-secondary">
-              <button type="button" onClick={() => switchMode("account")} className="text-accent underline">
-                Sign in or create an account with password
+              ) : null}
+              <button
+                type="button"
+                onClick={() => switchMode("account")}
+                className="caption-1 mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#1F1F1F] px-3 py-2 text-[#d4d4d8] transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Lock size={14} />
+                Sign in or create account with password
               </button>
-            </p>
-          </form>
-        )}
-      </div>
-    </main>
+            </form>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

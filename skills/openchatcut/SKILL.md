@@ -9,6 +9,6 @@ description: Conversational AI video editor with a multi-track timeline, Agent S
 
 ## How to Use with Mr.bot
 
-1. **Run OpenChatCut** (`https://github.com/0xsline/OpenChatCut`) or connect its MCP server in Mr.bot **Settings → MCP Servers**.
+1. **Run OpenChatCut** (`https://github.com/0xsline/OpenChatCut`) or connect its MCP server in Mr.bot **Connect apps**.
 2. **Edit Videos by Chatting (Phone & PC)**:
    - Ask Mr.bot to cut clips, arrange multi-track timelines, add captions/transitions, and render final MP4s via Remotion.

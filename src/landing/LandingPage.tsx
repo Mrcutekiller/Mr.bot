@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import { QRCodeSVG } from "qrcode.react";
 import { copyText } from "../lib/copy-text";
 import { StudyTutorDemo } from "../components/StudyTutorDemo";
+import { TaglineReveal } from "./TaglineReveal";
+import { DownloadCards, DownloadPageView } from "./DownloadPageView";
+import { LandingFaqSection, LandingFooter } from "./LandingFaqFooter";
+import { EditorialStoryScenes, ScrollStoryBackdrop } from "./ScrollStoryBackdrop";
 import {
   AlertCircle,
   ArrowRight,
@@ -12,17 +16,15 @@ import {
   ChevronDown,
   Code2,
   Copy,
-  Download,
   ExternalLink,
   Globe,
   Instagram,
   Loader2,
+  Menu,
   MessageCircle,
-  Monitor,
   Plus,
   Search,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Star,
   Upload,
@@ -60,12 +62,6 @@ interface FeedbackEntry {
   rating: number;
   message: string;
   createdAt: number;
-}
-
-function formatBytes(bytes: number | null): string {
-  if (!bytes || bytes <= 0) return "";
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
 function BotMark({ size = 22 }: { size?: number }) {
@@ -362,12 +358,14 @@ const FAQS = [
 ];
 
 export function LandingPage() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [lang, setLang] = useState<"en" | "am">("en");
   const [status, setStatus] = useState<DownloadsStatus | null>(null);
-  const [dlMenuOpen, setDlMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<"privacy" | "terms" | null>(null);
+  const isDownloadRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/download");
   const [activeBotId, setActiveBotId] = useState("chief");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [heroSpot, setHeroSpot] = useState<{ x: number; y: number } | null>(null);
   const [showTechStack, setShowTechStack] = useState(false);
   // CBE Birr checkout modal state
   const [session, setSession] = useState<SessionState | null>(null);
@@ -533,151 +531,171 @@ export function LandingPage() {
   }
 
   return (
-    <div className="fixed inset-0 overflow-x-hidden overflow-y-auto scroll-smooth bg-[#000000] text-[#f4f4f5] antialiased selection:bg-[#3ecf8e]/30 selection:text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-[0.14]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 75% 55% at 50% 12%, #000 20%, transparent 100%)",
-        }}
-      />
+    <div ref={scrollRef} id="top" className="mrbot-landing fixed inset-0 overflow-x-hidden overflow-y-auto scroll-smooth antialiased selection:bg-[#3ecf8e]/30 selection:text-white">
+      <ScrollStoryBackdrop scrollRef={scrollRef} />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#3ecf8e] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+      >
+        {isAm ? "ወደ ዋናው ይዘት እለፍ" : "Skip to content"}
+      </a>
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
-          <div className="flex items-center gap-6">
-            <a href="/download" className="flex items-center gap-2 font-semibold tracking-tight text-white transition-transform duration-200 active:scale-[0.97]">
-              <BotMark size={24} />
-              <span className="text-[16px]">Mr.bot</span>
-            </a>
-            <nav className="hidden items-center gap-5 text-[13px] text-[#a1a1aa] md:flex">
-              <a href="#preview" className="transition-colors duration-200 hover:text-white">{isAm ? "ቅድመ-እይታ" : "Product"}</a>
-              <a href="#workflow" className="transition-colors duration-200 hover:text-white">{isAm ? "አሰራር" : "How it works"}</a>
-              <a href="#downloads" className="transition-colors duration-200 hover:text-white">{isAm ? "አውርድ" : "Downloads"}</a>
-              <a href="#pricing" className="transition-colors duration-200 hover:text-white">{isAm ? "ዋጋ (ETB)" : "Pricing (ETB)"}</a>
-              <a href="#about" className="transition-colors duration-200 hover:text-white">{isAm ? "ስለ እኛ" : "About Us"}</a>
-            </nav>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === "en" ? "am" : "en"))}
-              className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-semibold text-[#d4d4d8] transition-colors hover:border-[#3ecf8e]/60 hover:text-white"
-              title="Switch English / አማርኛ"
-            >
-              EN | አማ
-            </button>
-            <a
-              href="/pair"
-              className="rounded-full border border-white/15 px-3 py-1.5 text-[12px] font-medium text-[#e4e4e7] transition-all duration-200 hover:border-white/40 hover:text-white active:scale-[0.97] sm:px-3.5 sm:text-[13px]"
-            >
-              {isAm ? "ይግቡ" : "Sign in"}
-            </a>
-            <a
-              href="/pair"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[12px] font-semibold text-black transition-all duration-200 hover:opacity-95 active:scale-[0.97] sm:text-[13px]"
-            >
-              {isAm ? "በነፃ ጀምር" : "Start Free"}
-            </a>
-          </div>
+      {/* Floating compact pill navigation bar (B7) */}
+      <header className="sticky top-4 z-30 mx-auto mt-4 flex w-fit max-w-[calc(100vw-2rem)] items-center gap-4 rounded-full border border-white/10 bg-[#181818]/85 px-4 py-2 backdrop-blur-md">
+        <a
+          href="/"
+          aria-current={!isDownloadRoute ? "page" : undefined}
+          className="flex items-center gap-2 font-semibold tracking-tight text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
+        >
+          <BotMark size={24} />
+          <span className="title-3">Mr.bot</span>
+        </a>
+
+        <nav className="hidden items-center gap-4 text-[#a1a1aa] md:flex" aria-label="Primary">
+          <a href="/#preview" className="title-4 transition-colors duration-300 hover:text-white">{isAm ? "ቅድመ እይታ" : "Product"}</a>
+          <a href="/#workflow" className="title-4 transition-colors duration-300 hover:text-white">{isAm ? "አሰራር" : "How it works"}</a>
+          <a
+            href="/download"
+            aria-current={isDownloadRoute ? "page" : undefined}
+            className={`title-4 transition-colors duration-300 hover:text-white ${isDownloadRoute ? "text-white" : ""}`}
+          >
+            {isAm ? "አውርድ" : "Download"}
+          </a>
+          <a href="/#pricing" className="title-4 transition-colors duration-300 hover:text-white">{isAm ? "ዋጋ (ETB)" : "Pricing"}</a>
+          <a href="/#faq" className="title-4 transition-colors duration-300 hover:text-white">FAQ</a>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang((l) => (l === "en" ? "am" : "en"))}
+            className="caption-3 rounded-full border border-white/15 bg-[#1F1F1F] px-3 py-1.5 text-[#d4d4d8] transition-colors duration-300 hover:border-[#3ecf8e]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+            title="Switch English / አማርኛ"
+          >
+            EN | አማ
+          </button>
+          <a
+            href="/pair"
+            className="button-sm hidden rounded-full bg-white px-3 py-1.5 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] sm:inline-flex"
+          >
+            {isAm ? "በነፃ ጀምር" : "Start free"}
+          </a>
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#1F1F1F] text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] md:hidden"
+          >
+            <span className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${mobileMenuOpen ? "rotate-90" : "rotate-0"}`}>
+              {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+            </span>
+          </button>
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-6xl px-4 pb-20 sm:px-5">
-        {/* Hero — Unslopped, high-contrast focal typography with interactive cursor spotlight */}
-        <section
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            setHeroSpot({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-          }}
-          onMouseLeave={() => setHeroSpot(null)}
-          className="relative flex flex-col items-center overflow-hidden pt-12 text-center sm:pt-20"
-        >
-          {heroSpot ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-              style={{
-                background: `radial-gradient(380px circle at ${heroSpot.x}px ${heroSpot.y}px, rgba(62,207,142,0.16), transparent 70%)`,
-              }}
-            />
-          ) : null}
+      {/* Full-height mobile menu with staggered 24px entrance */}
+      {mobileMenuOpen ? (
+        <div className="fixed inset-0 z-40 flex flex-col justify-between bg-[#000000]/95 p-6 backdrop-blur-xl md:hidden">
+          <div className="flex items-center justify-between">
+            <a href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 text-white">
+              <BotMark size={24} />
+              <span className="title-2">Mr.bot</span>
+            </a>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#181818] text-white"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <nav className="flex flex-col gap-6" aria-label="Mobile">
+            {[
+              { href: "/#preview", label: isAm ? "ቅድመ እይታ" : "Product" },
+              { href: "/#workflow", label: isAm ? "አሰራር" : "How it works" },
+              { href: "/download", label: isAm ? "አውርድ" : "Download" },
+              { href: "/#pricing", label: isAm ? "ዋጋ (ETB)" : "Pricing" },
+              { href: "/#faq", label: "FAQ" },
+            ].map((item, idx) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                style={{ animationDelay: `${Math.min(idx * 60, 400)}ms` }}
+                className="heading-4 mrbot-enter text-white transition-colors hover:text-[#3ecf8e]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a
+            href="/pair"
+            onClick={() => setMobileMenuOpen(false)}
+            className="button-md inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black"
+          >
+            {isAm ? "በነፃ ጀምር" : "Start free in browser"}
+            <ArrowRight size={16} />
+          </a>
+        </div>
+      ) : null}
 
+      <main id="main-content" className="relative mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        {isDownloadRoute ? (
+          <DownloadPageView
+            lang={lang}
+            android={android}
+            windows={windows}
+            androidHref={androidHref}
+            windowsHref={windowsHref}
+            androidFilename={androidFilename}
+            windowsFilename={windowsFilename}
+          />
+        ) : (
+          <>
+        {/* Hero — B5: max 680px, text gradient only, single primary CTA above the fold */}
+        <section className="relative flex flex-col items-center pt-12 text-center sm:pt-20">
           <div className="mrbot-enter mb-4 flex items-center justify-center gap-3">
-            <BotMark size={44} />
-            <span className="inline-flex items-center rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[11px] font-medium text-[#3ecf8e]">
+            <BotMark size={36} />
+            <span className="caption-3 inline-flex items-center rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
               {isAm ? "ለኢትዮጵያ የተዘጋጀ · በብር ይክፈሉ" : "Built for Ethiopia · Pay in ETB"}
             </span>
           </div>
 
-          <h1 className="mrbot-enter relative select-none text-[64px] font-black leading-[0.9] tracking-[-0.06em] text-white sm:text-[120px]">
-            MR.<span className="text-[#3ecf8e]">BOT</span>
+          <h1 className="heading-1 mrbot-enter-delay-1 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
+            {isAm ? (
+              <>
+                የኢትዮጵያ AI ስቱዲዮ
+                <br />
+                ለቪዲዮ፣ ለጥናት እና ለ24/7 ስራ
+              </>
+            ) : (
+              <>
+                Create videos, study faster,
+                <br />
+                and automate 24/7 in Birr
+              </>
+            )}
           </h1>
 
-          <h2 className="mrbot-enter-delay-1 mt-5 max-w-3xl text-[22px] font-bold leading-snug tracking-tight text-white sm:text-[32px]">
+          <p className="body-3 mrbot-enter-delay-1 mt-4 max-w-[680px] text-[#a1a1aa]">
             {isAm
-              ? "የኢትዮጵያ AI ስቱዲዮ — ለቪዲዮ፣ ለትምህርት እና ለ24/7 አውቶሜሽን"
-              : "Ethiopia's AI Studio for Video, Study & Automation — Pay in ETB."}
-          </h2>
-
-          <p className="mrbot-enter-delay-1 mt-3 max-w-2xl text-[14px] leading-relaxed text-[#a1a1aa] sm:text-[16px]">
-            {isAm
-              ? "ቪዲዮዎችን በአማርኛ ጽሑፍ (Captions) ያዘጋጁ፣ 24/7 በራሱ ፖስት እንዲያደርግ ያድርጉ፣ ወይም በስማርት ዋይትቦርድ አጥኑ — ሁሉንም በሲቢኢ ብር እና በቴሌብር።"
-              : "Create videos with Amharic & English captions, autopost 24/7 even when your PC is off, or study with a smart AI whiteboard — all payable with CBE Birr and Telebirr."}
+              ? "ቪዲዮዎችን በአማርኛ ጽሑፍ ያዘጋጁ፣ 24/7 በራሱ ፖስት እንዲያደርግ ያድርጉ፣ ወይም በስማርት ዋይትቦርድ አጥኑ — ሁሉንም በሲቢኢ ብር እና በቴሌብር።"
+              : "Generate vertical videos with Amharic captions, run scheduled social posts around the clock, and study with an interactive AI whiteboard."}
           </p>
 
-          <div className="mrbot-enter-delay-2 relative mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
             <a
               href="/pair"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-[13px] font-semibold text-black transition-all duration-200 hover:opacity-95 active:scale-[0.97] sm:text-[14px]"
+              className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
             >
-              {isAm ? "በብራውዘር በነፃ ሞክር" : "Try Free in Browser"}
-              <ArrowRight size={15} />
+              {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
+              <ArrowRight size={16} />
             </a>
-
-            <div className="relative inline-flex items-center transition-transform duration-200 active:scale-[0.97]">
-              <a
-                href={windowsHref}
-                download={windowsFilename}
-                className="inline-flex items-center gap-2 rounded-l-full border border-white/15 bg-[#0f1013] py-2.5 pl-4 pr-3 text-[13px] font-medium text-white transition-colors hover:border-[#3ecf8e]/50 sm:pl-5 sm:pr-3.5 sm:text-[14px]"
-              >
-                <Monitor size={16} className="text-[#3ecf8e]" />
-                {isAm ? "ለWindows አውርድ" : "Download for Windows"}
-              </a>
-              <button
-                type="button"
-                aria-label="More download options"
-                onClick={() => setDlMenuOpen((v) => !v)}
-                className="inline-flex items-center rounded-r-full border border-l-0 border-white/15 bg-[#0f1013] py-2.5 pl-2.5 pr-3.5 text-white transition-colors hover:border-[#3ecf8e]/50"
-              >
-                <ChevronDown size={16} className={`transition-transform duration-200 ${dlMenuOpen ? "rotate-180" : ""}`} />
-              </button>
-
-              {dlMenuOpen ? (
-                <div className="mrbot-enter absolute right-0 top-full z-20 mt-2 w-60 rounded-xl border border-white/15 bg-[#0f1013] p-1.5 text-left shadow-2xl">
-                  <a
-                    href={windowsHref}
-                    download={windowsFilename}
-                    onClick={() => setDlMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-white transition-colors hover:bg-white/10"
-                  >
-                    <Monitor size={15} className="text-[#3ecf8e]" />
-                    <span>Windows PC (.exe)</span>
-                  </a>
-                  <a
-                    href={androidHref}
-                    download={androidFilename}
-                    onClick={() => setDlMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-white transition-colors hover:bg-white/10"
-                  >
-                    <Smartphone size={15} className="text-[#3ecf8e]" />
-                    <span>Android App (.apk)</span>
-                  </a>
-                </div>
-              ) : null}
-            </div>
+            <p className="caption-2 text-[#a1a1aa]">
+              {isAm ? "ክሬዲት ካርድ አያስፈልግም · ለAndroid እና Windows ይገኛል" : "No credit card required · Also available for Android and Windows"}
+            </p>
           </div>
         </section>
 
@@ -810,25 +828,25 @@ export function LandingPage() {
         </section>
 
         {/* Outcome Strip + Collapsible Tech Stack */}
-        <section className="mt-12 border-y border-white/[0.06] py-5">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-[12px] font-medium tracking-wide text-[#a1a1aa] sm:gap-x-8">
+        <section className="mt-12 rounded-2xl border border-white/10 bg-[#181818] p-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[#a1a1aa] sm:gap-x-8">
             {OUTCOME_PILLS.map((item) => (
-              <span key={item} className="transition-colors hover:text-white">{item}</span>
+              <span key={item} className="caption-1 transition-colors duration-300 hover:text-white">{item}</span>
             ))}
           </div>
           <div className="mt-4 text-center">
             <button
               type="button"
               onClick={() => setShowTechStack((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0d0e11] px-3.5 py-1 text-[11px] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-white"
+              className="caption-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1F1F1F] px-3 py-1.5 text-[#a1a1aa] transition-colors duration-300 hover:border-white/25 hover:text-white"
             >
               <span>{showTechStack ? "Hide Tech Stack & Models" : "View Tech Stack & Models"}</span>
-              <ChevronDown size={13} className={`transition-transform duration-200 ${showTechStack ? "rotate-180" : ""}`} />
+              <ChevronDown size={13} className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${showTechStack ? "rotate-180" : ""}`} />
             </button>
             {showTechStack ? (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 {TECH_STACK.map((tech) => (
-                  <span key={tech} className="rounded-full border border-white/10 bg-[#12151a] px-3 py-1 text-[11px] text-[#d4d4d8]">
+                  <span key={tech} className="caption-4 rounded-full border border-white/10 bg-[#272727] px-3 py-1 text-[#d4d4d8]">
                     {tech}
                   </span>
                 ))}
@@ -836,6 +854,12 @@ export function LandingPage() {
             ) : null}
           </div>
         </section>
+
+        {/* Mandatory B11 Tagline Reveal */}
+        <TaglineReveal lang={lang} />
+
+        {/* Video-inspired 02 / 03 alternating parallax scroll scenes */}
+        <EditorialStoryScenes lang={lang} />
 
         {/* How It Works */}
         <section id="workflow" className="mt-16 sm:mt-20">
@@ -923,91 +947,25 @@ export function LandingPage() {
         <StudyTutorDemo lang={lang} />
 
         {/* Downloads Section */}
-        <section id="downloads" className="mt-16 sm:mt-20">
-          <div className="text-center">
-            <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
+        <section id="downloads" className="mt-16 sm:mt-24">
+          <div className="mx-auto max-w-[680px] text-center">
+            <h2 className="heading-3 text-white">
               {isAm ? <><span className="text-[#3ecf8e]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#3ecf8e]">Mr.bot</span></>}
             </h2>
-            <p className="mt-2 text-[14px] text-[#a1a1aa]">
+            <p className="body-6 mt-2 text-[#a1a1aa]">
               {isAm ? "በአንድሮይድ ስልክ፣ በWindows ኮምፒውተር ወይም በድር 24/7 ይጠቀሙ።" : "Run Mr.bot on your Android phone, Windows PC, or straight in your browser 24/7."}
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#3ecf8e]/40">
-              <div>
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#3ecf8e]/15 text-[#3ecf8e]">
-                    <Smartphone size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-[18px] font-semibold text-white">Android App (.apk)</h3>
-                    <p className="text-[12px] text-[#a1a1aa]">
-                      {android?.available && android.sizeBytes && android.sizeBytes >= 1024 * 1024
-                        ? `${android.filename} · ${formatBytes(android.sizeBytes)}`
-                        : "Android Phone App"}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-4 text-[13px] leading-relaxed text-[#a1a1aa]">
-                  No PC required — use AI chat, Study Whiteboard &amp; voice tutor, video &amp; image editing, file access, and 24/7 social autoposting straight from your phone.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                <a
-                  href={androidHref}
-                  download={androidFilename}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2 text-[13px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
-                >
-                  <Download size={15} />
-                  Download APK
-                </a>
-                <a
-                  href="/pair"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-[13px] text-white transition-colors hover:border-white/35 active:scale-[0.97]"
-                >
-                  Use on Phone (No PC)
-                </a>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/30">
-              <div>
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#3ecf8e]/15 text-[#3ecf8e]">
-                    <Monitor size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-[18px] font-semibold text-white">Windows PC Software (.exe)</h3>
-                    <p className="text-[12px] text-[#a1a1aa]">
-                      {windows?.available && windows.sizeBytes && windows.sizeBytes >= 1024 * 1024
-                        ? `${windows.filename} · ${formatBytes(windows.sizeBytes)}`
-                        : "Windows 10 / 11 (64-bit)"}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-4 text-[13px] leading-relaxed text-[#a1a1aa]">
-                  Full Windows desktop app with system tray, local file automation, 9:16 video studio, and background routines.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                <a
-                  href={windowsHref}
-                  download={windowsFilename}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-[13px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
-                >
-                  <Download size={15} />
-                  Download for Windows
-                </a>
-                <a
-                  href="/pair"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-[13px] text-white transition-colors hover:border-white/35 active:scale-[0.97]"
-                >
-                  Open Web App
-                </a>
-              </div>
-            </div>
-          </div>
+          <DownloadCards
+            lang={lang}
+            android={android}
+            windows={windows}
+            androidHref={androidHref}
+            windowsHref={windowsHref}
+            androidFilename={androidFilename}
+            windowsFilename={windowsFilename}
+          />
         </section>
 
         {/* Pricing Section (Ethiopia · ETB · CBE Birr & Telebirr) */}
@@ -1367,39 +1325,36 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="mt-20 border-t border-white/[0.08] pt-10">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <BotMark size={22} />
-                <span className="text-[15px] font-semibold text-white">Mr.bot</span>
-              </div>
-              <p className="mt-2 text-[12px] text-[#71717a]">
-                {isAm
-                  ? "በኢትዮጵያ የተሰራ · በሲቢኢ ብር እና በቴሌብር በብር ይክፈሉ — ቪዛ ካርድ አያስፈልግም።"
-                  : "Built in Ethiopia · Pay in ETB with CBE Birr & Telebirr, no foreign card required."}
-              </p>
-            </div>
-            {/* Replace with final official @mrbot_et brand links */}
-            <div className="flex flex-wrap gap-5 text-[13px] text-[#a1a1aa]">
-              <a href="#preview" className="hover:text-white">Product</a>
-              <a href="#downloads" className="hover:text-white">Downloads</a>
-              <a href="#pricing" className="hover:text-white">Pricing (ETB)</a>
-              <a href="#about" className="hover:text-white">About Us</a>
-              <a href="https://instagram.com/mrbot_et" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">
-                <Instagram size={13} />
-                @mrbot_et
-              </a>
-              <a href="https://github.com/Mrcutekiller/Mr.bot" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">
-                <Code2 size={13} />
-                GitHub
-              </a>
-              <a href="/pair" className="text-[#3ecf8e] hover:underline">Sign In</a>
-            </div>
-          </div>
-        </footer>
+        <LandingFaqSection lang={lang} />
+          </>
+        )}
+        <LandingFooter lang={lang} onOpenLegal={setLegalDoc} />
       </main>
+
+      {legalDoc ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#181818] p-6">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="title-1 text-white">
+                {legalDoc === "privacy" ? "Privacy Policy" : "Terms of Service"}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setLegalDoc(null)}
+                className="rounded-full p-1.5 text-[#a1a1aa] hover:bg-white/10 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="body-6 mt-3 text-[#d4d4d8]">
+              {legalDoc === "privacy"
+                ? "Uploaded files, study notes, and optional API keys stay encrypted and scoped to your workspace. CBE Birr receipts are used solely to verify plan payments."
+                : "Mr.bot provides AI chat, study tools, video editing, and scheduled automation. You can switch or cancel your plan anytime with no lock in."}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {/* CBE Birr & Telebirr Payment & AI Verification Modal */}
       {selectedPlan ? (
