@@ -81,7 +81,7 @@ export function PaymentCheckoutModal({
   signedIn: boolean;
   isAm: boolean;
   serverFetch: (path: string, init?: RequestInit) => Promise<Response>;
-  copyText: (text: string) => Promise<void> | void;
+  copyText: (text: string) => Promise<unknown> | void;
   onClose: () => void;
 }) {
   const [provider, setProvider] = useState<ProviderId>("cbe");

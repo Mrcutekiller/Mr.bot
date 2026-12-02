@@ -81,12 +81,14 @@ interface PaymentStoreState {
 const STORE_FILE = "payment-verification-store.json";
 
 export class PaymentVerificationStore {
+  private readonly dataDir: string;
   private readonly filePath: string;
   private readonly receiptsDir: string;
   private readonly activeLocks = new Set<string>();
   private readonly rateHits = new Map<string, number[]>();
 
-  constructor(private readonly dataDir: string) {
+  constructor(dataDir: string) {
+    this.dataDir = dataDir;
     this.filePath = join(dataDir, STORE_FILE);
     this.receiptsDir = join(dataDir, "payment-receipts");
   }

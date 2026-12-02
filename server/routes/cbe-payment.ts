@@ -60,7 +60,7 @@ function resolveAuthContext(deps: CbePaymentDeps, req: IncomingMessage, url: URL
     gate.auth?.kind === "loopback" ||
     (gate.auth?.kind === "session" &&
       (gate.auth.scopes.includes("admin") ||
-        Boolean(deps.ownerEmail() && gate.auth.session.email.toLowerCase() === deps.ownerEmail()?.toLowerCase())));
+        Boolean(deps.ownerEmail() && gate.auth.session.email?.toLowerCase() === deps.ownerEmail()?.toLowerCase())));
   return { gate, accountEmail, isAdmin };
 }
 
