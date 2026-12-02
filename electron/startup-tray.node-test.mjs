@@ -150,11 +150,11 @@ test("the tray's menu and the startup screen speak the app's language, and the t
   }
   const tray = createSystemTray({ Tray, Menu: { buildFromTemplate: value => value }, nativeImage: { createFromPath: () => ({ resize: () => ({}) }) },
     iconPath, getWindow: () => null, onQuit: () => {}, t: text.t });
-  assert.deepEqual(trayInstance.menu.map(item => item.label), ["Open OpenMausBot", undefined, "Quit OpenMausBot"]);
+  assert.deepEqual(trayInstance.menu.map(item => item.label), ["Open Mr.bot", undefined, "Quit Mr.bot"]);
   text.set("pt-br");
   tray.relabel();
-  assert.deepEqual(trayInstance.menu.map(item => item.label), ["Abrir o OpenMausBot", undefined, "Sair do OpenMausBot"]);
-  assert.equal(trayInstance.tooltip, "OpenMausBot");
+  assert.deepEqual(trayInstance.menu.map(item => item.label), ["Abrir o Mr.bot", undefined, "Sair do Mr.bot"]);
+  assert.equal(trayInstance.tooltip, "Mr.bot");
   const html = startupScreenHtml(iconPath, { t: text.t, lang: text.intlTag() });
   assert.match(html, /<html lang="pt-BR">/);
   assert.match(html, /<button aria-label="Fechar"/);
@@ -273,7 +273,7 @@ test("on Linux the lending indicator borrows the one tray icon and hands Open an
 
   lending.update({ clouds: [], using: [], paused: false });
   assert.equal(made[0].isDestroyed(), false);
-  assert.equal(made[0].tooltip, "OpenMausBot");
+  assert.equal(made[0].tooltip, "Mr.bot");
   assert.deepEqual(labels(), openQuit);
 
   lending.update({ clouds: ["My Cloud"], using: [], paused: false });

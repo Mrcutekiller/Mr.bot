@@ -9,10 +9,10 @@ const LIGHT = "color-scheme:light;--panel:#f7f7f7f5;--border:#0000001a;--ink:#0d
 
 export const TALK_LABELS = Object.freeze({
   listening: "Listening…",
-  sending: "Sending to MausBot…",
-  thinking: "MausBot is thinking…",
+  sending: "Sending to Mr.bot…",
+  thinking: "Mr.bot is thinking…",
   reply: "MausBot",
-  "needs-you": "MausBot needs you · Open chat",
+  "needs-you": "Mr.bot needs you · Open chat",
   "still-working": "Still working · Open chat",
   error: "",
 });
