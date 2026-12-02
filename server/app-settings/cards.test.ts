@@ -102,7 +102,7 @@ describe("app_settings show_card", () => {
   it("replays to the engine as the app's own card, with the fixed text only", () => {
     const row = { id: "m1", role: "bot", kind: "text", text: SETTINGS_CARDS["other-computers"].text, settingsCard: { id: "other-computers" } } as Message;
     const replayed = transcriptText(row, new Map());
-    expect(replayed).toMatch(/^\[Records from a settings control Mr.bot \(the app\) showed to the person in this chat because you asked for it; the person works it themselves, and nothing it shows is sent to you/);
+    expect(replayed).toMatch(/^\[Records from a settings control MausBot \(the app\) showed to the person in this chat because you asked for it; the person works it themselves, and nothing it shows is sent to you/);
     expect(replayed).toContain(SETTINGS_CARDS["other-computers"].text);
   });
 
