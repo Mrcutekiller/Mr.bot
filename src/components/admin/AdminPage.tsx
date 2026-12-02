@@ -46,11 +46,47 @@ interface Payments {
   currency: string;
 }
 
+interface AdminIntent {
+  id: string;
+  reference: string;
+  userEmail: string;
+  planName: string;
+  billingCycle: "monthly" | "yearly";
+  provider: "cbe" | "telebirr";
+  expectedAmount: number;
+  status: "PENDING" | "PROCESSING" | "VERIFIED" | "REJECTED" | "INCONCLUSIVE";
+  createdAt: string;
+  latestVerification: {
+    transactionId: string;
+    senderName: string;
+    receiverName: string;
+    detectedAmount: number | null;
+    transactionDate: string;
+    verificationMessage: string;
+    mismatches: string[];
+  } | null;
+}
+
+interface AdminAuditLog {
+  id: string;
+  action: string;
+  actorEmail: string;
+  createdAt: string;
+  detail: Record<string, unknown>;
+}
+
+interface AdminVerificationData {
+  intents: AdminIntent[];
+  duplicateAttempts: AdminAuditLog[];
+  auditLogs: AdminAuditLog[];
+}
+
 interface Overview {
   usage: MonthUsage;
   edition: EditionStatus | null;
   signedIn: number;
   payments: Payments | null;
+  adminPayments: AdminVerificationData | null;
 }
 
 type Tab = "overview" | "payments";
@@ -123,9 +159,10 @@ export function AdminPage() {
       api<EditionStatus>("/api/edition"),
       api<SessionList>("/api/auth/sessions"),
       api<Payments>("/api/payments"),
+      api<AdminVerificationData>("/api/admin/payments").catch(() => null),
     ]).then(
-      ([usage, edition, sessions, payments]) => {
-        if (live) setOverview({ usage, edition, signedIn: sessions.sessions?.length ?? 0, payments });
+      ([usage, edition, sessions, payments, adminPayments]) => {
+        if (live) setOverview({ usage, edition, signedIn: sessions.sessions?.length ?? 0, payments, adminPayments });
       },
       (cause: unknown) => {
         if (live) setError(cause instanceof Error ? cause.message : String(cause));
@@ -213,16 +250,91 @@ export function AdminPage() {
               <ActivitySection />
             </>
           ) : (
-            <Card
-              title={t("admin.payments.title")}
-              subtitle={payments ? t("admin.payments.subtitle", {
-                approved: String(payments.totals.approvedCount),
-                rejected: String(payments.totals.rejectedCount),
-              }) : undefined}
-            >
-              {!payments && !error && <p className="py-4 text-[13px] text-ink-secondary">{checking ?? t("admin.payments.empty")}</p>}
-              {payments && <PaymentsList payments={payments} />}
-            </Card>
+            <div className="flex flex-col gap-4">
+              <Card
+                title={t("admin.payments.title")}
+                subtitle={payments ? t("admin.payments.subtitle", {
+                  approved: String(payments.totals.approvedCount),
+                  rejected: String(payments.totals.rejectedCount),
+                }) : undefined}
+              >
+                {!payments && !error && <p className="py-4 text-[13px] text-ink-secondary">{checking ?? t("admin.payments.empty")}</p>}
+                {payments && <PaymentsList payments={payments} />}
+              </Card>
+              {overview?.adminPayments && overview.adminPayments.intents.length > 0 && (
+                <Card title="CBE & Telebirr Verification Queue" subtitle={`${overview.adminPayments.intents.length} intents · ${overview.adminPayments.duplicateAttempts.length} duplicate alerts`}>
+                  <ul className="flex flex-col">
+                    {overview.adminPayments.intents.map((intent) => (
+                      <li key={intent.id} className="border-b border-hairline/20 py-3 text-[13px] last:border-b-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium text-ink">
+                            {intent.userEmail} · {intent.provider.toUpperCase()} ({intent.reference})
+                          </span>
+                          <span className="tabular-nums text-ink">{money(intent.expectedAmount, "ETB")}</span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-secondary">
+                          <span>{intent.planName}</span>
+                          <span>Status: <strong className="text-ink">{intent.status}</strong></span>
+                          {intent.latestVerification?.transactionId && <span>Txn: {intent.latestVerification.transactionId}</span>}
+                          {intent.latestVerification?.receiverName && <span>To: {intent.latestVerification.receiverName}</span>}
+                          <a
+                            href={`/api/admin/payments/receipt?intentId=${encodeURIComponent(intent.id)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-accent hover:underline"
+                          >
+                            View receipt
+                          </a>
+                        </div>
+                        {intent.latestVerification?.verificationMessage && (
+                          <p className="mt-1 text-[12px] text-ink-secondary">{intent.latestVerification.verificationMessage}</p>
+                        )}
+                        {(intent.status === "INCONCLUSIVE" || intent.status === "PROCESSING") && (
+                          <div className="mt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void api("/api/admin/payments/review", {
+                                  method: "POST",
+                                  body: JSON.stringify({ intentId: intent.id, decision: "approve" }),
+                                }).then(() => setAttempt((c) => c + 1));
+                              }}
+                              className="cursor-pointer rounded bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void api("/api/admin/payments/review", {
+                                  method: "POST",
+                                  body: JSON.stringify({ intentId: intent.id, decision: "reject" }),
+                                }).then(() => setAttempt((c) => c + 1));
+                              }}
+                              className="cursor-pointer rounded border border-hairline/40 px-2.5 py-1 text-[11px] text-danger"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+              {overview?.adminPayments && overview.adminPayments.auditLogs.length > 0 && (
+                <Card title="Payment Audit Log">
+                  <ul className="flex flex-col gap-1.5 text-[12px] text-ink-secondary">
+                    {overview.adminPayments.auditLogs.slice(0, 15).map((log) => (
+                      <li key={log.id} className="flex items-baseline justify-between gap-2">
+                        <span className="truncate"><strong className="text-ink">{log.action}</strong> · {log.actorEmail}</span>
+                        <time className="shrink-0 tabular-nums text-ink-tertiary">{new Date(log.createdAt).toLocaleString(intlLocale())}</time>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </div>
           )}
         </div>
       </div>

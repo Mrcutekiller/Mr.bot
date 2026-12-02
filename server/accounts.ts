@@ -234,13 +234,14 @@ export class AccountStore {
     if (!account) return null;
     const now = Date.now();
     const durationMs = (input.billingCycle === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000;
+    const baseTime = Math.max(account.plan?.expiresAt ?? 0, now);
     const plan: AccountPlan = {
       name: input.name,
       billingCycle: input.billingCycle,
       amount: input.amount,
       tin: input.tin,
       activatedAt: now,
-      expiresAt: now + durationMs,
+      expiresAt: baseTime + durationMs,
     };
     account.plan = plan;
     this.save();
