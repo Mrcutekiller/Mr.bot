@@ -128,7 +128,7 @@ export function EditorialStoryScenes({ lang }: { lang: "en" | "am" }) {
               : "Every new account starts with free daily and weekly access to FreeLLMAPI, Groq, Gemini, and OpenRouter. Pick any model, schedule reels, and let Mr.bot run while you sleep."}
           </p>
           <a
-            href="/pair"
+            href="/pair?action=signup"
             className="button-sm mt-6 inline-flex items-center gap-2 text-white transition-colors duration-300 hover:text-[#3ecf8e]"
           >
             <span>— {isAm ? "በነፃ ይጀምሩ" : "Start free"}</span>

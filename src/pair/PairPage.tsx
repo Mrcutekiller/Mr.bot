@@ -86,6 +86,18 @@ export function TeamLeftPage({ team }: { team: string | null }) {
   </main>;
 }
 
+function initialActionFromLocation(): "login" | "signup" {
+  if (typeof location === "undefined" || typeof location.search !== "string") return "login";
+  const params = new URLSearchParams(location.search);
+  return params.get("action") === "signup" || params.get("mode") === "signup" ? "signup" : "login";
+}
+
+function appDestination(): string {
+  const dest = pairedDestination(typeof location !== "undefined" ? location.search : "");
+  if (dest === "/" && typeof window !== "undefined" && !window.ogb) return "/app";
+  return dest;
+}
+
 export function PairPage({ initialCode, initialEmail = null, reason }: { initialCode: string | null; initialEmail?: string | null; reason?: string }) {
   const [code, setCode] = useState(initialCode ?? "");
   const [label, setLabel] = useState(defaultDeviceLabel());
@@ -95,7 +107,8 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [error, setError] = useState<string | null>(null);
   const [attemptId, setAttemptId] = useState(() => newAttemptId());
   const [mode, setMode] = useState<"account" | "email" | "code">(initialCode ? "code" : initialEmail ? "email" : "account");
-  const [accountAction, setAccountAction] = useState<"login" | "signup">("login");
+  const [accountAction, setAccountAction] = useState<"login" | "signup">(initialActionFromLocation);
+  const [showAccountFormAnyway, setShowAccountFormAnyway] = useState(() => initialActionFromLocation() === "signup");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -143,7 +156,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
     const result = await pairWithCode({ code, label, attemptId });
     setBusy(false);
     if (result.ok) {
-      location.replace(pairedDestination(location.search));
+      location.replace(appDestination());
       return;
     }
     setError(result.error);
@@ -160,7 +173,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
       return;
     }
     if (sent) {
-      location.replace(pairedDestination(location.search));
+      location.replace(appDestination());
       return;
     }
     setSent(true);
@@ -175,7 +188,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
       : await signUpWithPassword({ email, password, label, keys: signupKeys });
     setBusy(false);
     if (result.ok) {
-      location.replace(pairedDestination(location.search));
+      location.replace(appDestination());
       return;
     }
     setError(result.error);
@@ -328,14 +341,21 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
             </>
           )}
 
-          {opening ? null : connected ? (
+          {opening ? null : connected && !showAccountFormAnyway ? (
             <div className="mt-6 rounded-xl border border-[#3ecf8e]/30 bg-[#1F1F1F] p-4">
               <p className="body-5 text-white">
                 {t("pair.alreadyConnected")}{" "}
-                <a href="/" className="text-[#3ecf8e] underline">
+                <a href={typeof window !== "undefined" && !window.ogb ? "/app" : "/"} className="text-[#3ecf8e] underline">
                   {t("pair.openApp")}
                 </a>
               </p>
+              <button
+                type="button"
+                onClick={() => { setShowAccountFormAnyway(true); setAccountAction("signup"); setError(null); }}
+                className="mt-2 text-[12px] text-[#a1a1aa] underline-offset-2 hover:text-white hover:underline"
+              >
+                Sign in or create an account instead
+              </button>
             </div>
           ) : mode === "account" ? (
             <form onSubmit={submitAccount} noValidate>

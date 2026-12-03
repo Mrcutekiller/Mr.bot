@@ -184,7 +184,7 @@ const ETHIOPIA_PLANS = [
     ],
     cta: "Start Free",
     ctaAm: "በነፃ ጀምር",
-    href: "/pair",
+    href: "/pair?action=signup",
     highlight: false,
   },
   {
@@ -484,7 +484,7 @@ export function LandingPage() {
             EN | አማ
           </button>
           <a
-            href="/pair"
+            href="/pair?action=signup"
             className="button-sm hidden rounded-full bg-white px-3 py-1.5 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] sm:inline-flex"
           >
             {isAm ? "በነፃ ጀምር" : "Start free"}
@@ -540,7 +540,7 @@ export function LandingPage() {
             ))}
           </nav>
           <a
-            href="/pair"
+            href="/pair?action=signup"
             onClick={() => setMobileMenuOpen(false)}
             className="button-md inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black"
           >
@@ -596,7 +596,7 @@ export function LandingPage() {
 
               <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
                 <a
-                  href="/pair"
+                  href="/pair?action=signup"
                   className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
                 >
                   {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}

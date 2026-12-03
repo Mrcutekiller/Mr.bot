@@ -230,7 +230,7 @@ export function DownloadPageView({
             </p>
           </div>
           <a
-            href="/pair"
+            href="/pair?action=signup"
             className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98]"
           >
             {isAm ? "በብራውዘር ጀምር" : "Start in browser"}
