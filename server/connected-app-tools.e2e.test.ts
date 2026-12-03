@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -82,8 +82,16 @@ it("a bot given Gmail by its app switch reaches gmail.search_emails by name on C
     await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "cline", model: "cline-default" } });
     await send("Find Ada's mail again", "app-tools-e2e-send-0002");
     const mounts = `${join(fixture.info.dataDir, "cline-launch.json")}.mcp.json`;
-    await expect.poll(() => existsSync(mounts), { timeout: 20_000 }).toBe(true);
-    const composio = (JSON.parse(readFileSync(mounts, "utf8")) as any[]).find((entry) => entry.name === "composio");
+    let composio: any;
+    await expect.poll(() => {
+      if (!existsSync(mounts)) return false;
+      try {
+        composio = (JSON.parse(readFileSync(mounts, "utf8")) as any[]).find((entry) => entry.name === "composio");
+        return Boolean(composio);
+      } catch {
+        return false;
+      }
+    }, { timeout: 20_000 }).toBe(true);
     const onAcp = await ask(acpBridge(composio), { name: "gmail_search_emails", arguments: { query: "from:ada@example.test" } });
     const plain = (names: string[]) => names.filter((name) => /^(gmail|googlecalendar)[._]/.test(name)).map((name) => name.replace(".", "_")).sort();
     expect(plain(onAcp.names), "the same tools under the same names").toEqual(plain(onClaude.names));

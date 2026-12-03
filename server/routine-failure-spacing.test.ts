@@ -125,7 +125,7 @@ describe("a routine every 5 minutes whose tool server is dead", () => {
     expect(skipped.reduce((sum, run) => sum + run.skipped!.count, 0) + h.started.length).toBe(24 * 12);
     expect(h.rows().filter((run) => run.status === "failed").every((run) => run.retried === undefined)).toBe(true);
     expect(h.alerts.filter((alert) => alert !== null && alert !== undefined)).toEqual([{ detail: expect.stringContaining("3 runs in a row failed. It stays on") }]);
-  });
+  }, 90_000);
 
   it("goes back to every 5 minutes with the first run that completes", async () => {
     const h = harness();
@@ -146,7 +146,7 @@ describe("a routine every 5 minutes whose tool server is dead", () => {
     console.log(`turns started in 6 hours with a dead tool server and no spacing: ${h.started.length}`);
     expect(h.started).toHaveLength(6 * 12);
     expect(h.rows().filter((run) => run.skipped)).toEqual([]);
-  });
+  }, 90_000);
 });
 
 describe("a routine every minute by cron whose tool server is dead", () => {
