@@ -6,6 +6,7 @@ import {
   currentWeekKey,
   freeLlmDefaultsFromEnv,
   freeQuotaLimits,
+  proQuotaLimits,
   type FreeQuotaStatus,
 } from "./free-llm.ts";
 
@@ -282,14 +283,24 @@ export class AccountStore {
     if (!account) {
       return { unlimited: false, reason: "free_tier", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
     }
-    if (account.plan && account.plan.expiresAt > now) {
-      return { unlimited: true, reason: "paid_plan", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
-    }
     if (this.hasOwnLlmKey(account.keys)) {
       return { unlimited: true, reason: "own_key", dayKey, dayUsed: 0, dailyLimit, weekKey, weekUsed: 0, weeklyLimit };
     }
     const dayUsed = account.usage?.dayKey === dayKey ? account.usage.dayUsed : 0;
     const weekUsed = account.usage?.weekKey === weekKey ? account.usage.weekUsed : 0;
+    if (account.plan && account.plan.expiresAt > now) {
+      const pro = proQuotaLimits();
+      return {
+        unlimited: false,
+        reason: "paid_plan",
+        dayKey,
+        dayUsed,
+        dailyLimit: pro.dailyLimit,
+        weekKey,
+        weekUsed,
+        weeklyLimit: pro.weeklyLimit,
+      };
+    }
     return { unlimited: false, reason: "free_tier", dayKey, dayUsed, dailyLimit, weekKey, weekUsed, weeklyLimit };
   }
 
@@ -299,11 +310,12 @@ export class AccountStore {
   ): { ok: true; quota: FreeQuotaStatus } | { ok: false; status: 429; error: string; quota: FreeQuotaStatus } {
     const quota = this.freeQuotaStatus(email, now);
     if (quota.unlimited) return { ok: true, quota };
+    const tierLabel = quota.reason === "paid_plan" ? "Pro" : "free";
     if (quota.dayUsed >= quota.dailyLimit) {
       return {
         ok: false,
         status: 429,
-        error: `Daily free AI limit reached (${quota.dayUsed}/${quota.dailyLimit} today). Upgrade your plan or add your own API key in Settings → AI to continue.`,
+        error: `Daily ${tierLabel} AI limit reached (${quota.dayUsed}/${quota.dailyLimit} today). ${quota.reason === "paid_plan" ? "Add your own API key in Settings → AI to continue." : "Upgrade your plan or add your own API key in Settings → AI to continue."}`,
         quota,
       };
     }
@@ -311,7 +323,7 @@ export class AccountStore {
       return {
         ok: false,
         status: 429,
-        error: `Weekly free AI limit reached (${quota.weekUsed}/${quota.weeklyLimit} this week). Upgrade your plan or add your own API key in Settings → AI to continue.`,
+        error: `Weekly ${tierLabel} AI limit reached (${quota.weekUsed}/${quota.weeklyLimit} this week). ${quota.reason === "paid_plan" ? "Add your own API key in Settings → AI to continue." : "Upgrade your plan or add your own API key in Settings → AI to continue."}`,
         quota,
       };
     }

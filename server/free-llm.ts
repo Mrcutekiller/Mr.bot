@@ -6,6 +6,9 @@
 
 export const DEFAULT_FREE_DAILY_LIMIT = 15;
 export const DEFAULT_FREE_WEEKLY_LIMIT = 50;
+export const DEFAULT_PRO_DAILY_LIMIT = 200;
+export const DEFAULT_PRO_WEEKLY_LIMIT = 1000;
+export const DEFAULT_FREEMODEL_API_URL = "https://api.freemodel.app/v1";
 export const FREE_LLM_REPO_URL = "https://github.com/tashfeenahmed/freellmapi";
 
 export interface FreeQuotaStatus {
@@ -31,6 +34,13 @@ export function freeQuotaLimits(env: NodeJS.ProcessEnv = process.env): { dailyLi
   };
 }
 
+export function proQuotaLimits(env: NodeJS.ProcessEnv = process.env): { dailyLimit: number; weeklyLimit: number } {
+  return {
+    dailyLimit: parsePositiveInt(env.MRBOT_PRO_DAILY_LIMIT, DEFAULT_PRO_DAILY_LIMIT),
+    weeklyLimit: parsePositiveInt(env.MRBOT_PRO_WEEKLY_LIMIT, DEFAULT_PRO_WEEKLY_LIMIT),
+  };
+}
+
 export function currentDayKey(now = Date.now()): string {
   return new Date(now).toISOString().slice(0, 10);
 }
@@ -52,8 +62,10 @@ export function freeLlmDefaultsFromEnv(env: NodeJS.ProcessEnv = process.env): {
   geminiConfigured: boolean;
   openrouterConfigured: boolean;
 } {
-  const openaiCompatUrl = (env.FREE_LLM_API_URL ?? env.OPENAI_COMPAT_URL ?? "").trim();
-  const openaiCompatKey = (env.FREE_LLM_API_KEY ?? env.OPENAI_COMPAT_API_KEY ?? "").trim();
+  const freemodelKey = (env.FREEMODEL_API_KEY ?? "").trim();
+  const freemodelUrl = (env.FREEMODEL_API_URL ?? "").trim() || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : "");
+  const openaiCompatUrl = (env.FREE_LLM_API_URL ?? env.OPENAI_COMPAT_URL ?? freemodelUrl).trim();
+  const openaiCompatKey = (env.FREE_LLM_API_KEY ?? env.OPENAI_COMPAT_API_KEY ?? freemodelKey).trim();
   return {
     openaiCompatUrl,
     openaiCompatConfigured: Boolean(openaiCompatUrl || openaiCompatKey),

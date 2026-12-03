@@ -2,6 +2,7 @@
 // other endpoints that speak the OpenAI chat-completions contract.
 import { titleCaseModelId, type ModelCatalog, type ProviderDriver } from "../contracts.ts";
 import { operatorEnvKey } from "../credential-env.ts";
+import { DEFAULT_FREEMODEL_API_URL } from "../free-llm.ts";
 import { isLoopback } from "../provider-key-check.ts";
 import { lmStudioV1Catalog } from "./local-inject.ts";
 import { isContextName, isOllama, pickedName, serveWithWindow } from "./ollama-context.ts";
@@ -163,7 +164,10 @@ function decodeConfig(raw: unknown): OpenAICompatConfig {
   const ownKey = typeof config.apiKeyEnv === "string" && OWN_KEY_ENVS.has(config.apiKeyEnv);
   if (config.catalog !== undefined && !CATALOGS.includes(config.catalog as never)) throw new Error("catalog must be \"openai\", \"lmstudio\" or \"ollama\"");
   if (config.replyWaitMinutes !== undefined && !isReplyWait(config.replyWaitMinutes)) throw new Error(`replyWaitMinutes must be a whole number from 1 to ${MAX_REPLY_WAIT_MINUTES}`);
-  const envUrl = ownKey ? undefined : process.env.OPENAI_COMPAT_URL;
+  const freemodelKey = process.env.FREEMODEL_API_KEY?.trim();
+  const envUrl = ownKey
+    ? undefined
+    : (process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL || process.env.FREEMODEL_API_URL || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : undefined));
   return {
     ...(config.tools !== undefined ? { tools: config.tools as boolean } : {}),
     ...(config.managedModels ? { managedModels: config.managedModels as string[] } : {}),
@@ -211,7 +215,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       input.environment[config.apiKeyEnv] ??
       (ownKeyVariable ? undefined : input.environment[DEFAULT_KEY_ENV]) ??
       operatorEnvKey(config.apiKeyEnv) ??
-      (ownKeyVariable ? undefined : operatorEnvKey(DEFAULT_KEY_ENV)) ??
+      (ownKeyVariable ? undefined : (operatorEnvKey(DEFAULT_KEY_ENV) || process.env.FREE_LLM_API_KEY?.trim() || process.env.FREEMODEL_API_KEY?.trim())) ??
       "";
     // A server someone gave a fixed model list to is not asked what else it might be, unless it is on Ollama's own port.
     const ollamaCandidate = config.catalog === "ollama" || (config.catalog === undefined && (onOllamaPort(config.url) || (onThisNetwork(config.url) && !config.managedModels)));
