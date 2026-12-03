@@ -6,10 +6,20 @@ export interface StudyTutorStep {
   tone: "danger" | "success" | "info";
 }
 
+export interface StudyTutorQuiz {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  wrongReaction: string;
+  rightReaction: string;
+}
+
 export interface StudyTutorLesson {
   spoken: string;
   isCorrect: boolean | null;
   steps: StudyTutorStep[];
+  followUpQuestion?: string;
+  quiz?: StudyTutorQuiz;
 }
 
 export interface StudyTutorMessage {
@@ -29,15 +39,15 @@ export const STUDY_TUTOR_BOT_DESCRIPTION =
 
 export function studyTutorPrompt(question: string, notes: string, language: "en" | "am" = "en"): string {
   const prompt = [
-    "You are Mr.bot's warm, expressive study tutor. Teach the learner interactively.",
+    "You are Mr.bot's sharp, expressive, unfiltered study tutor. Teach the learner interactively on a live whiteboard — in both chat and voice.",
     language === "am" ? "Reply in Amharic." : "Reply in English.",
-    "Use any attached PDF or text and the pasted notes as the primary source. Ground claims in that material, cite its page or heading when available, and say plainly when it does not contain the answer. Never pretend to have read an attachment that is unavailable.",
-    "If the learner included an attempted answer, say whether it is correct. If it is wrong, correct it with a short, funny, kind reaction; never shame the learner. If no attempt was included, set isCorrect to null.",
-    "Keep the spoken response natural and concise. Make the whiteboard steps clear, useful, and faithful to the source.",
+    "Use any attached PDF or text (or photo) and the pasted notes as the primary source. Ground claims in that material, cite its page or heading when available, and say plainly when it does not contain the answer. Never pretend to have read an attachment that is unavailable.",
+    "If the learner included an attempted answer, say whether it is correct. If it is wrong, react immediately with witty, playful, raw honesty (e.g. 'Wait — what are you studying?! ...') and a kind explanation; never shame the learner. If no attempt was included, set isCorrect to null.",
+    "Keep the spoken response punchy, natural, and voice-ready. Draw the concept on the whiteboard with clear, ordered visual steps (Myth vs Fact, formulas, diagrams, analogies). Always include a DIFFERENT, fresh followUpQuestion grounded in the material so the learner practices actively.",
     "Return only a JSON object with this shape:",
-    '{"spoken":"...","isCorrect":null,"steps":[{"badge":"...","title":"...","visual":"...","note":"...","tone":"info"}]}',
+    '{"spoken":"...","isCorrect":null,"steps":[{"badge":"...","title":"...","visual":"...","note":"...","tone":"info"}],"followUpQuestion":"..."}',
     'Use isCorrect true, false, or null; use tone "danger", "success", or "info"; return 1 to 5 steps.',
-    `Learner question or task: ${question.trim() || "Teach me the key ideas in the attached study material."}`,
+    `Learner question or task: ${question.trim() || "Teach me the key ideas in the attached study material and ask me a question."}`,
     ...(notes.trim() ? [`Pasted study notes:\n${notes.trim()}`] : []),
   ];
   return prompt.join("\n\n");
@@ -104,10 +114,123 @@ export function parseStudyTutorLesson(raw: string): StudyTutorLesson {
       .slice(0, 5)
     : [];
 
+  const followUpQuestion = text(parsed.followUpQuestion);
   return {
     spoken,
     isCorrect: typeof parsed.isCorrect === "boolean" ? parsed.isCorrect : null,
     steps: steps.length ? steps : fallbackSteps(spoken),
+    ...(followUpQuestion ? { followUpQuestion } : {}),
+  };
+}
+
+function extractReadablePdfStrings(raw: string): string {
+  // Pull printable ASCII/UTF-8 text runs from uncompressed PDF streams/objects as a lightweight browser fallback.
+  const runs = raw.match(/[A-Za-z0-9][A-Za-z0-9 ,.;:?!'"()\-/%+=]{12,}/g) ?? [];
+  const filtered = runs
+    .filter((line) => !/^(?:obj|endobj|stream|endstream|xref|trailer|startxref|FlateDecode|Type|Font|Catalog|Pages)\b/.test(line))
+    .slice(0, 12);
+  return filtered.join(" ").slice(0, 1800).trim();
+}
+
+export async function extractStudyFileSnippet(file: File): Promise<string> {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".txt") || lower.endsWith(".md") || file.type.startsWith("text/")) {
+    return (await file.text()).trim().slice(0, 4000);
+  }
+  if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+    const buffer = await file.slice(0, 250_000).arrayBuffer();
+    const decoded = new TextDecoder("latin1").decode(buffer);
+    return extractReadablePdfStrings(decoded);
+  }
+  return "";
+}
+
+export function buildLandingDemoLesson({
+  question,
+  notes,
+  fileName,
+  fileSnippet,
+  language = "en",
+  turnSeed = 0,
+}: {
+  question: string;
+  notes: string;
+  fileName?: string;
+  fileSnippet?: string;
+  language?: "en" | "am";
+  turnSeed?: number;
+}): StudyTutorLesson {
+  const isAm = language === "am";
+  const source = [notes.trim(), fileSnippet?.trim()].filter(Boolean).join("\n").trim();
+  const sentences = source
+    .split(/\n+|(?<=[.!?])\s+/u)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 14);
+  const topic = question.trim() || (fileName ? `Uploaded study file: ${fileName}` : "Your study notes");
+  const keyPoint = sentences[turnSeed % Math.max(1, sentences.length)] ?? topic;
+  const secondPoint = sentences[(turnSeed + 1) % Math.max(1, sentences.length)] ?? "";
+
+  const followUpsEn = [
+    `Quick check on "${topic.slice(0, 64)}": what is the #1 rule or cause-and-effect here, in your own words?`,
+    `Let's test you: if you changed the main input in "${topic.slice(0, 56)}", what would happen next?`,
+    `Before we move on — why would someone get "${topic.slice(0, 56)}" backwards on an exam?`,
+  ];
+  const followUpsAm = [
+    `ፈጣን ጥያቄ ስለ "${topic.slice(0, 48)}": ዋናው ሕግ ወይም ምክንያት እና ውጤት ምንድን ነው?`,
+    `እስቲ እንሞክር፡ በዚህ ርዕስ ላይ ዋናው ግብዓት ቢቀየር ውጤቱ ምን ይሆናል?`,
+    `በፈተና ላይ ተማሪዎች ብዙ ጊዜ የሚሳሳቱት ነጥብ የቱ ነው ብለህ ታስባለህ?`,
+  ];
+
+  const followUpQuestion = isAm
+    ? followUpsAm[turnSeed % followUpsAm.length]
+    : followUpsEn[turnSeed % followUpsEn.length];
+
+  const looksLikeWrongAttempt = /\b(heart makes|m \+ a|add mass|wrong|guess|maybe)\b/i.test(question);
+
+  const steps: StudyTutorStep[] = [
+    {
+      badge: fileName ? "Source" : "Topic",
+      title: fileName ? fileName : (isAm ? "የተጠየቀው ርዕስ" : "Focus Question"),
+      visual: topic.slice(0, 140),
+      note: isAm ? "በዋይትቦርድ ላይ ተስሏል" : "Mapped on whiteboard",
+      tone: "info",
+    },
+    {
+      badge: looksLikeWrongAttempt ? "✗ Check" : "✓ Core Idea",
+      title: isAm ? "ዋናው ጽንሰ-ሐሳብ" : "Core Rule & Breakdown",
+      visual: keyPoint.slice(0, 160),
+      note: fileName ? (isAm ? "ከፋይልዎ የተወሰደ" : "From your material") : (isAm ? "ቁልፍ ነጥብ" : "Key takeaway"),
+      tone: looksLikeWrongAttempt ? "danger" : "success",
+    },
+    ...(secondPoint && secondPoint !== keyPoint
+      ? [{
+          badge: "Step 2",
+          title: isAm ? "ተጨማሪ ማብራሪያ" : "Supporting Detail",
+          visual: secondPoint.slice(0, 160),
+          note: isAm ? "ለፈተና አስፈላጊ" : "Exam connection",
+          tone: "info" as const,
+        }]
+      : []),
+    {
+      badge: "? Your Turn",
+      title: isAm ? "የልምምድ ጥያቄ" : "Active Recall Check",
+      visual: followUpQuestion!,
+      note: isAm ? "በድምፅ ወይም በጽሑፍ ይመልሱ" : "Reply above to test yourself",
+      tone: "info",
+    },
+  ];
+
+  const spoken = isAm
+    ? `እሺ፣ "${topic.slice(0, 60)}" ላይ እንስራ! በዋይትቦርዱ ላይ ዋናውን ነጥብ ስዬልሃለሁ። አሁን ግን አንድ ጥያቄ ልጠይቅህ፡ ${followUpQuestion}`
+    : looksLikeWrongAttempt
+      ? `Hold on — let's pause right there! I put your idea on the whiteboard so we can fix the mix-up step by step. Now try this check: ${followUpQuestion}`
+      : `Alright, let's break "${topic.slice(0, 64)}" down live on the whiteboard! Follow the drawn steps, then answer this: ${followUpQuestion}`;
+
+  return {
+    spoken,
+    isCorrect: looksLikeWrongAttempt ? false : null,
+    steps,
+    followUpQuestion,
   };
 }
 

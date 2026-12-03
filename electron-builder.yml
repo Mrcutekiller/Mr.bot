@@ -200,11 +200,11 @@ win:
 nsis:
   oneClick: true
   perMachine: false
-  shortcutName: OpenMausBot
+  shortcutName: Mr.bot
   # Versioned, like the .dmg. The README's /latest/download/ button needs a
   # STABLE filename, so ship a second copy named OpenMausBot-setup.exe on the
   # release — the same trick as OpenMausBot.dmg beside OpenMausBot-${version}.dmg.
-  artifactName: OpenMausBot-${version}-setup.${ext}
+  artifactName: Mr.bot-${version}-setup.${ext}
 
 linux:
   target:
@@ -222,7 +222,7 @@ linux:
   synopsis: Your own team of AI bots, in a chat app
   description: A local-first chat app for running a team of AI agents.
   maintainer: Milind Soni <46266943+milind-soni@users.noreply.github.com>
-  vendor: OpenMausBot
+  vendor: Mr.bot
   syncDesktopName: true
   # The reviewed x64 CLI runtime is staged before packaging and remains
   # outside ASAR so executable modes and adjacent sidecars are preserved.
@@ -239,7 +239,7 @@ linux:
       to: openmausbot-browser.apparmor
   desktop:
     entry:
-      Name: OpenMausBot
+      Name: Mr.bot
       Comment: Your own team of AI bots, in a chat app
       Keywords: AI;Agents;Chat;Productivity;
 
@@ -261,7 +261,7 @@ rpm:
   # Own the install folder as well, so removing the package leaves no empty directories.
   # No /usr/lib/.build-id links: another RPM bundling the same Electron binary
   # would own the same link paths and the install would fail with a file conflict.
-  fpm: ["--directories", "/opt/OpenMausBot", "--rpm-rpmbuild-define", "_build_id_links none"]
+  fpm: ["--directories", "/opt/Mr.bot", "--rpm-rpmbuild-define", "_build_id_links none"]
   afterInstall: build/linux-after-install.sh
   afterRemove: build/linux-after-remove.sh
 

@@ -1,26 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import jsQR from "jsqr";
-import { QRCodeSVG } from "qrcode.react";
 import { copyText } from "../lib/copy-text";
 import { StudyTutorDemo } from "../components/StudyTutorDemo";
 import { AnimatedBotLogo } from "../components/AnimatedBotLogo";
+import { PaymentCheckoutModal } from "./PaymentCheckoutModal";
 import { TaglineReveal } from "./TaglineReveal";
 import { DownloadCards, DownloadPageView } from "./DownloadPageView";
 import { LandingFaqSection, LandingFooter } from "./LandingFaqFooter";
 import { EditorialStoryScenes, ScrollStoryBackdrop } from "./ScrollStoryBackdrop";
 import {
-  AlertCircle,
   ArrowRight,
   CalendarClock,
   Check,
   CheckCircle2,
   ChevronDown,
   Code2,
-  Copy,
   ExternalLink,
   Globe,
   Instagram,
-  Loader2,
   Menu,
   MessageCircle,
   Plus,
@@ -28,7 +24,6 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  Upload,
   Video,
   X,
 } from "lucide-react";
@@ -46,15 +41,6 @@ interface DownloadItem {
 interface DownloadsStatus {
   android: DownloadItem;
   windows: DownloadItem;
-}
-
-interface CbeVerifyResponse {
-  approved: boolean;
-  reason: string;
-  mismatches: string[];
-  qrUrl: string | null;
-  screenshot?: { tin: string; fullName: string; amount: number | null; date: string };
-  receipt?: { tin: string; fullName: string; amount: number | null; date: string };
 }
 
 interface FeedbackEntry {
@@ -75,38 +61,6 @@ function BotMark({ size = 22 }: { size?: number }) {
       className="rounded-[6px] object-cover"
     />
   );
-}
-
-async function decodeQrFromImageFile(file: File): Promise<{ base64: string; mimeType: string; qrUrl: string | null }> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Could not read image file."));
-    reader.readAsDataURL(file);
-  });
-
-  const qrUrl = await new Promise<string | null>((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth || img.width;
-        canvas.height = img.naturalHeight || img.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return resolve(null);
-        ctx.drawImage(img, 0, 0);
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const decoded = jsQR(imageData.data, imageData.width, imageData.height);
-        resolve(decoded?.data?.trim() || null);
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = dataUrl;
-  });
-
-  return { base64: dataUrl, mimeType: file.type || "image/png", qrUrl };
 }
 
 const PREVIEW_BOTS = [
@@ -368,16 +322,10 @@ export function LandingPage() {
   const [activeBotId, setActiveBotId] = useState("chief");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showTechStack, setShowTechStack] = useState(false);
-  // CBE Birr checkout modal state
+  // CBE & Telebirr checkout modal state
   const [session, setSession] = useState<SessionState | null>(null);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [copiedCbe, setCopiedCbe] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<(typeof ETHIOPIA_PLANS)[number] | null>(null);
-  const [verifying, setVerifying] = useState(false);
-  const [detectedQr, setDetectedQr] = useState<string | null>(null);
-  const [previewImg, setPreviewImg] = useState<string | null>(null);
-  const [verifyResult, setVerifyResult] = useState<CbeVerifyResponse | null>(null);
-  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   // Feedback state
   const [feedbackList, setFeedbackList] = useState<FeedbackEntry[]>([]);
@@ -435,48 +383,8 @@ export function LandingPage() {
   const androidFilename = android?.filename ?? "Mr.bot.apk";
   const isAm = lang === "am";
 
-  async function handleScreenshotUpload(file: File | undefined) {
-    if (!file || !selectedPlan) return;
-    setVerifying(true);
-    setVerifyError(null);
-    setVerifyResult(null);
-    try {
-      const { base64, mimeType, qrUrl } = await decodeQrFromImageFile(file);
-      setPreviewImg(base64);
-      setDetectedQr(qrUrl);
-
-      const expectedAmount = billingCycle === "yearly" ? selectedPlan.yearlyNumeric : selectedPlan.monthlyNumeric;
-      const res = await serverFetch("/api/payments/cbe-verify", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          imageBase64: base64,
-          mimeType,
-          qrUrl: qrUrl ?? undefined,
-          expectedAmount,
-          planName: selectedPlan.name,
-          billingCycle,
-        }),
-      });
-      const data = (await res.json()) as CbeVerifyResponse & { error?: string };
-      if (!res.ok && data.error) {
-        setVerifyError(data.error);
-      } else {
-        setVerifyResult(data);
-      }
-    } catch (error) {
-      setVerifyError(error instanceof Error ? error.message : "Verification failed.");
-    } finally {
-      setVerifying(false);
-    }
-  }
-
   function openCbeModal(plan: (typeof ETHIOPIA_PLANS)[number]) {
     setSelectedPlan(plan);
-    setVerifyResult(null);
-    setVerifyError(null);
-    setDetectedQr(null);
-    setPreviewImg(null);
   }
 
   async function submitFeedback(e: React.FormEvent) {
@@ -1363,170 +1271,17 @@ export function LandingPage() {
         </div>
       ) : null}
 
-      {/* CBE Birr & Telebirr Payment & AI Verification Modal */}
+      {/* CBE & Telebirr Payment Verification Modal */}
       {selectedPlan ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="mrbot-enter max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/15 bg-[#0f1115] p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center rounded-full bg-[#3ecf8e]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#3ecf8e]">
-                  CBE Birr &amp; Telebirr · Ethiopia
-                </span>
-                <h3 className="mt-2 text-[20px] font-bold text-white">
-                  {selectedPlan.name} — {billingCycle === "yearly" ? `${selectedPlan.yearlyPrice}/mo (${selectedPlan.yearlyNumeric} ETB/yr)` : `${selectedPlan.monthlyPrice}/mo`}
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Close payment modal"
-                onClick={() => setSelectedPlan(null)}
-                className="rounded-lg p-1.5 text-[#a1a1aa] hover:bg-white/10 hover:text-white"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {!isConnected(session) ? (
-              <div className="mt-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-5 text-[13px]">
-                <p className="font-semibold text-white">
-                  {isAm ? "ከመክፈልዎ በፊት መግባት (Sign in) አለብዎት" : "Sign in or create an account before paying"}
-                </p>
-                <p className="mt-1.5 leading-relaxed text-[#d4d4d8]">
-                  {isAm
-                    ? "ክፍያዎ ከተረጋገጠ በኋላ መለያዎን ወዲያውኑ ወደ Pro/Business ለማሳደግ ኢሜልዎን ማወቅ አለብን።"
-                    : "We need your signed-in account email so we can automatically upgrade your account as soon as your CBE Birr receipt is verified."}
-                </p>
-                <a
-                  href="/pair"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2 text-[13px] font-semibold text-black"
-                >
-                  {isAm ? "ይግቡ ወይም መለያ ይፍጠሩ" : "Sign in / Create Account"}
-                  <ArrowRight size={14} />
-                </a>
-              </div>
-            ) : (
-              <>
-                <div className="mt-4 flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-black/50 p-4 sm:flex-row">
-                  <div className="rounded-xl bg-white p-2.5">
-                    <QRCodeSVG
-                      value={`CBE:1000724852177:BIRUK-FIKRU:${billingCycle === "yearly" ? selectedPlan.yearlyNumeric : selectedPlan.monthlyNumeric}-ETB`}
-                      size={104}
-                      level="M"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 text-[13px] text-[#d4d4d8]">
-                    <p className="font-semibold text-white">
-                      1. Pay {billingCycle === "yearly" ? selectedPlan.yearlyPrice : selectedPlan.monthlyPrice} via CBE
-                    </p>
-                    <div className="mt-2 rounded-lg border border-white/10 bg-[#12151a] p-2.5 text-[12px]">
-                      <p className="text-[#a1a1aa]">CBE Account Name: <strong className="text-white">Biruk Fikru</strong></p>
-                      <div className="mt-1 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[13px] font-semibold text-[#3ecf8e]">1000724852177</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void copyText("1000724852177");
-                            setCopiedCbe(true);
-                            window.setTimeout(() => setCopiedCbe(false), 1800);
-                          }}
-                          className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[11px] text-white hover:bg-white/20"
-                        >
-                          <Copy size={11} />
-                          {copiedCbe ? "Copied!" : "Copy"}
-                        </button>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[11px] text-[#a1a1aa]">
-                      Keep the receipt screen showing the <strong>QR code</strong>, <strong>TIN</strong>, <strong>Full Name</strong>, <strong>Amount</strong>, and <strong>Date</strong>.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <p className="text-[13px] font-semibold text-white">2. Upload CBE Birr Receipt Screenshot</p>
-                  <label className="mt-2 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-black/40 p-5 text-center transition-colors hover:border-[#3ecf8e]/60">
-                    <Upload size={20} className="text-[#3ecf8e]" />
-                    <span className="text-[13px] text-[#d4d4d8]">
-                      {verifying ? "AI is scanning QR & checking CBE receipt..." : "Tap to upload CBE Birr screenshot (PNG / JPG)"}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      disabled={verifying}
-                      onChange={(e) => void handleScreenshotUpload(e.target.files?.[0])}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </>
-            )}
-
-            {previewImg ? (
-              <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-2.5">
-                <img src={previewImg} alt="Uploaded receipt" className="h-14 w-14 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1 text-[12px]">
-                  <p className="font-medium text-white">Screenshot uploaded</p>
-                  <p className="truncate text-[#a1a1aa]">
-                    {detectedQr ? `QR detected: ${detectedQr}` : "QR not decoded locally — AI will inspect image"}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-
-            {verifying ? (
-              <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/10 bg-black/50 p-3.5 text-[13px] text-[#d4d4d8]">
-                <Loader2 size={16} className="animate-spin text-[#3ecf8e]" />
-                <span>Scanning QR code, opening CBE receipt page, and matching TIN, Name, Amount &amp; Date...</span>
-              </div>
-            ) : null}
-
-            {verifyError ? (
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-[13px] text-red-200">
-                <AlertCircle size={17} className="mt-0.5 shrink-0 text-red-400" />
-                <span>{verifyError}</span>
-              </div>
-            ) : null}
-
-            {verifyResult ? (
-              <div
-                className={`mt-4 rounded-xl border p-4 text-[13px] ${verifyResult.approved
-                  ? "border-[#3ecf8e]/50 bg-[#3ecf8e]/10 text-[#d1fae5]"
-                  : "border-red-500/40 bg-red-500/10 text-red-200"
-                  }`}
-              >
-                <div className="flex items-start gap-2.5">
-                  {verifyResult.approved ? (
-                    <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
-                  ) : (
-                    <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" />
-                  )}
-                  <div>
-                    <p className="font-semibold text-white">
-                      {verifyResult.approved ? "Payment Approved!" : "Verification Failed"}
-                    </p>
-                    <p className="mt-1 leading-relaxed">{verifyResult.reason}</p>
-                    {verifyResult.mismatches.length > 0 ? (
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px]">
-                        {verifyResult.mismatches.map((m) => (
-                          <li key={m}>{m}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    {verifyResult.approved ? (
-                      <a
-                        href="/pair"
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3ecf8e] px-4 py-1.5 text-[12px] font-semibold text-black"
-                      >
-                        Continue to Mr.bot
-                        <ArrowRight size={13} />
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
+        <PaymentCheckoutModal
+          selectedPlan={selectedPlan}
+          billingCycle={billingCycle}
+          signedIn={isConnected(session)}
+          isAm={isAm}
+          serverFetch={serverFetch}
+          copyText={copyText}
+          onClose={() => setSelectedPlan(null)}
+        />
       ) : null}
     </div>
   );

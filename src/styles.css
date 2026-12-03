@@ -4000,6 +4000,23 @@ button:disabled.bg-danger {
   50% { transform: scaleY(0.55); }
   75% { transform: scaleY(1.25); }
 }
+@keyframes mrbot-wrong-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  15% { transform: translateX(-5px) rotate(-6deg); }
+  30% { transform: translateX(5px) rotate(6deg); }
+  45% { transform: translateX(-4px) rotate(-4deg); }
+  60% { transform: translateX(4px) rotate(4deg); }
+  75% { transform: translateX(-2px) rotate(-2deg); }
+}
+@keyframes mrbot-right-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) scale(1.06); }
+  60% { transform: translateY(1px) scale(0.98); }
+}
+@keyframes mrbot-draw-stroke {
+  from { stroke-dashoffset: 320; opacity: 0.25; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .mrbot-enter { animation: mrbot-dramatic-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .mrbot-enter-delay-1 { animation: mrbot-dramatic-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
@@ -4007,6 +4024,17 @@ button:disabled.bg-danger {
   .mrbot-enter-delay-3 { animation: mrbot-dramatic-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
   .mrbot-eye-blink { animation: mrbot-eye-blink 4.2s ease-in-out infinite; }
   .mrbot-mouth-talk { animation: mrbot-mouth-talk 0.42s ease-in-out infinite; }
+  .mrbot-wrong-shake { animation: mrbot-wrong-shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+  .mrbot-right-bounce { animation: mrbot-right-bounce 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .mrbot-draw-stroke { stroke-dasharray: 320; animation: mrbot-draw-stroke 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+}
+.mrbot-whiteboard-grid {
+  background-color: #0b0d11;
+  background-image:
+    radial-gradient(rgba(62, 207, 142, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px, 40px 40px, 40px 40px;
 }
 .mrbot-landing {
   font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;

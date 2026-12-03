@@ -17,13 +17,15 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/state/api";
-import { AnimatedBotLogo } from "./AnimatedBotLogo";
+import { AnimatedBotLogo, type BotMascotMood } from "./AnimatedBotLogo";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { speaker } from "@/lib/tts";
 import { composeMessage, discardUnsentUpload, fileAttachmentFromFile, type FileAttachment } from "@/lib/composer-attachments";
 import { randomUuid } from "@/lib/random-uuid";
 import {
+  buildLandingDemoLesson,
   completedStudyTutorReply,
+  extractStudyFileSnippet,
   parseStudyTutorLesson,
   STUDY_TUTOR_BOT_DESCRIPTION,
   STUDY_TUTOR_BOT_NAME,
@@ -267,6 +269,10 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const [tutorBotId, setTutorBotId] = useState<string>();
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
+  const [demoPreviewMode, setDemoPreviewMode] = useState(false);
+  const [turnSeed, setTurnSeed] = useState(0);
+  const [drawCycle, setDrawCycle] = useState(0);
+  const [localSpeaking, setLocalSpeaking] = useState(false);
   const speech = useSpeech();
   const stepTimersRef = useRef<number[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -281,7 +287,16 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const preset = PRESETS[presetIndex];
   const isAnswered = selected !== null;
   const isCorrect = selected === preset.correctIndex;
-  const speaking = speech.messageId === activeSpeechIdRef.current && speech.status !== "idle";
+  const speaking = (speech.messageId === activeSpeechIdRef.current && speech.status !== "idle") || localSpeaking;
+  const mascotMood: BotMascotMood = asking
+    ? "thinking"
+    : tutorLesson?.isCorrect === false || (!tutorLesson && isAnswered && !isCorrect)
+      ? "wrong"
+      : tutorLesson?.isCorrect === true || (!tutorLesson && isAnswered && isCorrect)
+        ? "right"
+        : speaking
+          ? "speaking"
+          : "idle";
 
   const defaultCaption = isAm
     ? "በግራ በኩል መልስ ይምረጡ — ወዲያውኑ ምላሽ ሰጥቼ በዋይትቦርድ ላይ አሳያችኋለሁ!"
@@ -311,14 +326,45 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     const activeSpeechId = activeSpeechIdRef.current;
     if (activeSpeechId && speaker.state.messageId === activeSpeechId) speaker.stop();
     activeSpeechIdRef.current = undefined;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setLocalSpeaking(false);
   };
 
   const speak = (text: string, botId = tutorBotId) => {
     if (!voiceOn || !text.trim()) return;
     stopTutorSpeech();
-    const messageId = `study-tutor-${randomUuid()}`;
-    activeSpeechIdRef.current = messageId;
-    void speaker.speak(text, { botId, messageId });
+    if (botId) {
+      const messageId = `study-tutor-${randomUuid()}`;
+      activeSpeechIdRef.current = messageId;
+      void speaker.speak(text, { botId, messageId });
+      return;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.04;
+        utterance.onstart = () => setLocalSpeaking(true);
+        utterance.onend = () => setLocalSpeaking(false);
+        utterance.onerror = () => setLocalSpeaking(false);
+        setLocalSpeaking(true);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setLocalSpeaking(false);
+      }
+    }
+  };
+
+  const revealStepsProgressively = (count: number) => {
+    stepTimersRef.current.forEach((t) => window.clearTimeout(t));
+    stepTimersRef.current = [];
+    setVisibleSteps(0);
+    setDrawCycle((c) => c + 1);
+    for (let idx = 0; idx < count; idx += 1) {
+      const id = window.setTimeout(() => setVisibleSteps(idx + 1), 320 + idx * 480);
+      stepTimersRef.current.push(id);
+    }
   };
 
   const triggerAnswer = (index: number) => {
@@ -326,9 +372,6 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     setSelected(index);
     setTutorLesson(null);
     setAskError("");
-    stepTimersRef.current.forEach((t) => window.clearTimeout(t));
-    stepTimersRef.current = [];
-    setVisibleSteps(0);
 
     const right = index === preset.correctIndex;
     const reply = right
@@ -339,17 +382,12 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
     setCaption(reply);
     speak(reply);
-
-    preset.steps.forEach((_, idx) => {
-      const id = window.setTimeout(() => setVisibleSteps(idx + 1), 450 + idx * 550);
-      stepTimersRef.current.push(id);
-    });
+    revealStepsProgressively(preset.steps.length);
   };
 
-  const handleAskTutor = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!tutorQuestion.trim() && !studyNotes.trim() && !studyFile) {
-      setAskError(isAm ? "ጥያቄ፣ ማስታወሻ ወይም PDF/ጽሑፍ ፋይል ያስገቡ።" : "Enter a question, paste notes, or choose a PDF/text file.");
+  const submitTutorRequest = async (questionText: string) => {
+    if (!questionText.trim() && !studyNotes.trim() && !studyFile) {
+      setAskError(isAm ? "ጥያቄ፣ ማስታወሻ ወይም ፋይል ያስገቡ።" : "Enter a question, paste notes, or choose a PDF, image, or text file.");
       return;
     }
     if (studyNotes.length > 30_000) {
@@ -364,7 +402,8 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     setAskError("");
     setSelected(null);
     setTutorLesson(null);
-    setCaption(isAm ? "ጥያቄዎን ለአስተማሪው እያዘጋጀሁ ነው…" : "Sending your lesson to the Study Tutor…");
+    setDemoPreviewMode(false);
+    setCaption(isAm ? "ጥያቄዎን ለአስተማሪው እያዘጋጀሁ ነው…" : "Reading your material & sketching on the whiteboard…");
     setVisibleSteps(0);
     stopTutorSpeech();
     stepTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -379,11 +418,11 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
       if (studyFile) {
         uploadedFile = await fileAttachmentFromFile(studyFile);
         if (!uploadedFile) {
-          throw new Error("Choose a supported PDF, text, or Markdown file.");
+          throw new Error("Choose a supported PDF, image, text, or Markdown file.");
         }
       }
 
-      const prompt = studyTutorPrompt(tutorQuestion, studyNotes, localLang);
+      const prompt = studyTutorPrompt(questionText, studyNotes, localLang);
       const text = uploadedFile ? composeMessage(prompt, [uploadedFile]) : prompt;
       const sendId = randomUuid();
       messageSubmitted = true;
@@ -410,21 +449,42 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
       setTutorLesson(lesson);
       setCaption(lesson.spoken);
       speak(lesson.spoken, bot.id);
-      lesson.steps.forEach((_, index) => {
-        const timer = window.setTimeout(() => setVisibleSteps(index + 1), 350 + index * 450);
-        stepTimersRef.current.push(timer);
-      });
-      setStudyFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      revealStepsProgressively(lesson.steps.length);
+      setTurnSeed((s) => s + 1);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      setAskError(error instanceof Error ? error.message : String(error));
-      setCaption(isAm ? "ምላሹ ሲዘጋጅ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።" : "I couldn't finish that lesson. Please try again.");
       if (uploadedFile && !messageSubmitted) discardUnsentUpload(uploadedFile);
+      // On the public landing page (not signed in / no active bot session), run an instant interactive whiteboard lesson from the uploaded file/question.
+      try {
+        const fileSnippet = studyFile ? await extractStudyFileSnippet(studyFile) : "";
+        const nextSeed = turnSeed + 1;
+        setTurnSeed(nextSeed);
+        const lesson = buildLandingDemoLesson({
+          question: questionText,
+          notes: studyNotes,
+          fileName: studyFile?.name,
+          fileSnippet,
+          language: localLang,
+          turnSeed: nextSeed,
+        });
+        setDemoPreviewMode(true);
+        setTutorLesson(lesson);
+        setCaption(lesson.spoken);
+        speak(lesson.spoken);
+        revealStepsProgressively(lesson.steps.length);
+      } catch (fallbackErr) {
+        setAskError(fallbackErr instanceof Error ? fallbackErr.message : String(error));
+        setCaption(isAm ? "ምላሹ ሲዘጋጅ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።" : "I couldn't finish that lesson. Please try again.");
+      }
     } finally {
       if (askAbortRef.current === controller) askAbortRef.current = null;
       setAsking(false);
     }
+  };
+
+  const handleAskTutor = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await submitTutorRequest(tutorQuestion);
   };
 
   const handleStudyFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -556,11 +616,11 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#12151a] px-3 py-2 text-[12px] font-medium text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50">
             <Paperclip size={14} className="text-[#3ecf8e]" />
-            {isAm ? "PDF ወይም ጽሑፍ ይምረጡ" : "Choose PDF or text file"}
+            {isAm ? "PDF፣ ፎቶ ወይም ጽሑፍ ይምረጡ" : "Upload PDF, photo, or text"}
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+              accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp"
               onChange={handleStudyFileChange}
               className="sr-only"
             />
@@ -657,101 +717,179 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           <div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
               <div className="flex items-center gap-3">
-                <AnimatedBotLogo size={46} speaking={speaking || asking} interactive />
+                <AnimatedBotLogo size={46} speaking={speaking} mood={mascotMood} interactive />
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
                     <PencilRuler size={14} className="text-[#3ecf8e]" />
-                    {isAm ? "ዋይትቦርድ አስተማሪ · ቀጥታ ማብራሪያ" : "Whiteboard Tutor · Live Visual Explanation"}
+                    {isAm ? "ዋይትቦርድ አስተማሪ · ቀጥታ ስዕል እና ማብራሪያ" : "Whiteboard Tutor · Live Drawing & Explanation"}
                   </span>
                   <p className="text-[11px] text-[#a1a1aa]">
-                    {isAm ? "ደረጃ በደረጃ ዋይትቦርድ · ምሳሌ · ሶቅራጥሳዊ ጥያቄ" : "Study Tutor Skill · Myth vs Fact · Step by step · Analogy"}
+                    {isAm ? "ቀጥታ ዋይትቦርድ ስዕል · ምሳሌ · ተለዋዋጭ ጥያቄ" : "Live Whiteboard Drawing · Myth vs Fact · Fresh Quiz Every Turn"}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-2.5 py-1 text-[11px] font-medium text-[#3ecf8e]">
-                {speaking
-                  ? (speech.status === "preparing" ? (isAm ? "● ድምፅ እየተዘጋጀ ነው…" : "● Preparing voice…") : (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…"))
-                  : asking
-                    ? (isAm ? "AI ትምህርቱን እያዘጋጀ ነው…" : "AI is preparing your lesson…")
-                    : isAnswered || tutorLesson
-                    ? (isAm ? "ማብራሪያው ተጠናቋል" : "Lesson drawn")
-                    : (isAm ? "መልስዎን በመጠበቅ ላይ" : "Waiting for your answer")}
-              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                {(isAnswered || tutorLesson) && (
+                  <button
+                    type="button"
+                    onClick={() => revealStepsProgressively(tutorLesson ? tutorLesson.steps.length : preset.steps.length)}
+                    className="rounded-full border border-white/15 bg-[#181818] px-2.5 py-1 text-[10px] font-medium text-[#e4e4e7] transition-colors hover:border-[#3ecf8e]/50"
+                  >
+                    {isAm ? "እንደገና ሳል" : "Replay draw"}
+                  </button>
+                )}
+                <span className="shrink-0 rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-2.5 py-1 text-[11px] font-medium text-[#3ecf8e]">
+                  {speaking
+                    ? (speech.status === "preparing" ? (isAm ? "● ድምፅ እየተዘጋጀ ነው…" : "● Preparing voice…") : (isAm ? "● በድምፅ እያስረዳ ነው…" : "● Speaking live…"))
+                    : asking
+                      ? (isAm ? "AI እየሳለ ነው…" : "Drawing lesson…")
+                      : isAnswered || tutorLesson
+                      ? (isAm ? "በዋይትቦርድ ተስሏል" : "Drawn live")
+                      : (isAm ? "መልስዎን በመጠበቅ ላይ" : "Waiting for your answer")}
+                </span>
+              </div>
             </div>
 
-            {/* Whiteboard steps */}
-            <div className="mt-4 min-h-[210px] space-y-2.5 rounded-xl border border-dashed border-white/15 bg-[#12151a]/80 p-4">
+            {/* Live Drawing Whiteboard Canvas */}
+            <div className="mrbot-whiteboard-grid mt-4 min-h-[250px] space-y-2.5 rounded-xl border border-white/15 p-4 shadow-inner">
               {!isAnswered && !tutorLesson ? (
-                <div className="flex h-[180px] flex-col items-center justify-center text-center text-[#71717a]">
+                <div className="flex h-[210px] flex-col items-center justify-center text-center text-[#71717a]">
                   <Lightbulb size={26} className="mb-2 text-[#3ecf8e]/70" />
                   <p className="text-[13px] text-[#a1a1aa]">
                     {isAm
-                      ? "በግራ በኩል መልስ ይምረጡ — Mr.bot እንዴት እንደሚመልስ እና እንደሚያስተምር ይዩ!"
-                      : "Choose an answer on the left (try a wrong one to hear Mr.bot react & teach you!)"}
+                      ? "በግራ በኩል መልስ ይምረጡ ወይም PDF/ጥያቄ ያስገቡ — Mr.bot በዋይትቦርድ ላይ እየሳለ ያስተምራል!"
+                      : "Pick an answer on the left or upload a PDF/question above — watch Mr.bot react & draw live on the whiteboard!"}
                   </p>
                 </div>
-              ) : tutorLesson ? (
-                tutorLesson.steps.slice(0, visibleSteps).map((step) => (
-                  <div
-                    key={`${step.badge}-${step.title}`}
-                    className={`rounded-lg border px-3.5 py-2.5 transition-all ${
-                      step.tone === "danger"
-                        ? "border-rose-500/35 bg-rose-500/10"
-                        : step.tone === "success"
-                          ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
-                          : "border-sky-400/30 bg-sky-500/10"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
-                        {step.badge} · {step.title}
-                      </span>
-                      <span className="text-[11px] text-[#a1a1aa]">{step.note}</span>
-                    </div>
-                    <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
-                  </div>
-                ))
               ) : (
-                preset.steps.slice(0, visibleSteps).map((step) => (
-                  <div
-                    key={step.title}
-                    className={`rounded-lg border px-3.5 py-2.5 transition-all ${
-                      step.tone === "danger"
-                        ? "border-rose-500/35 bg-rose-500/10"
-                        : step.tone === "success"
-                          ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
-                          : "border-sky-400/30 bg-sky-500/10"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
-                        {step.badge} · {isAm ? step.titleAm : step.title}
-                      </span>
-                      <span className="text-[11px] text-[#a1a1aa]">{isAm ? step.noteAm : step.note}</span>
-                    </div>
-                    <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
+                <>
+                  {/* Animated SVG Whiteboard Sketch */}
+                  <div key={drawCycle} className="overflow-hidden rounded-lg border border-white/10 bg-black/40 p-2">
+                    <svg viewBox="0 0 640 120" className="h-[104px] w-full" role="img" aria-label="Live whiteboard diagram">
+                      {(() => {
+                        const activeSteps = tutorLesson ? tutorLesson.steps : preset.steps;
+                        const shown = activeSteps.slice(0, Math.max(1, visibleSteps));
+                        const count = shown.length;
+                        const boxW = Math.min(184, Math.floor((600 - (count - 1) * 28) / count));
+                        return shown.map((step, i) => {
+                          const x = 16 + i * (boxW + 28);
+                          const stroke = step.tone === "danger" ? "#fb7185" : step.tone === "success" ? "#3ecf8e" : "#38bdf8";
+                          const label = (isAm && "titleAm" in step && typeof step.titleAm === "string" ? step.titleAm : step.title).slice(0, 22);
+                          const sub = step.visual.slice(0, 26);
+                          return (
+                            <g key={`${step.badge}-${i}`}>
+                              <rect
+                                x={x}
+                                y={18}
+                                width={boxW}
+                                height={82}
+                                rx={10}
+                                fill="rgba(18, 21, 26, 0.9)"
+                                stroke={stroke}
+                                strokeWidth="2"
+                                className="mrbot-draw-stroke"
+                              />
+                              <text x={x + 10} y={38} fill={stroke} fontSize="10" fontWeight="700">
+                                {step.badge.slice(0, 18)}
+                              </text>
+                              <text x={x + 10} y={58} fill="#ffffff" fontSize="11" fontWeight="600">
+                                {label}
+                              </text>
+                              <text x={x + 10} y={78} fill="#a1a1aa" fontSize="10">
+                                {sub}
+                              </text>
+                              {i < count - 1 && (
+                                <path
+                                  d={`M ${x + boxW + 4} 59 L ${x + boxW + 24} 59 M ${x + boxW + 18} 53 L ${x + boxW + 24} 59 L ${x + boxW + 18} 65`}
+                                  fill="none"
+                                  stroke="#3ecf8e"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  className="mrbot-draw-stroke"
+                                />
+                              )}
+                            </g>
+                          );
+                        });
+                      })()}
+                    </svg>
                   </div>
-                ))
+
+                  {tutorLesson ? (
+                    <>
+                      {tutorLesson.steps.slice(0, visibleSteps).map((step) => (
+                        <div
+                          key={`${step.badge}-${step.title}`}
+                          className={`rounded-lg border px-3.5 py-2.5 transition-all ${
+                            step.tone === "danger"
+                              ? "border-rose-500/35 bg-rose-500/10"
+                              : step.tone === "success"
+                                ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
+                                : "border-sky-400/30 bg-sky-500/10"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
+                              {step.badge} · {step.title}
+                            </span>
+                            <span className="text-[11px] text-[#a1a1aa]">{step.note}</span>
+                          </div>
+                          <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
+                        </div>
+                      ))}
+                      {visibleSteps >= tutorLesson.steps.length && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          {demoPreviewMode && (
+                            <span className="text-[11px] text-[#a1a1aa]">
+                              {isAm ? "የቀጥታ ቅድመ-እይታ · " : "Live preview · "}
+                              <a href="/pair" className="text-[#3ecf8e] underline-offset-2 hover:underline">
+                                {isAm ? "ለሙሉ AI ይግቡ" : "Sign in for full AI"}
+                              </a>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={asking}
+                            onClick={() => void submitTutorRequest(tutorQuestion || (isAm ? "ከዚህ ፋይል ሌላ የተለየ ጥያቄ ጠይቀኝ" : "Ask me a different practice question from this material"))}
+                            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#3ecf8e]/40 bg-[#3ecf8e]/10 px-3 py-1.5 text-[11px] font-semibold text-[#3ecf8e] transition-colors hover:bg-[#3ecf8e]/20"
+                          >
+                            <Sparkles size={12} />
+                            {isAm ? "ሌላ የተለየ ጥያቄ ጠይቀኝ" : "Ask a different question on this"}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    preset.steps.slice(0, visibleSteps).map((step) => (
+                      <div
+                        key={step.title}
+                        className={`rounded-lg border px-3.5 py-2.5 transition-all ${
+                          step.tone === "danger"
+                            ? "border-rose-500/35 bg-rose-500/10"
+                            : step.tone === "success"
+                              ? "border-[#3ecf8e]/35 bg-[#3ecf8e]/10"
+                              : "border-sky-400/30 bg-sky-500/10"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-white/80">
+                            {step.badge} · {isAm ? step.titleAm : step.title}
+                          </span>
+                          <span className="text-[11px] text-[#a1a1aa]">{isAm ? step.noteAm : step.note}</span>
+                        </div>
+                        <p className="mt-1 font-mono text-[13px] font-semibold text-white">{step.visual}</p>
+                      </div>
+                    ))
+                  )}
+                </>
               )}
             </div>
           </div>
 
           {/* Mascot + Waveform + Live Captions */}
           <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
-            <div
-              className={`grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border transition-transform ${
-                speaking
-                  ? "animate-pulse scale-105 border-[#3ecf8e]/80 bg-[#3ecf8e]/15 ring-2 ring-[#3ecf8e]/30"
-                  : tutorLesson?.isCorrect === false || (!tutorLesson && isAnswered && !isCorrect)
-                  ? "animate-bounce border-rose-500/50 bg-rose-500/15"
-                  : tutorLesson?.isCorrect === true || (!tutorLesson && isAnswered && isCorrect)
-                    ? "border-[#3ecf8e]/60 bg-[#3ecf8e]/15"
-                    : "border-white/15 bg-black"
-              }`}
-              aria-label={speaking ? "Mr.bot Tutor is speaking" : "Mr.bot Tutor"}
-            >
-              <img src="/app-icon.svg" alt="" className="h-12 w-12 rounded-xl object-cover" />
-            </div>
+            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} interactive />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-[#3ecf8e]">Mr.bot Tutor</span>

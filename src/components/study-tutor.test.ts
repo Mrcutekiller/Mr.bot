@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildLandingDemoLesson,
   completedStudyTutorReply,
   parseStudyTutorLesson,
   studyTutorPrompt,
@@ -66,5 +67,33 @@ describe("completed study tutor reply", () => {
       message({ text: "Still streaming", turnTerminal: false }),
       message({ text: " ", turnTerminal: true }),
     ], "question")).toBeNull();
+  });
+});
+
+describe("landing demo lesson fallback", () => {
+  it("asks a different follow-up question on each turn and flags wrong attempts reactively", () => {
+    const first = buildLandingDemoLesson({
+      question: "Explain Newton's 2nd Law",
+      notes: "Force equals mass times acceleration. F = m * a.",
+      fileName: "physics.pdf",
+      turnSeed: 0,
+    });
+    const second = buildLandingDemoLesson({
+      question: "Explain Newton's 2nd Law",
+      notes: "Force equals mass times acceleration. F = m * a.",
+      fileName: "physics.pdf",
+      turnSeed: 1,
+    });
+    expect(first.followUpQuestion).toBeTruthy();
+    expect(second.followUpQuestion).toBeTruthy();
+    expect(first.followUpQuestion).not.toBe(second.followUpQuestion);
+
+    const wrong = buildLandingDemoLesson({
+      question: "Maybe the heart makes blood?",
+      notes: "",
+      turnSeed: 0,
+    });
+    expect(wrong.isCorrect).toBe(false);
+    expect(wrong.steps.some((s) => s.tone === "danger")).toBe(true);
   });
 });
