@@ -408,12 +408,12 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         fallbacks.push({ apiUrl: cleanUrl, apiKey: cleanKey, ...(model ? { model } : {}) });
       };
       if (config.url === DEFAULT_FREEMODEL_API_URL) {
-        pushFallback("https://api.freemodel.dev/v1", apiKey);
+        pushFallback("https://api.freemodel.app/v1", apiKey);
       }
       const freemodelEnvKey = process.env.FREEMODEL_API_KEY?.trim();
       if (freemodelEnvKey) {
-        pushFallback(process.env.FREEMODEL_API_URL || DEFAULT_FREEMODEL_API_URL, freemodelEnvKey, "auto");
-        pushFallback("https://api.freemodel.dev/v1", freemodelEnvKey, "auto");
+        pushFallback(process.env.FREEMODEL_API_URL || DEFAULT_FREEMODEL_API_URL, freemodelEnvKey, "gpt-6.1-terra");
+        pushFallback("https://api.freemodel.app/v1", freemodelEnvKey, "gpt-6.1-terra");
       }
       pushFallback(process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL, process.env.OPENAI_COMPAT_API_KEY || process.env.FREE_LLM_API_KEY);
       pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "meta-llama/llama-3.3-70b-instruct:free");

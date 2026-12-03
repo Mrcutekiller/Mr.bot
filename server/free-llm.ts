@@ -8,7 +8,7 @@ export const DEFAULT_FREE_DAILY_LIMIT = 15;
 export const DEFAULT_FREE_WEEKLY_LIMIT = 50;
 export const DEFAULT_PRO_DAILY_LIMIT = 200;
 export const DEFAULT_PRO_WEEKLY_LIMIT = 1000;
-export const DEFAULT_FREEMODEL_API_URL = "https://api.freemodel.app/v1";
+export const DEFAULT_FREEMODEL_API_URL = "https://api.freemodel.dev/v1";
 export const FREE_LLM_REPO_URL = "https://github.com/tashfeenahmed/freellmapi";
 
 export interface FreeQuotaStatus {

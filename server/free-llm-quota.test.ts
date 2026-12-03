@@ -54,7 +54,7 @@ describe("free LLM access and daily/weekly quota for new users", () => {
     expect(status.groq).toEqual({ configured: true });
     expect(status.gemini).toEqual({ configured: true });
     expect(status.openrouter).toEqual({ configured: true });
-    expect(status.openaiCompat).toEqual({ configured: true, url: "https://api.freemodel.app/v1" });
+    expect(status.openaiCompat).toEqual({ configured: true, url: "https://api.freemodel.dev/v1" });
     // Private owner-only providers stay hidden unless the user brings their own key
     expect(status.openai).toEqual({ configured: false });
     expect(store.freeQuotaStatus("newbie@example.test")).toMatchObject({ unlimited: false, reason: "free_tier", dayUsed: 0, weekUsed: 0 });
