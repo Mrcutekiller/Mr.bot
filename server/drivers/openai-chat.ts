@@ -86,6 +86,7 @@ interface RuntimeOptions<Config> {
   driverKind: string;
   apiKey: string;
   apiUrl: string;
+  fallbacks?: Array<{ apiUrl: string; apiKey: string; model?: string }>;
   models: () => ModelCatalog;
   prepareTurn?: (turn: SendTurnInput, signal: AbortSignal) => Promise<void> | undefined;
   selectedReasoning?: (model: string, variant?: string) => boolean;
@@ -287,19 +288,44 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           ...(tools.length ? { tools } : {}),
         });
       const send = options.timeoutMs > FETCH_LIMIT_MS ? fetchPastLimit : fetch;
-      const response = await send(`${options.apiUrl}/${route === "responses" ? "responses" : "chat/completions"}`, {
-        method: "POST",
-        ...(messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url")) ? { redirect: "error" as const } : {}),
-        headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-        body: payload,
-        signal: activeSignal,
-      });
+      const imageRedirect = messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === "image_url"))
+        ? { redirect: "error" as const }
+        : {};
+      const shouldFallbackStatus = (status: number) => status === 401 || status === 402 || status === 403 || status === 429 || status >= 500;
+      const buildPayloadFor = (targetModel: string) => JSON.stringify(route === "responses"
+        ? responsesRequest({ model: targetModel, messages, tools, replay: (message) => responseOutputs.get(message), summaries: routes.summaries(model), effort })
+        : {
+          ...options.requestBody(targetModel, messages, stream, variant, threadId, targetModel),
+          ...(route === "chat-reasoning-off" ? (options.reasoningOffBody?.(targetModel) ?? { reasoning_effort: "none" }) : {}),
+          ...(tools.length ? { tools } : {}),
+        });
+      const attemptTarget = async (targetUrl: string, targetKey: string, targetBody: string) => {
+        return send(`${targetUrl}/${route === "responses" ? "responses" : "chat/completions"}`, {
+          method: "POST",
+          ...imageRedirect,
+          headers: { authorization: `Bearer ${targetKey}`, "content-type": "application/json" },
+          body: targetBody,
+          signal: activeSignal,
+        });
+      };
+
+      let activeUrl = options.apiUrl;
+      let activeKey = options.apiKey;
+      let response: Response | null = null;
+      let primaryError: Error | null = null;
+      try {
+        response = await attemptTarget(activeUrl, activeKey, payload);
+      } catch (err) {
+        if (activeSignal.aborted) throw err;
+        primaryError = asError(err);
+      }
+
       const failure = (status: number, body: string): Error => {
         const plain = options.plainRefusal?.(status, body); if (plain) return new Error(plain);
         const message = `${options.httpErrorLabel} HTTP ${status}${body ? `: ${httpErrorDetail(body)}` : ""}`;
         const refused = tools.length ? routeRefusal(route, status, body) : null;
         if (refused) return new ModelRouteRefused(refused, message);
-        if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
+        if (rejectsKey(status, body)) noteKeyRejected(activeUrl, activeKey);
         if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(payload), shareThatFits(body));
         if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
         const refusal = refusedToolCall(status, body);
@@ -309,8 +335,37 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         return new ChatHttpError(status, message);
       };
-      if (!response.ok) throw failure(response.status, await response.text().catch(() => ""));
-      noteKeyAccepted(options.apiUrl, options.apiKey);
+
+      if (response && !response.ok) {
+        const errBody = await response.text().catch(() => "");
+        primaryError = failure(response.status, errBody);
+        if (!shouldFallbackStatus(response.status) || !options.fallbacks?.length) {
+          throw primaryError;
+        }
+        response = null;
+      }
+
+      if (!response && options.fallbacks?.length && !activeSignal.aborted) {
+        for (const fallback of options.fallbacks) {
+          if (!fallback.apiKey || !fallback.apiUrl) continue;
+          const fbBody = fallback.model ? buildPayloadFor(fallback.model) : payload;
+          try {
+            const fbResponse = await attemptTarget(fallback.apiUrl, fallback.apiKey, fbBody);
+            if (fbResponse.ok) {
+              activeUrl = fallback.apiUrl;
+              activeKey = fallback.apiKey;
+              response = fbResponse;
+              primaryError = null;
+              break;
+            }
+            void fbResponse.body?.cancel();
+          } catch {
+            // Try next fallback provider.
+          }
+        }
+      }
+      if (!response) throw primaryError ?? new Error("upstream request failed");
+      noteKeyAccepted(activeUrl, activeKey);
       if (route === "responses") {
         const reply = await readResponsesStream(response.body, { reasoning: Boolean(options.reasoning), onBytes: resetIdleTimer, onDelta: (text, kind) => onDelta?.(text, kind), fail: failure });
         activeSignal.throwIfAborted();
@@ -524,7 +579,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const retainImages = chatImageBudget();
     let model = turn.model || options.models().default;
     const maskable = (value: unknown): value is string => typeof value === "string" && value.length >= 8; // a short placeholder key ("1") would redact every match
-    const secrets = [options.apiKey].filter(maskable);
+    const secrets = [options.apiKey, ...(options.fallbacks ?? []).map((fallback) => fallback.apiKey)].filter(maskable);
     for (const integration of Object.values(turn.integrations ?? {})) {
       const entries = object(integration);
       const specs = entries && "command" in entries ? [entries] : Object.values(entries ?? {}).map(object);

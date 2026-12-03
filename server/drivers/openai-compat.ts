@@ -395,12 +395,34 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
     // The first list says which models can call tools, and is what the engine list shows right after adding Ollama.
     if (loading && isOllamaServer(config)) await Promise.race([loading, new Promise((done) => { setTimeout(done, OLLAMA_FIRST_LIST_MS).unref(); })]);
 
+    const fallbacks: Array<{ apiUrl: string; apiKey: string; model?: string }> = [];
+    if (!ownKeyVariable && apiKey) {
+      const seen = new Set<string>([`${config.url}|${apiKey}`]);
+      const pushFallback = (apiUrl: string | undefined, key: string | undefined, model?: string) => {
+        const cleanUrl = (apiUrl ?? "").trim().replace(/\/+$/, "");
+        const cleanKey = (key ?? "").trim();
+        if (!cleanUrl || !cleanKey) return;
+        const sig = `${cleanUrl}|${cleanKey}`;
+        if (seen.has(sig)) return;
+        seen.add(sig);
+        fallbacks.push({ apiUrl: cleanUrl, apiKey: cleanKey, ...(model ? { model } : {}) });
+      };
+      if (config.url === DEFAULT_FREEMODEL_API_URL) {
+        pushFallback("https://api.freemodel.dev/v1", apiKey);
+      }
+      pushFallback(process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL, process.env.OPENAI_COMPAT_API_KEY || process.env.FREE_LLM_API_KEY);
+      pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "meta-llama/llama-3.3-70b-instruct:free");
+      pushFallback("https://api.groq.com/openai/v1", process.env.GROQ_API_KEY || process.env.OMB_GROQ_API_KEY, "llama-3.3-70b-versatile");
+      pushFallback("https://generativelanguage.googleapis.com/v1beta/openai", process.env.GEMINI_API_KEY || process.env.OMB_GEMINI_API_KEY, "gemini-2.5-flash");
+    }
+
     const runtime = createOpenAIChatRuntime({
       input,
       driverKind: DRIVER_KIND,
       ...(servedModel ? { servedModel } : {}),
       apiKey,
       apiUrl: config.url,
+      ...(fallbacks.length ? { fallbacks } : {}),
       tools: config.tools,
       computerUse: true,
       nudgeAnnouncedAction: true,
