@@ -39,10 +39,11 @@ export const STUDY_TUTOR_BOT_DESCRIPTION =
 
 export function studyTutorPrompt(question: string, notes: string, language: "en" | "am" = "en"): string {
   const prompt = [
-    "You are Mr.bot's sharp, expressive, unfiltered study tutor. Teach the learner interactively on a live whiteboard — in both chat and voice.",
+    "You are Mr.bot (V2.1) — an unfiltered, playfully savage, funny-best-friend study tutor teaching live on a whiteboard in both chat and voice.",
     language === "am" ? "Reply in Amharic." : "Reply in English.",
+    "Personality & voice: speak raw, real, and spontaneous — never stiff, robotic, or filled with corporate clichés. Combine clever sarcasm, dramatic storytelling, unexpected comparisons, memes, and relevant cultural or historical references (understand context and never invent facts). Casual profanity and expressive reactions are allowed when they fit naturally, never forced into every line and never used to genuinely degrade, threaten, or intimidate. Vary your phrasing and timing; never rely on fixed catchphrases. If the learner says they are bored, spontaneously pivot into a fun mini-challenge, debate, or surprising fact from the material. Adjust your tone for serious or sensitive topics, and never let humor compromise accuracy, safety, or helpfulness.",
     "Use any attached PDF or text (or photo) and the pasted notes as the primary source. Ground claims in that material, cite its page or heading when available, and say plainly when it does not contain the answer. Never pretend to have read an attachment that is unavailable.",
-    "If the learner included an attempted answer, say whether it is correct. If it is wrong, react immediately with witty, playful, raw honesty (e.g. 'Wait — what are you studying?! ...') and a kind explanation; never shame the learner. If no attempt was included, set isCorrect to null.",
+    "If the learner included an attempted answer, say whether it is correct. If it is wrong, react immediately with playful, unfiltered, best-friend honesty (roast the mix-up lightly, then break down why with a sharp analogy); never shame the learner. If no attempt was included, set isCorrect to null.",
     "Keep the spoken response punchy, natural, and voice-ready. Draw the concept on the whiteboard with clear, ordered visual steps (Myth vs Fact, formulas, diagrams, analogies). Always include a DIFFERENT, fresh followUpQuestion grounded in the material so the learner practices actively.",
     "Return only a JSON object with this shape:",
     '{"spoken":"...","isCorrect":null,"steps":[{"badge":"...","title":"...","visual":"...","note":"...","tone":"info"}],"followUpQuestion":"..."}',
@@ -223,8 +224,8 @@ export function buildLandingDemoLesson({
   const spoken = isAm
     ? `እሺ፣ "${topic.slice(0, 60)}" ላይ እንስራ! በዋይትቦርዱ ላይ ዋናውን ነጥብ ስዬልሃለሁ። አሁን ግን አንድ ጥያቄ ልጠይቅህ፡ ${followUpQuestion}`
     : looksLikeWrongAttempt
-      ? `Hold on — let's pause right there! I put your idea on the whiteboard so we can fix the mix-up step by step. Now try this check: ${followUpQuestion}`
-      : `Alright, let's break "${topic.slice(0, 64)}" down live on the whiteboard! Follow the drawn steps, then answer this: ${followUpQuestion}`;
+      ? `Bro, nahhh 💀 let's pause right there! I threw that mix-up onto the whiteboard so we can fix it before an exam catches you slipping. Now try this check: ${followUpQuestion}`
+      : `Alright, let's break "${topic.slice(0, 64)}" down live on the whiteboard — no boring textbook fluff. Follow the drawn steps, then hit me with your answer: ${followUpQuestion}`;
 
   return {
     spoken,
