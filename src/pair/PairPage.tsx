@@ -112,7 +112,6 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [email, setEmail] = useState(initialEmail ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [signupKeys, setSignupKeys] = useState({ groq: "", gemini: "", openrouter: "", buffer: "" });
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
   const [opening, setOpening] = useState(() => pairsAutomatically(initialCode));
@@ -185,7 +184,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
     setError(null);
     const result = accountAction === "login"
       ? await loginWithPassword({ email, password, label })
-      : await signUpWithPassword({ email, password, label, keys: signupKeys });
+      : await signUpWithPassword({ email, password, label });
     setBusy(false);
     if (result.ok) {
       location.replace(appDestination());
@@ -416,24 +415,6 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-
-              {accountAction === "signup" ? (
-                <details className="mt-4 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
-                  <summary className="title-4 cursor-pointer text-white">
-                    Optional API keys (add now or later in Settings)
-                  </summary>
-                  <div className="mt-3 space-y-2">
-                    <label className={fieldLabel} htmlFor="signup-groq">Groq API Key</label>
-                    <input id="signup-groq" type="password" value={signupKeys.groq} onChange={(e) => setSignupKeys((k) => ({ ...k, groq: e.target.value }))} placeholder="gsk_..." className={input} />
-                    <label className={fieldLabel} htmlFor="signup-gemini">Gemini API Key</label>
-                    <input id="signup-gemini" type="password" value={signupKeys.gemini} onChange={(e) => setSignupKeys((k) => ({ ...k, gemini: e.target.value }))} placeholder="AIza... or AQ..." className={input} />
-                    <label className={fieldLabel} htmlFor="signup-openrouter">OpenRouter API Key</label>
-                    <input id="signup-openrouter" type="password" value={signupKeys.openrouter} onChange={(e) => setSignupKeys((k) => ({ ...k, openrouter: e.target.value }))} placeholder="sk-or-v1-..." className={input} />
-                    <label className={fieldLabel} htmlFor="signup-buffer">Buffer API Key (TikTok, IG, YouTube)</label>
-                    <input id="signup-buffer" type="password" value={signupKeys.buffer} onChange={(e) => setSignupKeys((k) => ({ ...k, buffer: e.target.value }))} placeholder="Buffer access token" className={input} />
-                  </div>
-                </details>
-              ) : null}
 
               {error ? (
                 <p role="alert" className="body-6 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
