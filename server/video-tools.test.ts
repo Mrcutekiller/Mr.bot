@@ -1,7 +1,9 @@
+import type { ServerResponse } from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createVideoToolRoutes } from "./routes/video-tools.ts";
 import { buildFfmpegArgs, DEFAULT_HF_VIDEO_MODEL, generateVideoFromPrompt } from "./video-tools.ts";
 
 const tempDirs: string[] = [];
@@ -53,5 +55,44 @@ describe("generateVideoFromPrompt", () => {
     expect(result.model).toBe(DEFAULT_HF_VIDEO_MODEL);
     expect(result.bytes).toBe(2048);
     expect(readFileSync(result.path)).toEqual(fakeMp4);
+  });
+});
+
+describe("createVideoToolRoutes", () => {
+  it("rejects edit_video with 400 when not running on PC", async () => {
+    const dataDir = makeTempDir();
+    const routes = createVideoToolRoutes({
+      dataDir,
+      liveTurn: () => ({ id: "turn-1" }),
+      key: () => "key-1",
+      attachVideo: () => {},
+      pcOnly: () => false,
+    });
+
+    let statusCode = 0;
+    let payload: unknown = null;
+    const res = {
+      writableEnded: false,
+      once: () => res,
+    } as unknown as ServerResponse;
+
+    await routes.internal({
+      method: "POST",
+      path: "/api/internal/videos/edit",
+      res,
+      json: (_r, status, data) => {
+        statusCode = status;
+        payload = data;
+      },
+      readBody: async () => ({ input: "clip.mp4" }),
+      threadId: "thread-1",
+      folders: async () => ({ roots: [dataDir], vmWorkspace: null }),
+      requireActive: () => null,
+    });
+
+    expect(statusCode).toBe(400);
+    expect(payload).toEqual({
+      error: "Video editing runs live on your PC only (no VPS needed). Open Mr.bot on your PC to edit videos.",
+    });
   });
 });

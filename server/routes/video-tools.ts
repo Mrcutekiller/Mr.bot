@@ -23,6 +23,8 @@ export interface VideoTurnStore {
   key: (turn: never) => string;
   attachVideo: (key: string, filePath: string) => Promise<void> | void;
   fetchImpl?: typeof fetch;
+  /** Video editing runs live on the user's PC only (not on Cloud/VPS). */
+  pcOnly?: () => boolean;
 }
 
 const generateSchema = z.object({
@@ -90,6 +92,10 @@ export function createVideoToolRoutes(deps: VideoTurnStore) {
             bytes: result.bytes,
             text: `Generated video with ${result.model ?? "Hugging Face"} and attached it (${result.path}).`,
           });
+        }
+
+        if (deps.pcOnly && !deps.pcOnly()) {
+          return ctx.json(ctx.res, 400, { error: "Video editing runs live on your PC only (no VPS needed). Open Mr.bot on your PC to edit videos." });
         }
 
         const parsed = editSchema.safeParse(body);

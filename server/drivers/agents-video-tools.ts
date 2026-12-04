@@ -32,7 +32,7 @@ export const VIDEO_TOOL_DEFINITIONS = [
   {
     name: "edit_video",
     description:
-      "Edit a video (.mp4) using ffmpeg: trim, resize/crop to 9:16 vertical (TikTok, Instagram Reels, YouTube Shorts), 16:9, or 1:1, merge clips, overlay background audio, or burn text captions. The edited video is attached to your reply.",
+      "Edit a video (.mp4) directly on your PC using local ffmpeg (no VPS or cloud server needed): trim, resize/crop to 9:16 vertical (TikTok, Instagram Reels, YouTube Shorts), 16:9, or 1:1, merge clips, overlay background audio, or burn text captions. Runs live on this PC and attaches the edited video to your reply.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
