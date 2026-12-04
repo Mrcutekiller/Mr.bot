@@ -339,7 +339,36 @@ export function LandingPage() {
     void readSessionState().then(setSession);
     void serverFetch("/api/downloads/status")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: DownloadsStatus | null) => setStatus(d))
+      .then(async (d: DownloadsStatus | null) => {
+        if (d?.windows?.available) {
+          setStatus(d);
+          return;
+        }
+        try {
+          const ghRes = await fetch("https://api.github.com/repos/Mrcutekiller/Mr.bot/releases/latest");
+          if (ghRes.ok) {
+            const release = (await ghRes.json()) as {
+              assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+            };
+            const exeAsset = release.assets?.find((a) => /\.exe$/i.test(a.name ?? ""));
+            if (exeAsset?.browser_download_url) {
+              setStatus({
+                android: d?.android ?? { available: false, filename: null, url: null, sizeBytes: null },
+                windows: {
+                  available: true,
+                  filename: exeAsset.name ?? "Mr.bot-Setup.exe",
+                  url: exeAsset.browser_download_url,
+                  sizeBytes: exeAsset.size ?? null,
+                },
+              });
+              return;
+            }
+          }
+        } catch {
+          // GitHub release lookup failed; leave windows unavailable instead of linking a 404.
+        }
+        setStatus(d);
+      })
       .catch(() => setStatus(null));
     void serverFetch("/api/feedback")
       .then((r) => (r.ok ? r.json() : null))
@@ -377,7 +406,7 @@ export function LandingPage() {
 
   const android = status?.android;
   const windows = status?.windows;
-  const windowsHref = windows?.url ?? "https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot-Setup.exe";
+  const windowsHref = windows?.available && windows.url ? windows.url : null;
   const windowsFilename = windows?.filename ?? "Mr.bot-Setup.exe";
   const androidHref = android?.url ?? "/downloads/Mr.bot.apk";
   const androidFilename = android?.filename ?? "Mr.bot.apk";

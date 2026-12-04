@@ -26,7 +26,7 @@ export function DownloadCards({
   android?: DownloadItemInfo;
   windows?: DownloadItemInfo;
   androidHref: string;
-  windowsHref: string;
+  windowsHref: string | null;
   androidFilename: string;
   windowsFilename: string;
 }) {
@@ -99,14 +99,24 @@ export function DownloadCards({
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href={windowsHref}
-            download={windowsFilename}
-            className="button-md inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <Download size={16} />
-            {isAm ? "ለWindows አውርድ" : "Download for Windows"}
-          </a>
+          {windowsHref ? (
+            <a
+              href={windowsHref}
+              download={windowsFilename}
+              className="button-md inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Download size={16} />
+              {isAm ? "ለWindows አውርድ" : "Download for Windows"}
+            </a>
+          ) : (
+            <a
+              href="/pair"
+              className="button-md inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Globe size={16} />
+              {isAm ? "በብራውዘር ይጀምሩ" : "Start in browser"}
+            </a>
+          )}
           <a
             href="/pair"
             className="button-sm inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#1F1F1F] px-3 py-2 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
@@ -134,7 +144,7 @@ export function DownloadPageView({
   android?: DownloadItemInfo;
   windows?: DownloadItemInfo;
   androidHref: string;
-  windowsHref: string;
+  windowsHref: string | null;
   androidFilename: string;
   windowsFilename: string;
 }) {
