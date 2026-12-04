@@ -36,7 +36,9 @@ export function onThisNetwork(url: string): boolean {
 const DEFAULT_MODELS: ModelCatalog = {
   default: "gpt-6.1-terra",
   options: [
-    { id: "gpt-6.1-terra", label: "Mr.bot Free LLM", provider: "Recommended", custom: true },
+    { id: "gpt-6.1-terra", label: "Mr.bot AI (FreeModel)", provider: "Recommended", custom: true },
+    { id: "gpt-6.1-sol", label: "GPT-6.1 Sol (FreeModel)", custom: true },
+    { id: "gpt-6-luna", label: "GPT-6 Luna (FreeModel)", custom: true },
     { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B (OpenRouter)", custom: true },
     { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)", custom: true },
   ],
