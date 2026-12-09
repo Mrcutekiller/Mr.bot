@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Code2,
+  Download,
   ExternalLink,
   Globe,
   Instagram,
@@ -404,12 +405,9 @@ export function LandingPage() {
 
   const activeBot = PREVIEW_BOTS.find((b) => b.id === activeBotId) ?? PREVIEW_BOTS[0]!;
 
-  const android = status?.android;
   const windows = status?.windows;
   const windowsHref = windows?.available && windows.url ? windows.url : null;
   const windowsFilename = windows?.filename ?? "Mr.bot-Setup.exe";
-  const androidHref = android?.url ?? "/downloads/Mr.bot.apk";
-  const androidFilename = android?.filename ?? "Mr.bot.apk";
   const isAm = lang === "am";
 
   function openCbeModal(plan: (typeof ETHIOPIA_PLANS)[number]) {
@@ -583,11 +581,9 @@ export function LandingPage() {
         {isDownloadRoute ? (
           <DownloadPageView
             lang={lang}
-            android={android}
             windows={windows}
-            androidHref={androidHref}
+            android={status?.android}
             windowsHref={windowsHref}
-            androidFilename={androidFilename}
             windowsFilename={windowsFilename}
           />
         ) : (
@@ -624,15 +620,24 @@ export function LandingPage() {
               </p>
 
               <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
-                <a
-                  href="/pair?action=signup"
-                  className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
-                >
-                  {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
-                  <ArrowRight size={16} />
-                </a>
+                <div className="flex flex-col items-center gap-3 sm:flex-row">
+                  <a
+                    href="/pair?action=signup"
+                    className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+                  >
+                    {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
+                    <ArrowRight size={16} />
+                  </a>
+                  <a
+                    href={windowsHref ?? "/download"}
+                    className="button-md inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  >
+                    <Download size={16} />
+                    {isAm ? "ለWindows አውርድ" : "Download for Windows"}
+                  </a>
+                </div>
                 <p className="caption-2 text-[#a1a1aa]">
-                  {isAm ? "ክሬዲት ካርድ አያስፈልግም · ለAndroid እና Windows ይገኛል" : "No credit card required · Also available for Android and Windows"}
+                  {isAm ? "ክሬዲት ካርድ አያስፈልግም · Windows 10 እና 11" : "No credit card required · Windows 10 and 11"}
                 </p>
               </div>
             </section>
@@ -897,17 +902,15 @@ export function LandingPage() {
                   {isAm ? <><span className="text-[#3ecf8e]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#3ecf8e]">Mr.bot</span></>}
                 </h2>
                 <p className="body-6 mt-2 text-[#a1a1aa]">
-                  {isAm ? "በአንድሮይድ ስልክ፣ በWindows ኮምፒውተር ወይም በድር 24/7 ይጠቀሙ።" : "Run Mr.bot on your Android phone, Windows PC, or straight in your browser 24/7."}
+                  {isAm ? "በWindows ኮምፒውተር ላይ የMr.bot ዴስክቶፕ መተግበሪያን ይጠቀሙ።" : "Download the Mr.bot Windows desktop app and run your work locally 24/7."}
                 </p>
               </div>
 
               <DownloadCards
                 lang={lang}
-                android={android}
                 windows={windows}
-                androidHref={androidHref}
+                android={status?.android}
                 windowsHref={windowsHref}
-                androidFilename={androidFilename}
                 windowsFilename={windowsFilename}
               />
             </section>

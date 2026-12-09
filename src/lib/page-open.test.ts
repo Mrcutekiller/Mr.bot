@@ -90,11 +90,17 @@ describe("a page link's click", () => {
     expect(open).toHaveBeenCalledWith(PAGE);
   });
 
-  it("stays taken when the link's own handler took it (a long press), and leaves other links alone", () => {
+  it("stays taken when the link's own handler took it (a long press), and takes any other web address's click too", () => {
     const open = vi.fn();
     withPageOpen(PAGE, open, { onClick: (event) => event.preventDefault() }).onClick!(click() as never);
     expect(open).not.toHaveBeenCalled();
     const anchor = { onClick: vi.fn() };
-    expect(withPageOpen("https://example.com/", open, anchor)).toBe(anchor);
+    const event = click();
+    withPageOpen("https://example.com/", open, anchor).onClick!(event as never);
+    expect(anchor.onClick).toHaveBeenCalledOnce();
+    expect(event.defaultPrevented).toBe(true);
+    expect(open).toHaveBeenCalledWith("https://example.com/");
+    expect(withPageOpen("mailto:someone@example.com", open, anchor)).toBe(anchor);
+    expect(withPageOpen(undefined, open, anchor)).toBe(anchor);
   });
 });

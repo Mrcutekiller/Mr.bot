@@ -21,6 +21,7 @@ import { viewerClosedRelease } from "@/components/computer-takeover";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
 import { HandoffExchangeHost } from "@/components/HandoffExchange";
+import { ModelStrip } from "@/components/ModelStrip";
 import { GroupView } from "@/components/GroupView";
 import { ForkPanel } from "@/components/ForkPanel";
 import { RoomFeedView } from "@/components/room-feed/RoomFeedView";
@@ -98,7 +99,9 @@ import { useSessionEnded } from "@/lib/session-ended";
 import { PairPage } from "./pair/PairPage";
 import { WebPanelPage } from "@/components/WebPanelPage";
 import { AppPreviewPanel } from "@/components/published-apps/AppPreviewPanel";
+import { BuildPane } from "@/components/BuildPane";
 import { FilePreviewPanel } from "@/components/FilePreviewPanel";
+import { StudioPanel } from "@/components/StudioPanel";
 import { refreshPublishedApps } from "@/lib/own-published-apps";
 import { serverFetch } from "@/lib/relay-server";
 import { replaceUrl } from "@/lib/replace-url";
@@ -472,7 +475,10 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       ) : group ? (
         <GroupView key={group.id} group={group} />
       ) : bot ? (
-        <HandoffExchangeHost bot={chatBot ?? bot}><ChatView bot={chatBot ?? bot} /></HandoffExchangeHost>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <ModelStrip bot={chatBot ?? bot} />
+          <HandoffExchangeHost bot={chatBot ?? bot}><ChatView bot={chatBot ?? bot} /></HandoffExchangeHost>
+        </div>
       ) : noEngines ? (
         <NoEngines />
       ) : (
@@ -506,6 +512,8 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         )
       )}
       <AppPreviewPanel />
+      <BuildPane threadId={group?.threadId ?? bot?.threadId} />
+      <StudioPanel threadId={group?.threadId ?? bot?.threadId} />
       <FilePreviewPanel threadId={group?.threadId ?? bot?.threadId} />
       {state.forkPanel && sidebarInline && <ForkPanel />}
       {!state.forkPanel && roomPanelOpen && group && (

@@ -131,7 +131,7 @@ describe("call modes", () => {
     expect(render(createElement(CallButton, { bot }))).not.toContain("OpenAI key");
   });
 
-  it("leaves a Live call to the call bar and covers the chat only for Take turns", async () => {
+  it("leaves a Live call to the call bar and docks Take turns over the chat instead of covering it", async () => {
     vi.stubGlobal("window", { ogb: { speechStop: vi.fn(async () => {}) } });
     configureLiveMedia({ getUserMedia: () => new Promise<MediaStream>(() => {}) });
     void startLiveCall({ botId: bot.id, threadId: bot.threadId });
@@ -141,6 +141,10 @@ describe("call modes", () => {
     configureLiveMedia({ getUserMedia: () => Promise.reject(new Error("no microphone")) });
     await startLiveCall({ botId: bot.id, threadId: bot.threadId });
     startCall(bot.id);
-    expect(render(createElement(CallOverlay, { bot }))).toContain("backdrop-blur-sm");
+    const dock = render(createElement(CallOverlay, { bot }));
+    // A dock at the bottom of the chat, not a takeover: the conversation stays readable behind it.
+    expect(dock).toContain("call-dock");
+    expect(dock).toContain("bottom-0");
+    expect(dock).not.toContain("inset-0");
   });
 });

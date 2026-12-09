@@ -47,37 +47,36 @@ describe("configuredModelInstances", () => {
     expect(configuredModelInstances([unavailable, empty, ready, unavailableLocal, emptyLocal], "codex")).toEqual([ready]);
   });
 
-  it.each([true, false, undefined])("keeps cloud and custom models when authentication is %s", (authenticated) => {
+  it.each([true, undefined])("keeps cloud and custom models when authentication is %s", (authenticated) => {
     const explicitSubscription = instance({ snapshot: { state: "available", authenticated } });
     const legacy = instance({ instanceId: "legacy", access: undefined, snapshot: { state: "available", authenticated } });
 
     expect(configuredModelInstances([explicitSubscription, legacy])).toEqual([explicitSubscription, legacy]);
   });
 
-  it("keeps a signed-out engine with its whole catalog so the picker can show its sign-in card", () => {
+  it("hides a signed-out engine even when its catalog is present", () => {
     const cloudOnly = instance({ instanceId: "cloud-only", snapshot: { state: "available", authenticated: false }, models: { default: cloud.id, options: [cloud] } });
     const mixed = instance({ snapshot: { state: "available", authenticated: false } });
     const legacy = instance({ instanceId: "legacy", access: undefined, snapshot: { state: "available", authenticated: false } });
 
     const configured = configuredModelInstances([cloudOnly, mixed, legacy]);
 
-    expect(configured.map((engine) => engine.instanceId)).toEqual(["cloud-only", "codex", "legacy"]);
-    expect(configured.map((engine) => engine.models.options)).toEqual([[cloud], [cloud, local], [cloud, local]]);
+    expect(configured).toEqual([]);
   });
 
-  it.each([true, false, undefined])("keeps custom engines when authentication is %s", (authenticated) => {
+  it.each([true, undefined])("keeps custom engines when authentication is %s", (authenticated) => {
     const custom = instance({ access: "custom", snapshot: { state: "available", authenticated } });
 
     expect(configuredModelInstances([custom])).toEqual([custom]);
   });
 
-  it("always keeps the engine the bot runs on, even when its CLI is missing or it lists nothing", () => {
+  it("hides the engine the bot runs on when it is unavailable or lists nothing", () => {
     const missing = instance({ instanceId: "missing", snapshot: { state: "unavailable", reason: "`codex` CLI not found" } });
     const empty = instance({ instanceId: "empty", access: "custom", snapshot: { state: "unavailable" }, models: { default: local.id, options: [] } });
     const ready = instance({ instanceId: "ready" });
 
-    expect(configuredModelInstances([missing, ready, empty], "missing")).toEqual([missing, ready]);
-    expect(configuredModelInstances([missing, ready, empty], "empty")).toEqual([ready, empty]);
+    expect(configuredModelInstances([missing, ready, empty], "missing")).toEqual([ready]);
+    expect(configuredModelInstances([missing, ready, empty], "empty")).toEqual([ready]);
     expect(configuredModelInstances([missing, ready, empty], "")).toEqual([ready]);
   });
 
@@ -95,7 +94,7 @@ describe("configuredModelInstances", () => {
     const other = claude("Other", { state: "available", authenticated: true });
 
     expect(configuredModelInstances([personal, work, missing, other])).toEqual([personal, work, other]);
-    expect(configuredModelInstances([personal, work, missing, other], "Missing")).toEqual([personal, work, missing, other]);
+    expect(configuredModelInstances([personal, work, missing, other], "Missing")).toEqual([work, other]);
   });
 
   it("returns the catalog's own entries and leaves them intact so saved models keep their labels", () => {
@@ -114,8 +113,7 @@ describe("configuredModelInstances", () => {
 
     const configured = configuredModelInstances(catalog);
 
-    expect(configured).toEqual([signedOut]);
-    expect(configured[0]).toBe(signedOut);
+    expect(configured).toEqual([]);
     expect(catalog).toEqual(before);
   });
 });
@@ -132,21 +130,20 @@ describe("Claude in the picker when Claude Code is signed out or not found", () 
     expect(configuredModelInstances([claude({ state: "available", authenticated: true })])).toHaveLength(1);
   });
 
-  it("keeps a signed-out Claude and its official models, whichever engine the bot is on", () => {
+  it("hides a signed-out Claude and its official models", () => {
     const signedOut = claude({ state: "available", authenticated: false });
     for (const selected of [undefined, "codex", "claude"]) {
-      expect(configuredModelInstances([signedOut], selected)).toEqual([signedOut]);
+      expect(configuredModelInstances([signedOut], selected)).toEqual([]);
     }
   });
 
-  it("keeps local models found at startup next to the official ones for a signed-out Claude", () => {
-    const [kept] = configuredModelInstances([claude({ state: "available", authenticated: false }, [...official, ollama])]);
-    expect(kept.models.options).toEqual([...official, ollama]);
+  it("hides local models attached to a signed-out Claude", () => {
+    expect(configuredModelInstances([claude({ state: "available", authenticated: false }, [...official, ollama])])).toEqual([]);
   });
 
-  it("keeps a Claude whose CLI is not found only while the bot runs on it", () => {
+  it("hides a Claude whose CLI is not found even while the bot runs on it", () => {
     const missing = claude({ state: "unavailable", reason: "`claude` CLI not found" });
-    expect(configuredModelInstances([missing], "claude")).toEqual([missing]);
+    expect(configuredModelInstances([missing], "claude")).toEqual([]);
     expect(configuredModelInstances([missing])).toEqual([]);
     expect(configuredModelInstances([missing], "codex")).toEqual([]);
   });

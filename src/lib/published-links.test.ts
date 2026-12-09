@@ -38,7 +38,7 @@ describe("a link to something a bot put online", () => {
     expect(publishedLink("http://127.0.0.1:4011/live/abc/")).toBeNull();
   });
 
-  it("gets the click in a message; any other link keeps its own", () => {
+  it("gets the click in a message, whatever web address it is; a mail link keeps its own", () => {
     const open = vi.fn();
     const click = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
     type Anchor = { href?: string; onClick?: (event: MouseEvent<HTMLElement>) => void };
@@ -46,7 +46,11 @@ describe("a link to something a bot put online", () => {
     expect(open).toHaveBeenCalledWith("https://bright-bakery.netlify.app/");
     expect(click.defaultPrevented).toBe(true);
     const plain: Anchor = { href: "https://example.com/" };
-    expect(withPageOpen("https://example.com/", open, plain)).toBe(plain);
+    const other = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    withPageOpen("https://example.com/", open, plain).onClick!(other as unknown as MouseEvent<HTMLElement>);
+    expect(open).toHaveBeenCalledWith("https://example.com/");
+    expect(other.defaultPrevented).toBe(true);
+    expect(withPageOpen("mailto:someone@example.com", open, plain)).toBe(plain);
   });
 
   it("uses the app's first letter or digit for its tile", () => {
@@ -65,9 +69,9 @@ describe("where a published link in a message opens", () => {
     flushSync(() => root.render(createElement(Probe)));
     return seen;
   }
-  const chat = () => {
+  const chat = (config: unknown = null) => {
     const actions: unknown[] = [];
-    store.ref = { dispatch: (action) => actions.push(action), state: () => ({ selectedId: "mira", bots: [{ id: "mira" }], groups: [], config: null }) };
+    store.ref = { dispatch: (action) => actions.push(action), state: () => ({ selectedId: "mira", bots: [{ id: "mira" }], groups: [], config }) };
     return actions;
   };
 
@@ -79,16 +83,34 @@ describe("where a published link in a message opens", () => {
     expect(opened).toEqual([]);
   });
 
-  it("outside the app for any other link, for a card's own Open, and where there is no chat around it", () => {
+  it("beside the chat's every web address; outside the app from a card's own Open and where there is no chat around it", () => {
     chat();
     const beside = mount({ beside: true });
     flushSync(() => beside.open!("https://example.com/"));
+    expect(beside.preview).toEqual({ url: "https://example.com/", title: "example.com" });
     const button = mount();
     flushSync(() => button.open!("https://bright-bakery.netlify.app/"));
+    closeAppPreview();
     store.ref = null;
     const alone = mount({ beside: true });
     flushSync(() => alone.open!(PAGE));
-    expect(opened).toEqual(["https://example.com/", "https://bright-bakery.netlify.app/", PAGE]);
-    expect(beside.preview).toBeNull();
+    expect(opened).toEqual(["https://bright-bakery.netlify.app/", PAGE]);
+    expect(alone.preview).toBeNull();
+  });
+
+  it("keeps a published page beside the chat even when its bot browser is available", () => {
+    const actions = chat({ features: { browser: true }, browserEngine: { kind: "engine" } });
+    window.ogb = {} as NonNullable<Window["ogb"]>;
+    const beside = mount({ beside: true });
+
+    flushSync(() => beside.open!(PAGE));
+
+    expect(beside.preview).toEqual({ url: PAGE, title: new URL(PAGE).host });
+    expect(actions).toEqual([
+      { type: "toggleComputer", open: false },
+      { type: "toggleSettings", open: false },
+      { type: "toggleInspector", open: false },
+      { type: "toggleActivity", open: false },
+    ]);
   });
 });

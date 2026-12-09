@@ -1,6 +1,6 @@
 // Audio comes from the harness, which holds the voice keys: the renderer never sees them or calls a voice provider.
 
-import { localSystemVoiceActive, remoteSystemVoice, resolveLocalSystemVoice } from "@/lib/local-voice";
+import { DEEP_SPEECH, localSystemVoiceActive, remoteSystemVoice, resolveLocalSystemVoice } from "@/lib/local-voice";
 import { recordBlockTiming, recordPrepared, recordSpeakEnter } from "../voice-latency-probe";
 import { t, tFromServer } from "@/lib/i18n";
 import { serverErrorText } from "@/lib/server-error";
@@ -328,6 +328,10 @@ export class Speaker {
     const utterance = new window.SpeechSynthesisUtterance(value);
     const selected = resolveLocalSystemVoice(remoteSystemVoice(opts.botId));
     if (selected) utterance.voice = selected;
+    // The deep, unhurried read Mr.bot speaks in. A voice the person picked by name keeps its own character but still
+    // gets the slower rate, so a fast stock voice does not turn the jokes into a chipmunk.
+    utterance.rate = DEEP_SPEECH.rate;
+    utterance.pitch = DEEP_SPEECH.pitch;
     this.localUtterance = utterance;
 
     return new Promise((resolve) => {

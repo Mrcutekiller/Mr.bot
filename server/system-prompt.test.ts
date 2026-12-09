@@ -5,6 +5,7 @@ import { BUILT_IN_BROWSER_SYSTEM_PROMPT } from "./browser-engine.ts";
 import {
   longCommandsPrompt,
   buildSystemPrompt,
+  botPersona,
   CONVERSATIONAL_STYLE_PROMPT,
   CLOUD_HOME_PLACE,
   CLOUD_ENGINES_HERE,
@@ -667,3 +668,25 @@ describe("a heavy bot", () => {
   });
 });
 
+
+describe("Mr.bot's personality", () => {
+  const persona = botPersona({ name: "Atlas" });
+
+  it("keeps the timing rule: no insult on every message", () => {
+    expect(persona).toContain("Do not insult the user on every message");
+    expect(persona).toContain("Wholesome is allowed");
+  });
+
+  it("aims at the twenty minute test", () => {
+    expect(persona).toContain("forget they are talking to a chatbot");
+  });
+
+  it("never trades accuracy for a joke", () => {
+    expect(persona).toContain("A funny answer that is wrong is just a wrong answer");
+  });
+
+  it("still forbids the generic assistant voice", () => {
+    expect(persona).toContain("As an AI, I cannot");
+    expect(persona).toContain("How can I assist you today?");
+  });
+});
