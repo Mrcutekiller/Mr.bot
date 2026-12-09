@@ -6,22 +6,25 @@ import { buildDocument, BUILD_STEPS } from "@/lib/build-page";
 import { cn } from "@/lib/cn";
 import { closeStudio, useStudio } from "@/lib/studio-pane";
 import { t } from "@/lib/i18n";
-import { useStore } from "@/state/store";
+import { useStoreSelector } from "@/state/store-select";
 import { PANEL_MIN_WIDTH, useComputerPanelResize } from "./computer-panel-resize";
+
+/** The panel that takes the chat's right side, if any: the build pane gives way rather than stacking on top of it. */
+const sidePanelTaken = (state: { computerOpen: boolean; settingsOpen: boolean; inspectorOpen: boolean; activityOpen: boolean; activeView: string }) =>
+  state.computerOpen || state.settingsOpen || state.inspectorOpen || state.activityOpen || state.activeView !== "chat";
 
 /** The page being built, live, beside the chat, with the step it is on explained underneath in plain words. The person
  * watches the page appear and reads why, instead of reading code. */
 export function BuildPane({ threadId }: { threadId: string | undefined }) {
   const studio = useStudio();
-  const { state } = useStore();
-  const otherPanel = state.computerOpen || state.settingsOpen || state.inspectorOpen || state.activityOpen;
+  const otherPanel = useStoreSelector(sidePanelTaken);
   const hadOtherPanel = useRef(otherPanel);
   useEffect(() => {
     if (otherPanel && !hadOtherPanel.current) closeStudio();
     hadOtherPanel.current = otherPanel;
   }, [otherPanel]);
   useEffect(() => closeStudio, [threadId]);
-  if (!studio || studio.kind !== "build" || otherPanel || state.activeView !== "chat") return null;
+  if (!studio || studio.kind !== "build" || otherPanel) return null;
   return <BuildDock key={studio.subject ?? "build"} title={studio.subject ?? "Your page"} />;
 }
 

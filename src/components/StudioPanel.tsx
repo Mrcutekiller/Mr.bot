@@ -5,25 +5,28 @@ import { useCaptionChrome } from "@/components/DesktopCapabilities";
 import { cn } from "@/lib/cn";
 import { closeStudio, useStudio } from "@/lib/studio-pane";
 import { t } from "@/lib/i18n";
-import { useStore } from "@/state/store";
+import { useStoreSelector } from "@/state/store-select";
 import { PANEL_MIN_WIDTH, useComputerPanelResize } from "./computer-panel-resize";
 import { VideoEditorPane } from "./VideoEditorPane";
 import { WhiteboardPane } from "./WhiteboardPane";
+
+/** The panel that takes the chat's right side, if any: the studio gives way rather than stacking on top of it. */
+const sidePanelTaken = (state: { computerOpen: boolean; settingsOpen: boolean; inspectorOpen: boolean; activityOpen: boolean; activeView: string }) =>
+  state.computerOpen || state.settingsOpen || state.inspectorOpen || state.activityOpen || state.activeView !== "chat";
 
 /** The studio beside the conversation, where the Computer panel sits: the video editor, the whiteboard, or a page being
  * built, live, with the transcript and the message box still in reach. It gives way when another panel takes that side,
  * and closes when the chat changes. */
 export function StudioPanel({ threadId }: { threadId: string | undefined }) {
   const studio = useStudio();
-  const { state } = useStore();
-  const otherPanel = state.computerOpen || state.settingsOpen || state.inspectorOpen || state.activityOpen;
+  const otherPanel = useStoreSelector(sidePanelTaken);
   const hadOtherPanel = useRef(otherPanel);
   useEffect(() => {
     if (otherPanel && !hadOtherPanel.current) closeStudio();
     hadOtherPanel.current = otherPanel;
   }, [otherPanel]);
   useEffect(() => closeStudio, [threadId]);
-  if (!studio || otherPanel || state.activeView !== "chat" || studio.kind === "build") return null;
+  if (!studio || otherPanel || studio.kind === "build") return null;
   return <StudioDock key={studio.kind} kind={studio.kind} />;
 }
 
