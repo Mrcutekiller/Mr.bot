@@ -1130,13 +1130,9 @@ function injectedEnvironment(cfg: AppConfig, instanceId: string, driver: string)
     if (cfg.openrouter?.key) environment.set("OMB_OPENROUTER_API_KEY", cfg.openrouter.key);
   } else if (driver === "openai-compat" && instanceId === GEMINI_API_INSTANCE) {
     if (cfg.gemini?.key) environment.set("OMB_GEMINI_CHAT_API_KEY", cfg.gemini.key);
-  } else if (driver === "openai-compat" && instanceId === FREEMODEL_API_INSTANCE) {
-    // Mr.bot Free AI has its own key and endpoint; the shared compat key must never reach it.
-  } else {
-    if (driver === "openai-compat" && cfg.openaiCompat?.key)
-      environment.set("OPENAI_COMPAT_API_KEY", cfg.openaiCompat.key);
-    if (driver === "openai-compat" && cfg.openaiCompat?.url)
-      environment.set("OPENAI_COMPAT_URL", cfg.openaiCompat.url);
+  } else if (driver === "openai-compat" && instanceId !== FREEMODEL_API_INSTANCE) {
+    if (cfg.openaiCompat?.key) environment.set("OPENAI_COMPAT_API_KEY", cfg.openaiCompat.key);
+    if (cfg.openaiCompat?.url) environment.set("OPENAI_COMPAT_URL", cfg.openaiCompat.url);
   }
   if (driver === "opencodeGo") {
     for (const [name, key] of Object.entries(openCodeProviderKeys(cfg))) environment.set(name, key);
