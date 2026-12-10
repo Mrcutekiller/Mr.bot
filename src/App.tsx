@@ -21,7 +21,6 @@ import { viewerClosedRelease } from "@/components/computer-takeover";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
 import { HandoffExchangeHost } from "@/components/HandoffExchange";
-import { ModelStrip } from "@/components/ModelStrip";
 import { GroupView } from "@/components/GroupView";
 import { ForkPanel } from "@/components/ForkPanel";
 import { RoomFeedView } from "@/components/room-feed/RoomFeedView";
@@ -476,7 +475,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <GroupView key={group.id} group={group} />
       ) : bot ? (
         <div className="flex min-w-0 flex-1 flex-col">
-          <ModelStrip bot={chatBot ?? bot} />
           <HandoffExchangeHost bot={chatBot ?? bot}><ChatView bot={chatBot ?? bot} /></HandoffExchangeHost>
         </div>
       ) : noEngines ? (

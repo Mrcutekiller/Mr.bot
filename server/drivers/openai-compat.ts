@@ -327,10 +327,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           headers: { authorization: `Bearer ${apiKey}` },
           signal: AbortSignal.timeout(8_000),
         });
-        if (!response.ok) {
-          if (!config.model && catalog === seeded) catalog = NO_MODELS;
-          return;
-        }
+        if (!response.ok) return;
         type Row = OpenRouterModelRow & Record<string, unknown> & { name?: unknown; created?: unknown; owned_by?: unknown };
         const json = await response.json() as { data?: Row[] } | Row[];
         let rows = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
@@ -358,10 +355,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
             ...(config.catalog === "openai" ? {} : { custom: true }),
           });
         }
-        if (!options.length) {
-          if (!config.model && catalog === seeded) catalog = NO_MODELS;
-          return;
-        }
+        if (!options.length) return;
         // llama.cpp serves its configured slot size, which can be below the model's training window; never autoload.
         for (const selected of rows.filter((row) => row.owned_by === "llamacpp" && typeof row.id === "string")) {
           try {
@@ -383,9 +377,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           ordered.unshift({ id: config.model, label: config.model, custom: true });
         }
         catalog = { default: config.model ?? freeDefault(freeTools) ?? ordered[0].id, options: ordered };
-      } catch {
-        if (!config.model && catalog === seeded) catalog = NO_MODELS;
-      }
+      } catch {}
     };
     const loading = apiKey ? Promise.all([
       config.model ? null : freeTier().then((free) => {
