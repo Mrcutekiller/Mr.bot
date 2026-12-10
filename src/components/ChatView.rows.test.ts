@@ -204,8 +204,10 @@ describe("chat transcript rows", () => {
       expect(await speak()).toEqual([]);
       expect(barButtons()).toBe(2);
       await switchTo("host");
-      expect(await speak()).toEqual([`${t("chat.speak.needsKey")} (off)`, `${t("chat.speak.needsKey")} (off)`]);
-      expect(barButtons()).toBe(0);
+      // The server has no working voice here, so the device's own voices speak instead of the button going dead:
+      // the "needs a key" row is what a person saw before that fallback existed.
+      expect(await speak()).toEqual([]);
+      expect(barButtons()).toBe(2);
     } finally {
       window.ogb = bridge;
     }

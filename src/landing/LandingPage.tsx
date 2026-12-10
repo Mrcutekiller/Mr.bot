@@ -346,7 +346,7 @@ export function LandingPage() {
           return;
         }
         try {
-          const ghRes = await fetch("https://api.github.com/repos/Mrcutekiller/Mr.bot/releases/latest");
+          const ghRes = await serverFetch("https://api.github.com/repos/Mrcutekiller/Mr.bot/releases/latest");
           if (ghRes.ok) {
             const release = (await ghRes.json()) as {
               assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;

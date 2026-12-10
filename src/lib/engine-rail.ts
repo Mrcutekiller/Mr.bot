@@ -4,11 +4,10 @@ import { t } from "@/lib/i18n";
 
 export { engineDisplayName } from "@/lib/engine-name";
 
-export function configuredModelInstances(instances: readonly InstanceInfo[], _selectedInstanceId?: string): InstanceInfo[] {
+export function configuredModelInstances(instances: readonly InstanceInfo[], selectedInstanceId?: string): InstanceInfo[] {
   return instances.filter((instance) =>
-    instance.snapshot.state === "available"
-      && instance.snapshot.authenticated !== false
-      && (instance.models.options.length > 0 || instance.snapshot.chatgptPlan === true));
+    instance.instanceId === selectedInstanceId
+      || (instance.snapshot.state === "available" && (instance.models.options.length > 0 || instance.snapshot.chatgptPlan === true)));
 }
 
 export function isCustomOnly(instance: { access?: InstanceInfo["access"] } | undefined): boolean {

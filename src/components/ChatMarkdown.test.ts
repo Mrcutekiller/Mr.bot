@@ -672,7 +672,7 @@ describe("a bot's link to a page it published", () => {
     }
   }
 
-  it("in the desktop app, opens like the card's Open: in the bot's browser panel, never as a message", async () => {
+  it("in the desktop app, opens like the card's Open: beside the chat, never as a message", async () => {
     const openExternal = vi.fn(async () => {});
     window.ogb = { platform: "darwin", openExternal } as unknown as typeof window.ogb;
     const dispatch = vi.fn();
@@ -680,7 +680,13 @@ describe("a bot's link to a page it published", () => {
       const state = { ...initialState, selectedId: "pepper", bots: [{ id: "pepper" }], config: { features: { browser: true }, browserEngine: { kind: "engine" } } };
       const click = await clickPage({ state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} } as never);
       expect(click.defaultPrevented).toBe(true);
-      expect(dispatch.mock.calls).toEqual([[{ type: "toggleComputer", open: true }]]);
+      // The preview takes the chat's right side, so every panel that was there gives way to it.
+      expect(dispatch.mock.calls).toEqual([
+        [{ type: "toggleComputer", open: false }],
+        [{ type: "toggleSettings", open: false }],
+        [{ type: "toggleInspector", open: false }],
+        [{ type: "toggleActivity", open: false }],
+      ]);
       expect(openExternal).not.toHaveBeenCalled();
     } finally {
       delete window.ogb;
