@@ -6,15 +6,16 @@ import { PaymentCheckoutModal } from "./PaymentCheckoutModal";
 import { TaglineReveal } from "./TaglineReveal";
 import { DownloadCards, DownloadPageView } from "./DownloadPageView";
 import { LandingFaqSection, LandingFooter } from "./LandingFaqFooter";
+import { DesktopShelf } from "./DesktopShelf";
 import { EditorialStoryScenes, ScrollStoryBackdrop } from "./ScrollStoryBackdrop";
 import {
   ArrowRight,
+  BookOpen,
   CalendarClock,
   Check,
   CheckCircle2,
   ChevronDown,
   Code2,
-  Download,
   ExternalLink,
   Globe,
   Instagram,
@@ -403,12 +404,77 @@ export function LandingPage() {
       });
   }, []);
 
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (
+      isDownloadRoute ||
+      !root ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const sections = root.querySelectorAll<HTMLElement>("#main-content > section");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { root, threshold: 0.12, rootMargin: "0px 0px -24px 0px" },
+    );
+
+    sections.forEach((section) => {
+      section.classList.add("mrbot-section-reveal");
+      observer.observe(section);
+    });
+
+    return () => {
+      observer.disconnect();
+      sections.forEach((section) => section.classList.remove("mrbot-section-reveal", "is-visible"));
+    };
+  }, [isDownloadRoute]);
+
   const activeBot = PREVIEW_BOTS.find((b) => b.id === activeBotId) ?? PREVIEW_BOTS[0]!;
 
   const windows = status?.windows;
   const windowsHref = windows?.available && windows.url ? windows.url : null;
   const windowsFilename = windows?.filename ?? "Mr.bot-Setup.exe";
   const isAm = lang === "am";
+  const heroCapabilities = [
+    {
+      icon: MessageCircle,
+      label: isAm ? "AI ውይይት እና ኤጀንቶች" : "AI chat and agents",
+      description: isAm
+        ? "ጥያቄዎችን ይጠይቁ፣ ሞዴሎችን ይምረጡ እና ለተደጋጋሚ ሥራ ልዩ ቦቶችን ይፍጠሩ።"
+        : "Ask questions, choose models, and create specialist bots for the work you repeat.",
+    },
+    {
+      icon: Code2,
+      label: isAm ? "ድር እና UI/UX ንድፍ" : "Web and UI/UX design",
+      description: isAm
+        ? "የድረ ገጽ ሀሳቦችን ያዳብሩ፣ የተጠቃሚ መገናኛን ያስተካክሉ እና ወደ ሚሰራ ኮድ ይቀይሩ።"
+        : "Shape website ideas, refine interface details, and turn the direction into working code.",
+    },
+    {
+      icon: Video,
+      label: isAm ? "ቪዲዮ እና ድምፅ" : "Video and audio",
+      description: isAm
+        ? "ቪዲዮዎችን በቀለም፣ በሽግግር፣ በጽሑፍ እና በሙዚቃ ያስተካክሉ።"
+        : "Edit clips with color, transitions, captions, and music controls.",
+    },
+    {
+      icon: BookOpen,
+      label: isAm ? "ጥናት እና አውቶሜሽን" : "Study and automation",
+      description: isAm
+        ? "በዋይትቦርድ ይማሩ፣ ከዚያ ተደጋጋሚ ልጥፎችን ያቅዱ።"
+        : "Learn with a live whiteboard, then schedule routine social posts.",
+    },
+  ];
 
   function openCbeModal(plan: (typeof ETHIOPIA_PLANS)[number]) {
     setSelectedPlan(plan);
@@ -467,11 +533,11 @@ export function LandingPage() {
   }
 
   return (
-    <div ref={scrollRef} id="top" className="mrbot-landing fixed inset-0 overflow-x-hidden overflow-y-auto scroll-smooth antialiased selection:bg-[#3ecf8e]/30 selection:text-white">
+    <div ref={scrollRef} id="top" className="mrbot-landing fixed inset-0 overflow-x-hidden overflow-y-auto scroll-smooth antialiased selection:bg-[#dce2ea]/30 selection:text-white">
       <ScrollStoryBackdrop scrollRef={scrollRef} />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#3ecf8e] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#dce2ea] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
       >
         {isAm ? "ወደ ዋናው ይዘት እለፍ" : "Skip to content"}
       </a>
@@ -505,14 +571,14 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => setLang((l) => (l === "en" ? "am" : "en"))}
-            className="caption-3 rounded-full border border-white/15 bg-[#1F1F1F] px-3 py-1.5 text-[#d4d4d8] transition-colors duration-300 hover:border-[#3ecf8e]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+            className="caption-3 rounded-full border border-white/15 bg-[#1F1F1F] px-3 py-1.5 text-[#d4d4d8] transition-colors duration-300 hover:border-[#dce2ea]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce2ea]"
             title="Switch English / አማርኛ"
           >
             EN | አማ
           </button>
           <a
             href="/pair?action=signup"
-            className="button-sm hidden rounded-full bg-white px-3 py-1.5 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] sm:inline-flex"
+            className="button-sm hidden rounded-full bg-[#dce2ea] px-3 py-1.5 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] sm:inline-flex"
           >
             {isAm ? "በነፃ ጀምር" : "Start free"}
           </a>
@@ -560,7 +626,7 @@ export function LandingPage() {
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
                 style={{ animationDelay: `${Math.min(idx * 60, 400)}ms` }}
-                className="heading-4 mrbot-enter text-white transition-colors hover:text-[#3ecf8e]"
+                className="heading-4 mrbot-enter text-white transition-colors hover:text-[#dce2ea]"
               >
                 {item.label}
               </a>
@@ -569,13 +635,15 @@ export function LandingPage() {
           <a
             href="/pair?action=signup"
             onClick={() => setMobileMenuOpen(false)}
-            className="button-md inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black"
+            className="button-md inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#dce2ea] px-3 py-2 text-black"
           >
             {isAm ? "በነፃ ጀምር" : "Start free in browser"}
             <ArrowRight size={16} />
           </a>
         </div>
       ) : null}
+
+      {!isDownloadRoute ? <DesktopShelf /> : null}
 
       <main id="main-content" className="relative mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         {isDownloadRoute ? (
@@ -588,57 +656,64 @@ export function LandingPage() {
           />
         ) : (
           <>
-            {/* Hero — B5: max 680px, text gradient only, single primary CTA above the fold */}
-            <section className="relative flex flex-col items-center pt-12 text-center sm:pt-20">
-              <div className="mrbot-enter mb-5 flex flex-col items-center justify-center gap-3">
-                <AnimatedBotLogo size={64} speaking={false} interactive />
-                <span className="caption-3 inline-flex items-center rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
-                  {isAm ? "ለኢትዮጵያ የተዘጋጀ · በብር ይክፈሉ" : "Built for Ethiopia · Pay in ETB"}
-                </span>
-              </div>
+            <section className="mrbot-showcase-hero relative grid items-center gap-4 pt-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-0 lg:pt-0">
+              <div className="mrbot-hero-copy order-1 z-10 max-w-2xl">
+                <div className="mrbot-enter mb-5 inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#dce2ea] shadow-[0_0_12px_rgba(62,207,142,0.7)]" />
+                  <span className="caption-3 tracking-[0.18em] text-[#d4d4d8]">
+                    {isAm ? "የMr.bot የAI የሥራ ቦታ" : "YOUR AI WORKSPACE · BUILT FOR ETHIOPIA"}
+                  </span>
+                </div>
 
-              <h1 className="heading-1 mrbot-enter-delay-1 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
-                {isAm ? (
-                  <>
-                    የኢትዮጵያ AI ስቱዲዮ
-                    <br />
-                    ለቪዲዮ፣ ለጥናት እና ለ24/7 ስራ
-                  </>
-                ) : (
-                  <>
-                    Create videos, study faster,
-                    <br />
-                    and automate 24/7 in Birr
-                  </>
-                )}
-              </h1>
+                <h1 className="heading-1 mrbot-showcase-title mrbot-enter-delay-1 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-transparent">
+                  {isAm ? (
+                    <>
+                      ከመጀመሪያ ሀሳብ
+                      <br />
+                      እስከ ውጤት።
+                    </>
+                  ) : (
+                    <>
+                      Your AI desk
+                      <br />
+                      for finished work.
+                    </>
+                  )}
+                </h1>
 
-              <p className="body-3 mrbot-enter-delay-1 mt-4 max-w-[680px] text-[#a1a1aa]">
-                {isAm
-                  ? "ቪዲዮዎችን በአማርኛ ጽሑፍ ያዘጋጁ፣ 24/7 በራሱ ፖስት እንዲያደርግ ያድርጉ፣ ወይም በስማርት ዋይትቦርድ አጥኑ — ሁሉንም በሲቢኢ ብር እና በቴሌብር።"
-                  : "Generate vertical videos with Amharic captions, run scheduled social posts around the clock, and study with an interactive AI whiteboard."}
-              </p>
+                <p className="body-3 mrbot-enter-delay-1 mt-5 max-w-[560px] text-[#a1a1aa]">
+                  {isAm
+                    ? "ይወያዩ፣ ድረ ገጾችን ይንደፉ እና ይገንቡ፣ ቪዲዮ ያስተካክሉ፣ በዋይትቦርድ ይማሩ እና ተደጋጋሚ ሥራዎችን በአንድ የAI የሥራ ቦታ ያከናውኑ።"
+                    : "Mr.bot is a desktop AI workspace for chat, design, code, real 3D assets, live side by side video editing, learning, and routine work. Ask once and keep the work moving on your PC."}
+                </p>
 
-              <div className="mrbot-enter-delay-2 mt-8 flex flex-col items-center gap-3">
-                <div className="flex flex-col items-center gap-3 sm:flex-row">
+                <div className="mrbot-enter-delay-2 mt-7 flex flex-wrap items-center gap-4">
                   <a
                     href="/pair?action=signup"
-                    className="button-md inline-flex items-center gap-2 rounded-lg bg-[#3ecf8e] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+                    className="button-md inline-flex items-center gap-2 rounded-lg bg-[#dce2ea] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce2ea]"
                   >
                     {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
                     <ArrowRight size={16} />
                   </a>
-                  <a
-                    href={windowsHref ?? "/download"}
-                    className="button-md inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-                  >
-                    <Download size={16} />
-                    {isAm ? "ለWindows አውርድ" : "Download for Windows"}
-                  </a>
+                  <p className="caption-2 text-[#a1a1aa]">
+                    {isAm ? "API ቁልፍ አያስፈልግም · አማርኛ እና እንግሊዝኛ" : "No API key needed · English and Amharic"}
+                  </p>
                 </div>
-                <p className="caption-2 text-[#a1a1aa]">
-                  {isAm ? "ክሬዲት ካርድ አያስፈልግም · Windows 10 እና 11" : "No credit card required · Windows 10 and 11"}
-                </p>
+              </div>
+
+              <div className="mrbot-showcase-stage mrbot-enter-delay-3 relative order-2 mx-auto flex w-full items-center justify-center">
+                <div aria-hidden="true" className="mrbot-stage-orbit mrbot-stage-orbit--outer" />
+                <div aria-hidden="true" className="mrbot-stage-orbit mrbot-stage-orbit--middle" />
+                <div aria-hidden="true" className="mrbot-stage-orbit mrbot-stage-orbit--inner" />
+                <div className="mrbot-mascot-float relative z-10">
+                  <AnimatedBotLogo size={390} speaking={false} interactive showTile={false} className="mrbot-hero-mascot" />
+                </div>
+                {heroCapabilities.map(({ icon: Icon, label }, index) => (
+                  <span key={label} className={`mrbot-stage-node mrbot-stage-node--${index + 1}`}>
+                    <Icon aria-hidden="true" size={15} className="shrink-0 text-[#dce2ea]" />
+                    <span>{label}</span>
+                  </span>
+                ))}
               </div>
             </section>
 
@@ -707,7 +782,7 @@ export function LandingPage() {
                         <span className="text-[14px] font-semibold text-white">{activeBot.name}</span>
                       </div>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#15171c] px-3 py-1 text-[11px] text-[#d4d4d8]">
-                        <Sparkles size={11} className="text-[#3ecf8e]" />
+                        <Sparkles size={11} className="text-[#dce2ea]" />
                         English &amp; አማርኛ
                       </span>
                     </div>
@@ -739,33 +814,38 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Audience Split: For Creators vs For Students */}
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
-                  <span className="inline-flex items-center rounded-full bg-[#3ecf8e]/15 px-3 py-1 text-[11px] font-semibold text-[#3ecf8e]">
-                    {isAm ? "ለይዘት ፈጣሪዎች" : "For Creators"}
-                  </span>
-                  <h3 className="mt-3 text-[18px] font-semibold text-white">
-                    {isAm ? "ቪዲዮ ይፍጠሩ፣ በአማርኛ ይጻፉ፣ 24/7 ፖስት ያድርጉ" : "Create videos, add Amharic captions, autopost 24/7"}
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
+              <div className="mt-8">
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="caption-3 tracking-widest text-[#dce2ea]">
+                      {isAm ? "MR.BOT የሥራ ቦታ" : "THE MR.BOT WORKSPACE"}
+                    </p>
+                    <h2 className="heading-3 mt-2 text-white">
+                      {isAm ? "ከMr.bot ጋር ምን ማድረግ ይችላሉ?" : "Explore what you can do with Mr.bot"}
+                    </h2>
+                  </div>
+                  <p className="body-6 max-w-sm text-[#a1a1aa]">
                     {isAm
-                      ? "በAI ቪዲዮ ያዘጋጁ፣ በራሱ ወደ 9:16 TikTok እና Reels ይቀይሩ፣ ትክክለኛ የአማርኛ (ግዕዝ) እና የእንግሊዝኛ ጽሑፍ ይጨምሩ — ኮምፒውተርዎ ቢጠፋም 24/7 በራሱ ፖስት ያድርግልዎ።"
-                      : "Generate AI videos, auto-crop to 9:16 TikToks and Reels, and burn in accurate Amharic (Ge'ez) and English captions — with 24/7 cloud autoposting even when your PC is off."}
+                      ? "ከጥያቄ፣ ከፈጠራ ሀሳብ ወይም ከሚደጋገም ሥራ ይጀምሩ።"
+                      : "See the desktop tools before you download: each workspace is built for a different kind of finished result."}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-colors hover:border-[#3ecf8e]/40">
-                  <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
-                    {isAm ? "ለተማሪዎች" : "For Students"}
-                  </span>
-                  <h3 className="mt-3 text-[18px] font-semibold text-white">
-                    {isAm ? "የግል AI አስተማሪዎ — በዋይትቦርድ እና በድምፅ" : "Your personal AI tutor — on a whiteboard & by voice"}
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#a1a1aa]">
-                    {isAm
-                      ? "የቤት ሥራዎን ፎቶ አንስተው በዝርዝር ይረዱ፣ ደረጃ በደረጃ ፍንጭ ያግኙ፣ ፍላሽካርዶችን ይፍጠሩ እና ለ12ኛ ክፍል ብሔራዊ ፈተና (EUEE) በአማርኛ ወይም በእንግሊዝኛ ይዘጋጁ።"
-                      : "Snap a photo of your homework for step-by-step explanations, unlock Socratic hints, build instant flashcards, and prep for Ethiopia's Grade 12 national exam (EUEE) in English or Amharic."}
-                  </p>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {heroCapabilities.map(({ icon: Icon, label, description }, index) => (
+                    <article
+                      key={label}
+                      className="group rounded-2xl border border-white/10 bg-[#181818]/90 p-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#dce2ea]/10 text-[#dce2ea] transition-colors duration-300 group-hover:bg-[#dce2ea]/20">
+                          <Icon aria-hidden="true" size={18} />
+                        </span>
+                        <span className="caption-5 font-mono text-[#71717a]">{String(index + 1).padStart(2, "0")}</span>
+                      </div>
+                      <h3 className="title-2 mt-5 text-white">{label}</h3>
+                      <p className="body-6 mt-2 text-[#a1a1aa]">{description}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
             </section>
@@ -808,7 +888,7 @@ export function LandingPage() {
             <section id="workflow" className="mt-16 sm:mt-20">
               <div className="text-center">
                 <h2 className="text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
-                  {isAm ? <>በ3 ቀላል ደረጃዎች <span className="text-[#3ecf8e]">በራስ-ሰር</span> ይጀምሩ</> : <>From idea to <span className="text-[#3ecf8e]">autopilot</span> in 3 steps</>}
+                  {isAm ? <>በ3 ቀላል ደረጃዎች <span className="text-[#dce2ea]">በራስ-ሰር</span> ይጀምሩ</> : <>From idea to <span className="text-[#dce2ea]">autopilot</span> in 3 steps</>}
                 </h2>
                 <p className="mt-2 text-[14px] text-[#a1a1aa]">
                   {isAm ? "AI ውይይት፣ ቪዲዮ ፈጠራ እና ራስ-ሰር መለጠፊያ በአንድ ቦታ።" : "One workspace for AI chat, video creation, editing, and social publishing."}
@@ -820,7 +900,7 @@ export function LandingPage() {
                   return (
                     <div key={item.step} className="rounded-2xl border border-white/10 bg-[#0d0e11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/25">
                       <div className="flex items-center justify-between">
-                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#3ecf8e]/15 text-[#3ecf8e]">
+                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#dce2ea]/15 text-[#dce2ea]">
                           <Icon size={20} />
                         </div>
                         <span className="font-mono text-[12px] text-[#71717a]">{item.step}</span>
@@ -836,7 +916,7 @@ export function LandingPage() {
             {/* Real 9:16 TikTok Video Editing: side-by-side autoplay & auto-loop */}
             <section id="demo-video" className="mt-16 sm:mt-24">
               <div className="mx-auto max-w-[680px] text-center">
-                <div className="caption-3 inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#181818] px-3 py-1 text-[#3ecf8e]">
+                <div className="caption-3 inline-flex items-center gap-1.5 rounded-full border border-[#dce2ea]/30 bg-[#181818] px-3 py-1 text-[#dce2ea]">
                   <Video size={13} />
                   {isAm ? "የቪዲዮ አርትዖት · በፊት እና በኋላ" : "9:16 Video Editing · Before & After"}
                 </div>
@@ -871,12 +951,12 @@ export function LandingPage() {
                   />
                 </div>
 
-                <div className="rounded-xl border border-[#3ecf8e]/40 bg-[#1F1F1F] p-4">
+                <div className="rounded-xl border border-[#dce2ea]/40 bg-[#1F1F1F] p-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="caption-4 rounded-full bg-[#3ecf8e]/20 px-2.5 py-0.5 text-[#3ecf8e]">
+                    <span className="caption-4 rounded-full bg-[#dce2ea]/20 px-2.5 py-0.5 text-[#dce2ea]">
                       AFTER · Edited by Mr.bot
                     </span>
-                    <span className="caption-5 text-[#3ecf8e]">Color + Captions</span>
+                    <span className="caption-5 text-[#dce2ea]">Color + Captions</span>
                   </div>
                   <video
                     src="/landing/tiktok-after.mp4"
@@ -887,7 +967,7 @@ export function LandingPage() {
                     controls
                     preload="auto"
                     aria-label="Edited 9:16 TikTok clip with color grade and captions by Mr.bot"
-                    className="mx-auto aspect-[9/16] max-h-[460px] w-full rounded-lg border border-[#3ecf8e]/30 bg-black object-cover"
+                    className="mx-auto aspect-[9/16] max-h-[460px] w-full rounded-lg border border-[#dce2ea]/30 bg-black object-cover"
                   />
                 </div>
               </div>
@@ -899,7 +979,7 @@ export function LandingPage() {
             <section id="downloads" className="mt-16 sm:mt-24">
               <div className="mx-auto max-w-[680px] text-center">
                 <h2 className="heading-3 text-white">
-                  {isAm ? <><span className="text-[#3ecf8e]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#3ecf8e]">Mr.bot</span></>}
+                  {isAm ? <><span className="text-[#dce2ea]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#dce2ea]">Mr.bot</span></>}
                 </h2>
                 <p className="body-6 mt-2 text-[#a1a1aa]">
                   {isAm ? "በWindows ኮምፒውተር ላይ የMr.bot ዴስክቶፕ መተግበሪያን ይጠቀሙ።" : "Download the Mr.bot Windows desktop app and run your work locally 24/7."}
@@ -918,7 +998,7 @@ export function LandingPage() {
             {/* Pricing Section (Ethiopia · ETB · CBE Birr & Telebirr) */}
             <section id="pricing" className="mt-16 sm:mt-20">
               <div className="text-center">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dce2ea]/30 bg-[#dce2ea]/10 px-3 py-1 text-[12px] font-medium text-[#dce2ea]">
                   {isAm ? "በሲቢኢ ብር እና በቴሌብር ይክፈሉ · ቪዛ ካርድ አያስፈልግም" : "Pay with CBE Birr & Telebirr · No Visa card required"}
                 </div>
                 <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[34px]">
@@ -933,7 +1013,7 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={() => setBillingCycle("monthly")}
-                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "monthly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "monthly" ? "bg-[#dce2ea] text-black" : "text-[#a1a1aa] hover:text-white"
                       }`}
                   >
                     {isAm ? "በወር (Monthly)" : "Monthly"}
@@ -941,7 +1021,7 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={() => setBillingCycle("yearly")}
-                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "yearly" ? "bg-[#3ecf8e] text-black" : "text-[#a1a1aa] hover:text-white"
+                    className={`rounded-full px-4 py-1.5 font-medium transition-colors ${billingCycle === "yearly" ? "bg-[#dce2ea] text-black" : "text-[#a1a1aa] hover:text-white"
                       }`}
                   >
                     {isAm ? "በዓመት · 20% ቅናሽ" : "Yearly · Save 20%"}
@@ -959,7 +1039,7 @@ export function LandingPage() {
                     <div
                       key={plan.name}
                       className={`flex flex-col justify-between rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-1.5 ${plan.highlight
-                        ? "border-[#3ecf8e]/60 bg-[#0d1411] shadow-lg shadow-[#3ecf8e]/10 hover:border-[#3ecf8e]"
+                        ? "border-[#dce2ea]/60 bg-[#0d1411] shadow-lg shadow-[#dce2ea]/10 hover:border-[#dce2ea]"
                         : "border-white/10 bg-[#0d0e11] hover:border-white/25"
                         }`}
                     >
@@ -968,7 +1048,7 @@ export function LandingPage() {
                           <h3 className="text-[17px] font-semibold text-white">{isAm ? plan.nameAm : plan.name}</h3>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${plan.highlight
-                              ? "bg-[#3ecf8e]/20 text-[#3ecf8e]"
+                              ? "bg-[#dce2ea]/20 text-[#dce2ea]"
                               : "bg-white/10 text-[#a1a1aa]"
                               }`}
                           >
@@ -980,7 +1060,7 @@ export function LandingPage() {
                           <span className="text-[12px] text-[#71717a]">{periodLabel}</span>
                         </div>
                         {billingCycle === "yearly" && numericAmount > 0 ? (
-                          <p className="mt-1 text-[11px] font-medium text-[#3ecf8e]">
+                          <p className="mt-1 text-[11px] font-medium text-[#dce2ea]">
                             {isAm ? "በዓመት ሲከፈል · 20% ቅናሽ" : "Billed yearly · Save 20%"}
                           </p>
                         ) : null}
@@ -988,7 +1068,7 @@ export function LandingPage() {
                         <ul className="mt-4 space-y-2">
                           {features.map((feat) => (
                             <li key={feat} className="flex items-start gap-2 text-[12px] text-[#d4d4d8]">
-                              <Check size={14} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                              <Check size={14} className="mt-0.5 shrink-0 text-[#dce2ea]" />
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -999,7 +1079,7 @@ export function LandingPage() {
                           type="button"
                           onClick={() => openCbeModal(plan)}
                           className={`mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-semibold transition-all duration-200 active:scale-[0.97] ${plan.highlight
-                            ? "bg-[#3ecf8e] text-black"
+                            ? "bg-[#dce2ea] text-black"
                             : "border border-white/15 bg-white/5 text-white hover:bg-white/10"
                             }`}
                         >
@@ -1023,7 +1103,7 @@ export function LandingPage() {
               {/* Pricing Trust Bar */}
               <div className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-[#0d0e11] p-4 sm:grid-cols-3 sm:p-5">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#dce2ea]" />
                   <div>
                     <p className="text-[13px] font-semibold text-white">
                       {isAm ? "ፈጣን የክፍያ ማረጋገጫ" : "Fast Receipt Verification"}
@@ -1036,7 +1116,7 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <MessageCircle size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <MessageCircle size={18} className="mt-0.5 shrink-0 text-[#dce2ea]" />
                   <div>
                     <p className="text-[13px] font-semibold text-white">
                       {isAm ? "ቀጥተኛ የሰው ድጋፍ" : "Direct Human Backup"}
@@ -1049,7 +1129,7 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#3ecf8e]" />
+                  <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#dce2ea]" />
                   <div>
                     <p className="text-[13px] font-semibold text-white">
                       {isAm ? "ደህንነቱ የተጠበቀ እና ሚስጥራዊ" : "Private & Isolated"}
@@ -1068,11 +1148,11 @@ export function LandingPage() {
             <section id="about" className="mt-16 sm:mt-20">
               <div className="rounded-2xl border border-white/10 bg-[#0d0e11] p-5 sm:p-10">
                 <div className="max-w-3xl">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dce2ea]/30 bg-[#dce2ea]/10 px-3 py-1 text-[12px] font-medium text-[#dce2ea]">
                     {isAm ? "ስለ እኛ · ለኢትዮጵያ የተሰራ" : "About Us · Built for Ethiopia"}
                   </div>
                   <h2 className="mt-3 text-[24px] font-bold tracking-tight text-white sm:text-[32px]">
-                    {isAm ? <>በ<span className="text-[#3ecf8e]">Biruk (Mr.cute)</span> የተሰራ</> : <>Created by <span className="text-[#3ecf8e]">Biruk (Mr.cute)</span></>}
+                    {isAm ? <>በ<span className="text-[#dce2ea]">Biruk (Mr.cute)</span> የተሰራ</> : <>Created by <span className="text-[#dce2ea]">Biruk (Mr.cute)</span></>}
                   </h2>
                   <p className="mt-4 text-[14px] leading-relaxed text-[#d4d4d8]">
                     <strong className="text-white">Mr.bot</strong> was built by <strong className="text-white">Biruk (Mr.cute)</strong> with one clear mission: Ethiopians need powerful AI tools, video automation, and online business assistants more than anyone — yet global platforms lock us out by requiring international Mastercard/Visa cards and USD ($).
@@ -1091,7 +1171,7 @@ export function LandingPage() {
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/40 p-4">
                     <div className="flex items-center gap-2">
-                      <Globe size={15} className="text-[#3ecf8e]" />
+                      <Globe size={15} className="text-[#dce2ea]" />
                       <h3 className="text-[14px] font-semibold text-white">English &amp; አማርኛ Native</h3>
                     </div>
                     <p className="mt-1.5 text-[12px] leading-relaxed text-[#a1a1aa]">
@@ -1116,7 +1196,7 @@ export function LandingPage() {
                       href="https://instagram.com/mrcute_killer"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-4 py-2 text-[12px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#dce2ea] px-4 py-2 text-[12px] font-semibold text-black transition-transform duration-200 active:scale-[0.97]"
                     >
                       <Instagram size={15} />
                       <span>@mrcute_killer</span>
@@ -1128,7 +1208,7 @@ export function LandingPage() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
                     >
-                      <Code2 size={15} className="text-[#3ecf8e]" />
+                      <Code2 size={15} className="text-[#dce2ea]" />
                       <span>GitHub · Mrcutekiller</span>
                       <ExternalLink size={12} />
                     </a>
@@ -1138,7 +1218,7 @@ export function LandingPage() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/35 active:scale-[0.97]"
                     >
-                      <MessageCircle size={15} className="text-[#3ecf8e]" />
+                      <MessageCircle size={15} className="text-[#dce2ea]" />
                       <span>Telegram</span>
                       <ExternalLink size={12} />
                     </a>
@@ -1165,7 +1245,7 @@ export function LandingPage() {
                         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[14px] font-medium text-white"
                       >
                         <span>{isAm ? item.qAm : item.q}</span>
-                        <Plus size={16} className={`shrink-0 text-[#3ecf8e] transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`} />
+                        <Plus size={16} className={`shrink-0 text-[#dce2ea] transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`} />
                       </button>
                       {isOpen ? (
                         <div className="mrbot-enter border-t border-white/[0.06] px-5 py-3.5 text-[13px] leading-relaxed text-[#a1a1aa]">
@@ -1181,7 +1261,7 @@ export function LandingPage() {
             {/* Feature Requests & Feedback Section */}
             <section id="feedback" className="mt-16 sm:mt-20">
               <div className="text-center">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3ecf8e]/30 bg-[#3ecf8e]/10 px-3 py-1 text-[12px] font-medium text-[#3ecf8e]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dce2ea]/30 bg-[#dce2ea]/10 px-3 py-1 text-[12px] font-medium text-[#dce2ea]">
                   {isAm ? "የማሻሻያ ሀሳቦች እና አስተያየት" : "Feature Requests & Feedback"}
                 </div>
                 <h2 className="mt-3 text-[26px] font-bold tracking-tight text-white sm:text-[32px]">
@@ -1207,7 +1287,7 @@ export function LandingPage() {
                         >
                           <Star
                             size={18}
-                            className={star <= fbRating ? "fill-[#3ecf8e] text-[#3ecf8e]" : "text-[#52525b]"}
+                            className={star <= fbRating ? "fill-[#dce2ea] text-[#dce2ea]" : "text-[#52525b]"}
                           />
                         </button>
                       ))}
@@ -1223,7 +1303,7 @@ export function LandingPage() {
                     onChange={(e) => setFbName(e.target.value)}
                     placeholder={isAm ? "ለምሳሌ፡ አበበ" : "e.g. Abebe"}
                     maxLength={60}
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#dce2ea]"
                   />
 
                   <label className="mt-4 block text-[12px] text-[#a1a1aa]" htmlFor="fb-msg">
@@ -1236,17 +1316,17 @@ export function LandingPage() {
                     onChange={(e) => setFbMessage(e.target.value)}
                     placeholder={isAm ? "ሀሳብዎን እዚህ ይጻፉ..." : "Write your feedback or feature request..."}
                     maxLength={1000}
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#3ecf8e]"
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-[13px] text-white outline-none focus:border-[#dce2ea]"
                   />
 
                   {fbStatus ? (
-                    <p className="mt-2.5 text-[12px] text-[#3ecf8e]">{fbStatus}</p>
+                    <p className="mt-2.5 text-[12px] text-[#dce2ea]">{fbStatus}</p>
                   ) : null}
 
                   <button
                     type="submit"
                     disabled={fbBusy || !fbMessage.trim()}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2.5 text-[13px] font-semibold text-black transition-all duration-200 disabled:opacity-50 active:scale-[0.97]"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#dce2ea] px-5 py-2.5 text-[13px] font-semibold text-black transition-all duration-200 disabled:opacity-50 active:scale-[0.97]"
                   >
                     {fbBusy ? "Sending..." : isAm ? "አስተያየት ላክ" : "Send Feedback"}
                   </button>
@@ -1260,7 +1340,7 @@ export function LandingPage() {
                           <span className="text-[13px] font-semibold text-white">{item.name}</span>
                           <div className="flex items-center gap-0.5">
                             {Array.from({ length: item.rating }).map((_, idx) => (
-                              <Star key={idx} size={12} className="fill-[#3ecf8e] text-[#3ecf8e]" />
+                              <Star key={idx} size={12} className="fill-[#dce2ea] text-[#dce2ea]" />
                             ))}
                           </div>
                         </div>
