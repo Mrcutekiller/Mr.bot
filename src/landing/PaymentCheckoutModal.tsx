@@ -254,7 +254,7 @@ export function PaymentCheckoutModal({
                 : "We tie every payment intent and receipt to your signed-in account so your subscription activates automatically."}
             </p>
             <a
-              href="/pair"
+              href="/pair?action=signup"
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#3ecf8e] px-5 py-2 text-[13px] font-semibold text-black"
             >
               {isAm ? "ይግቡ ወይም መለያ ይፍጠሩ" : "Sign in / Create Account"}
@@ -411,7 +411,7 @@ export function PaymentCheckoutModal({
                     )}
                     {status === "VERIFIED" && (
                       <a
-                        href="/pair"
+                        href="/pair?action=signup"
                         className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3ecf8e] px-4 py-1.5 text-[12px] font-semibold text-black"
                       >
                         Continue to Mr.bot

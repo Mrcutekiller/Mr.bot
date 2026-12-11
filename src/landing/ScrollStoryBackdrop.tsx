@@ -2,11 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { ArrowRight } from "lucide-react";
 import { RevealSection } from "./TaglineReveal";
 
-/**
- * Multi-layer parallax backdrop inspired by scenic scroll-storytelling (design_taste.mp4).
- * Uses a single requestAnimationFrame-throttled scroll listener on the scroll container
- * and animates only GPU `transform: translate3d(...)` and `opacity`.
- */
+/** Subtle parallax contours keep attention on the product showcase and mascot. */
 export function ScrollStoryBackdrop({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> }) {
   const [scrollY, setScrollY] = useState(0);
 
@@ -37,47 +33,37 @@ export function ScrollStoryBackdrop({ scrollRef }: { scrollRef: RefObject<HTMLDi
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden bg-[#000000]">
-      {/* Far mountain ridge layer (Ethiopian highlands silhouette) */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         style={{ transform: `translate3d(0, ${farY}px, 0)` }}
-        className="absolute inset-x-0 top-0 h-[120vh] w-full opacity-55 transition-transform duration-100 ease-out"
+        className="absolute inset-x-0 top-0 h-[120vh] w-full opacity-70"
       >
-        <path
-          d="M0,620 L160,480 L310,540 L490,370 L670,490 L860,310 L1060,450 L1250,350 L1440,470 L1440,900 L0,900 Z"
-          fill="#181818"
-        />
-        <circle cx="960" cy="250" r="140" fill="#3ecf8e" fillOpacity="0.08" />
-        <circle cx="960" cy="250" r="76" fill="#3ecf8e" fillOpacity="0.12" />
+        <path d="M 790 -70 C 1010 42 1225 188 1490 445" fill="none" stroke="#ffffff" strokeOpacity="0.07" />
+        <path d="M 736 -42 C 1004 85 1228 250 1466 528" fill="none" stroke="#3ecf8e" strokeOpacity="0.065" />
+        <path d="M 878 -92 C 1087 62 1290 255 1452 604" fill="none" stroke="#ffffff" strokeOpacity="0.04" />
       </svg>
 
-      {/* Midground cascading ridge + waterfall stream lines */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         style={{ transform: `translate3d(0, ${midY}px, 0)` }}
-        className="absolute inset-x-0 top-[14vh] h-[130vh] w-full opacity-75 transition-transform duration-100 ease-out"
+        className="absolute inset-x-0 top-[14vh] h-[130vh] w-full opacity-55"
       >
-        <path
-          d="M0,690 L220,560 L410,640 L610,510 L830,630 L1080,490 L1310,610 L1440,540 L1440,900 L0,900 Z"
-          fill="#1F1F1F"
-        />
-        <rect x="260" y="560" width="6" height="320" rx="3" fill="#3ecf8e" fillOpacity="0.16" />
-        <rect x="276" y="590" width="3" height="290" rx="1.5" fill="#3ecf8e" fillOpacity="0.10" />
+        <path d="M0 540 H1440 M0 650 H1440 M0 760 H1440" fill="none" stroke="#ffffff" strokeOpacity="0.035" />
+        <path d="M220 0 V900 M440 0 V900 M660 0 V900 M880 0 V900 M1100 0 V900 M1320 0 V900" fill="none" stroke="#ffffff" strokeOpacity="0.025" />
+        <circle cx="1060" cy="290" r="380" fill="none" stroke="#3ecf8e" strokeOpacity="0.045" />
       </svg>
 
-      {/* Foreground silhouette framing */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         style={{ transform: `translate3d(0, ${nearY}px, 0)` }}
-        className="absolute inset-x-0 top-[28vh] h-[125vh] w-full opacity-85 transition-transform duration-100 ease-out"
+        className="absolute inset-x-0 top-[28vh] h-[125vh] w-full opacity-45"
       >
-        <path
-          d="M0,780 Q320,690 680,770 T1440,720 L1440,900 L0,900 Z"
-          fill="#131209"
-        />
+        <path d="M -120 628 C 118 466 337 484 514 630 C 704 786 890 800 1104 652" fill="none" stroke="#ffffff" strokeOpacity="0.045" />
+        <path d="M -106 698 C 160 534 378 560 570 707 C 756 849 934 858 1140 720" fill="none" stroke="#3ecf8e" strokeOpacity="0.05" />
+        <path d="M0 820 H1440" fill="none" stroke="#ffffff" strokeOpacity="0.05" />
       </svg>
     </div>
   );
@@ -128,7 +114,7 @@ export function EditorialStoryScenes({ lang }: { lang: "en" | "am" }) {
               : "Every new account starts with free daily and weekly access to FreeLLMAPI, Groq, Gemini, and OpenRouter. Pick any model, schedule reels, and let Mr.bot run while you sleep."}
           </p>
           <a
-            href="/pair"
+            href="/pair?action=signup"
             className="button-sm mt-6 inline-flex items-center gap-2 text-white transition-colors duration-300 hover:text-[#3ecf8e]"
           >
             <span>— {isAm ? "በነፃ ይጀምሩ" : "Start free"}</span>

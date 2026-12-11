@@ -66,6 +66,7 @@ export interface MenuCurrent {
 export interface SimpleMenu {
   current: MenuCurrent | null;
   follow: boolean;
+  recommended: { instance: InstanceInfo; option: ModelChoice; label: string } | null;
   groups: MenuGroup[];
   search: boolean;
   query: string;
@@ -170,6 +171,15 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   const { subscription, api, custom } = splitEngineRail(listed);
   const ordered = [...subscription, ...api, ...custom];
   const current = ordered.find((instance) => instance.instanceId === selection.instanceId);
+  const compatInstance = api.find((instance) =>
+    instance.driverKind === "openai-compat" && !instance.policy && !needsCli(instance) && (models.get(instance.instanceId)?.all.length ?? 0) > 0);
+  const compatOption = compatInstance
+    ? (models.get(compatInstance.instanceId)!.all.find((option) => option.id === "gpt-6.1-terra" || option.provider === "Recommended")
+      ?? models.get(compatInstance.instanceId)!.all[0])
+    : undefined;
+  const recommended = !query && compatInstance && compatOption
+    ? { instance: compatInstance, option: compatOption, label: modelOptionLabel(compatOption) }
+    : null;
 
   function groupBody(instance: InstanceInfo, provider: string): MenuGroupBody | null {
     if (instance.policy) return query ? null : { kind: "policy", organization: instance.policy.organizationName, ...(instance.policy.team ? { team: true } : {}) };
@@ -225,6 +235,7 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   return {
     current: query ? null : currentRow(input),
     follow: !query && bot.follows === false,
+    recommended,
     groups,
     search,
     query,

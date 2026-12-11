@@ -34,8 +34,11 @@ export function onThisNetwork(url: string): boolean {
   return isLoopback(host) || host.endsWith(".local") || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /^f[cd][0-9a-f]{2}:/i.test(host);
 }
 const DEFAULT_MODELS: ModelCatalog = {
-  default: "meta-llama/llama-3.3-70b-instruct",
+  default: "gpt-6.1-terra",
   options: [
+    { id: "gpt-6.1-terra", label: "Mr.bot AI (FreeModel)", provider: "Recommended", custom: true },
+    { id: "gpt-6.1-sol", label: "GPT-6.1 Sol (FreeModel)", custom: true },
+    { id: "gpt-6-luna", label: "GPT-6 Luna (FreeModel)", custom: true },
     { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B (OpenRouter)", custom: true },
     { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)", custom: true },
   ],
@@ -416,9 +419,9 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         pushFallback("https://api.freemodel.app/v1", freemodelEnvKey, "gpt-6.1-terra");
       }
       pushFallback(process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL, process.env.OPENAI_COMPAT_API_KEY || process.env.FREE_LLM_API_KEY);
-      pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "meta-llama/llama-3.3-70b-instruct:free");
+      pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "openrouter/free");
       pushFallback("https://api.groq.com/openai/v1", process.env.GROQ_API_KEY || process.env.OMB_GROQ_API_KEY, "llama-3.3-70b-versatile");
-      pushFallback("https://generativelanguage.googleapis.com/v1beta/openai", process.env.GEMINI_API_KEY || process.env.OMB_GEMINI_API_KEY, "gemini-2.5-flash");
+      pushFallback("https://generativelanguage.googleapis.com/v1beta/openai", process.env.GEMINI_API_KEY || process.env.OMB_GEMINI_API_KEY || process.env.OMB_GEMINI_CHAT_API_KEY, "gemini-2.5-flash");
     }
 
     const runtime = createOpenAIChatRuntime({

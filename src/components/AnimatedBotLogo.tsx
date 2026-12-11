@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 // Outer body silhouette of public/app-icon.svg (without the static eye/mouth cutouts so eyes & mouth can animate independently).
 const BODY_PATH =
@@ -10,65 +10,68 @@ export function AnimatedBotLogo({
   size = 56,
   speaking = false,
   interactive = true,
+  showTile = true,
   mood = "idle",
   className = "",
 }: {
   size?: number;
   speaking?: boolean;
   interactive?: boolean;
+  showTile?: boolean;
   mood?: BotMascotMood;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [look, setLook] = useState({ x: 0, y: 0 });
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-
-  useEffect(() => {
-    if (!interactive || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const onMove = (e: PointerEvent) => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 280));
-      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 280));
-      setLook({ x: Math.round(dx * 16), y: Math.round(dy * 14) });
-      setTilt({ rx: Math.round(-dy * 10), ry: Math.round(dx * 12) });
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [interactive]);
+  const [motion, setMotion] = useState({ lookX: 0, lookY: 0, tiltX: 0, tiltY: 0 });
 
   const isWrong = mood === "wrong";
   const isRight = mood === "right";
   const isThinking = mood === "thinking";
-  const eyeOffset = isThinking ? { x: 14, y: -18 } : look;
-  const ringClass = isWrong
+  const eyeOffset = isThinking ? { x: 14, y: -18 } : { x: motion.lookX, y: motion.lookY };
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!interactive || typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+    setMotion({
+      lookX: Math.round(x * 12),
+      lookY: Math.round(y * 10),
+      tiltX: Math.round(-y * (showTile ? 11 : 18)),
+      tiltY: Math.round(x * (showTile ? 14 : 22)),
+    });
+  };
+  const resetPointer = () => setMotion({ lookX: 0, lookY: 0, tiltX: 0, tiltY: 0 });
+  const ringClass = !showTile
+    ? ""
+    : isWrong
     ? "border-rose-500/70 ring-2 ring-rose-500/35 mrbot-wrong-shake"
     : isRight
       ? "border-[#3ecf8e]/70 ring-2 ring-[#3ecf8e]/30 mrbot-right-bounce"
-      : "border-white/15";
+      : "border-white/15 hover:border-[#3ecf8e]/50";
 
   return (
     <div
       ref={ref}
+      onPointerMove={interactive ? handlePointerMove : undefined}
+      onPointerLeave={interactive ? resetPointer : undefined}
       style={{
         width: size,
         height: size,
-        transform: `perspective(600px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+        transform: `perspective(800px) rotateX(${motion.tiltX}deg) rotateY(${motion.tiltY}deg)`,
+        transformStyle: "preserve-3d",
+        willChange: interactive ? "transform" : undefined,
       }}
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-2xl border bg-[#181818] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${ringClass} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        showTile ? "rounded-2xl border bg-[#181818] shadow-2xl" : "overflow-visible bg-transparent shadow-none"
+      } ${ringClass} ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 1024 1024"
         role="img"
         aria-label={isWrong ? "Mr.bot shocked reaction mascot" : "Mr.bot interactive 3D mascot"}
-        className="h-full w-full rounded-2xl"
+        className={`mrbot-logo-idle-motion h-full w-full ${showTile ? "rounded-2xl" : "overflow-visible"}`}
       >
         <defs>
           <clipPath id="mrbot-anim-tile">
@@ -81,11 +84,22 @@ export function AnimatedBotLogo({
             <stop offset="0.82" stopColor="#848A94" />
             <stop offset="1" stopColor="#5B616B" />
           </linearGradient>
+          <filter id="mrbot-anim-depth" x="-30%" y="-25%" width="170%" height="175%">
+            <feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#000000" floodOpacity="0.64" />
+          </filter>
         </defs>
 
-        <g clipPath="url(#mrbot-anim-tile)">
-          <rect width="1024" height="1024" fill="#000000" />
-          <path fill="url(#mrbot-anim-grey)" d={BODY_PATH} />
+        <g clipPath={showTile ? "url(#mrbot-anim-tile)" : undefined}>
+          {showTile ? <rect width="1024" height="1024" fill="#000000" /> : null}
+          {!showTile ? <path fill="#41464F" d={BODY_PATH} transform="translate(0 26)" /> : null}
+          <path
+            fill="url(#mrbot-anim-grey)"
+            d={BODY_PATH}
+            filter={showTile ? undefined : "url(#mrbot-anim-depth)"}
+            stroke={showTile ? undefined : "#F4F4F5"}
+            strokeOpacity={showTile ? undefined : "0.18"}
+            strokeWidth={showTile ? undefined : "8"}
+          />
 
           {/* Expressive Eyebrows on wrong/thinking reactions */}
           {isWrong && (

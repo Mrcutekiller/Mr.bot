@@ -173,6 +173,7 @@ win:
     - target: zip
       arch: x64
   icon: build/icon.ico
+  executableName: Mr.bot
   extraResources:
     - from: dist-native/cloudflared/win32-x64/cloudflared.exe
       to: cloudflared/cloudflared.exe
@@ -201,6 +202,9 @@ nsis:
   oneClick: true
   perMachine: false
   shortcutName: Mr.bot
+  # Clears shortcuts older installers made under the OpenMausBot name, so an
+  # upgrade leaves one Mr.bot shortcut rather than two.
+  include: build/installer.nsh
   # Versioned, like the .dmg. The README's /latest/download/ button needs a
   # STABLE filename, so ship a second copy named OpenMausBot-setup.exe on the
   # release — the same trick as OpenMausBot.dmg beside OpenMausBot-${version}.dmg.

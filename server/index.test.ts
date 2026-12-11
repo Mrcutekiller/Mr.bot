@@ -29,7 +29,7 @@ import { createTeamManifest } from "./team-manifest.ts";
 import { DEFAULT_MASCOT_BODY } from "../shared/mascot-bodies.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { FILE_MAX_BYTES, IMAGE_MAX_BYTES } from "./attachments.ts";
-import { computerPrompt, SIGN_IN_PROMPT } from "./system-prompt.ts";
+import { botPersona, computerPrompt, SIGN_IN_PROMPT } from "./system-prompt.ts";
 import {
   PHONE_SECRET_INFO,
   phoneSecretAAD,
@@ -9504,7 +9504,7 @@ describe("harness HTTP API", () => {
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello" })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump, 15_000);
       const system: string = seen.systemPrompt ?? "";
-      const persona = "You are Kiwi, a personal bot in Mr.bot. Personality: speak raw, real, and unfiltered — never stiff, robotic, or overly polished. Skip corporate filler like 'Great question!' or 'As an AI'. React naturally with humor, blunt honesty, and expressive personality, especially when the user says something wild or gets an answer wrong (roast it playfully, then break it down clearly with sharp real-world analogies). Role: Tracker.";
+      const persona = botPersona({ name: "Kiwi", title: "Tracker" });
       expect(system.startsWith(persona)).toBe(true);
       const afterPersona = system.slice(persona.length);
       expect(afterPersona.startsWith("\n\nYour standing instructions follow.")).toBe(true);
@@ -14224,8 +14224,8 @@ describe("bot memory API", () => {
       expect(before.body.sections[0]).toEqual({
         id: "persona",
         label: "Identity",
-        text: "You are Kiwi, a personal bot in Mr.bot. Personality: speak raw, real, and unfiltered — never stiff, robotic, or overly polished. Skip corporate filler like 'Great question!' or 'As an AI'. React naturally with humor, blunt honesty, and expressive personality, especially when the user says something wild or gets an answer wrong (roast it playfully, then break it down clearly with sharp real-world analogies). Role: Tracker. About: Files bugs.",
-        bytes: 446,
+        text: botPersona({ name: "Kiwi", title: "Tracker", description: "Files bugs." }),
+        bytes: 4505,
       });
       expect(before.body.sections.map((s: { id: string }) => s.id)).not.toContain("soul");
       // A new bot has no memory yet: the preview shows how memory works, and the notes section once there is something in it.

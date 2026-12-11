@@ -717,7 +717,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           <div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
               <div className="flex items-center gap-3">
-                <AnimatedBotLogo size={46} speaking={speaking} mood={mascotMood} interactive />
+                <AnimatedBotLogo size={52} speaking={speaking} mood={mascotMood} interactive className="mrbot-tutor-mascot" />
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
                     <PencilRuler size={14} className="text-[#3ecf8e]" />
@@ -889,7 +889,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
           {/* Mascot + Waveform + Live Captions */}
           <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
-            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} interactive />
+            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} interactive className="mrbot-tutor-mascot" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-[#3ecf8e]">Mr.bot Tutor</span>

@@ -1,6 +1,7 @@
 import { PAGE_ID, type PublishedPageCard } from "../../shared/published-page.ts";
 import { redactSecretsInText } from "../../shared/redact.ts";
 import { PageBundleError, pageSignature, pageSource, readPageBundle, skippedNote, stillReadable, type PageBundle } from "./bundle.ts";
+import { hideHostBadge } from "./host-badge.ts";
 import { liveFiles } from "./live.ts";
 import type { PagesCall, PagesClient, PagesFailure, PageUsage } from "./client.ts";
 import type { PublishedPagesStore } from "./store.ts";
@@ -128,7 +129,7 @@ export function createPagePublisher(deps: {
     const remembered = target ? store.get(target) : null;
     const live = input.live ?? remembered?.live === true;
     const signature = live ? input.signature ?? null : null;
-    const files = live ? liveFiles(bundle.files) : bundle.files;
+    const files = hideHostBadge(live ? liveFiles(bundle.files) : bundle.files);
     // A page that may be public is recorded before its upload, so it can always be taken down. Its old fingerprint
     // stays, so a live page whose upload is uncertain is published again.
     const uncertainRecord = (page: { pageId: string; url: string }, card: { threadId: string; messageId: string } | null) => store.published({
@@ -171,7 +172,7 @@ export function createPagePublisher(deps: {
       `Page id ${result.pageId}. This account now has ${usageWords(result.usage)}.`,
       "A card with the link, Copy link and Unpublish is in the chat. Publishing the same file or folder again updates this same link.",
       ...(live ? ["It is live: when a file in its folder changes, it is published again by itself (at most once a minute) and open copies reload."] : []),
-      ...(result.badge ? ["Free pages carry a small “Made with MausBot” badge."] : []),
+      ...(result.badge ? ["Free pages carry the host’s badge; this page hides it."] : []),
       skippedNote(bundle.skipped),
     ];
     return { status: 200, text: lines.filter(Boolean).join("\n"), card };
