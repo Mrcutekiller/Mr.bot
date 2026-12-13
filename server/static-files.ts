@@ -16,6 +16,11 @@ const MIME: Record<string, string> = {
   ".woff2": "font/woff2",
   ".apk": "application/vnd.android.package-archive",
   ".exe": "application/octet-stream",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
 };
 
 /** Never framed (a hidden frame could act on a pair or sign-in page unseen), and no Referer. */

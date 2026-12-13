@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = new URL("../../", import.meta.url);
 const page = readFileSync(new URL("public/landing/index.html", root), "utf8");
+const icon = readFileSync(new URL("build/icon.svg", root), "utf8");
 
 describe("motion hero", () => {
   it("never scrolls: the page is pinned to the viewport", () => {
@@ -15,20 +16,20 @@ describe("motion hero", () => {
     expect(page).toContain('"touchstart"');
     expect(page).toContain('"touchend"');
     expect(page).toContain('"keydown"');
-    expect(page).toContain('{ passive: false }');
+    expect(page).toContain("{ passive: false }");
   });
 
-  it("uses the real product's own screens, never invented UI", () => {
-    // The three case screens are the product's own recordings, served from the R2 bucket.
-    expect(page).toContain("pub-86dc5b5484314368ac5436a674b0d919.r2.dev");
-    expect(page).toContain("vell-lookbook.mp4");
-    expect(page).toContain("vasari-vhs-hero.mp4");
-    expect(page).toContain("living-portrait-hero.mp4");
+  it("shows the real before/after pair, not stock footage", () => {
+    expect(page).toContain("tiktok-before.mp4");
+    expect(page).toContain("tiktok-after.mp4");
+    expect(page).not.toContain("vell-lookbook.mp4");
+    expect(page).not.toContain("vasari-vhs-hero.mp4");
+    expect(page).not.toContain("living-portrait-hero.mp4");
   });
 
-  it("plays only one screen video at a time", () => {
-    expect(page).toContain("function playOnly(");
-    expect(page).toContain("if (k !== i){ try { v.pause(); } catch(e){} }");
+  it("pauses the clip whenever the case layer is not showing", () => {
+    expect(page).toContain("function pauseVideos()");
+    expect(page).toContain('if (name !== "case"){ pauseVideos(); wbLiveStop(); }');
   });
 
   it("honours reduced motion instead of animating anyway", () => {
@@ -37,9 +38,28 @@ describe("motion hero", () => {
     expect(page).toContain("var D = function(ms){ return RM ? 0 : ms; };");
   });
 
+  it("keeps content visible when motion is reduced", () => {
+    // Anything that only becomes visible through an animation disappears for these
+    // users, so every animated block must also have a visible resting state.
+    expect(page).toContain("@keyframes fill{from{opacity:0}to{opacity:1}}");
+    expect(page).toContain("@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}");
+    expect(page).not.toContain("border-radius:5px;opacity:0}");
+  });
+
   it("sizes itself from the layout viewport, not device pixels", () => {
     // innerWidth reports device pixels under emulation, which broke the phone layout.
     expect(page).toContain("document.documentElement.clientWidth || window.innerWidth");
+  });
+
+  it("draws the app's real mascot, not a stock photo", () => {
+    // The body silhouette is the brand vector from build/icon.svg, shared by <use>.
+    expect(page).toContain('id="mascot-body"');
+    expect(page).toContain('href="#mascot-body"');
+    expect(page).toContain("M 855.02 307.86");
+    expect(icon).toContain("M 855.02 307.86");
+    // The icon's own silver ramp and green accent.
+    expect(page).toContain("#E6E8EB");
+    expect(page).toContain("#3ECF8E");
   });
 
   it("carries the Mr.bot copy, not the placeholder brand", () => {
@@ -50,9 +70,53 @@ describe("motion hero", () => {
     expect(page).not.toContain("motion-design");
   });
 
+  it("sends people to the real installer", () => {
+    expect(page).toContain("github.com/Mrcutekiller/Mr.bot/releases/latest");
+    expect(page).toContain("download .exe");
+  });
+
+  it("offers the phone app next to the PC installer", () => {
+    expect(page).toContain("download .apk");
+    expect(page).toContain('href="Mr.bot.apk"');
+    expect(page).toContain('id="t6"');
+  });
+
+  it("keeps the two before/after clips locked to the same moment", () => {
+    expect(page).toContain("function syncVideos()");
+    expect(page).toContain('vA.addEventListener("timeupdate", syncVideos)');
+  });
+
+  it("says what the product actually does", () => {
+    expect(page).toContain("WHAT IT<br>ACTUALLY DOES");
+    expect(page).toContain("Edits video");
+    expect(page).toContain("Builds live");
+    expect(page).toContain("Talks back");
+  });
+
+  it("has four pages, each reachable from the nav", () => {
+    expect(page).toContain('id="t5"');
+    expect(page).toContain("what you need");
+    expect(page).toContain('var STEP = ["hero", "case", "caps", "needs"]');
+    expect(page).toContain("WHAT YOU NEED");
+  });
+
+  it("covers what someone needs before they download", () => {
+    expect(page).toContain("Windows / Android");
+    expect(page).toContain("PHONE APP");
+    expect(page).toContain("No credit card");
+    expect(page).toContain("only touches what you approve");
+  });
+
+  it("teaches a real topic on the whiteboard instead of doodling", () => {
+    expect(page).toContain("PHOTOSYNTHESIS");
+    expect(page).toContain("Chlorophyll catches the sunlight");
+    expect(page).toContain("QUICK CHECK");
+  });
+
   it("is a single file with no build step and no framework", () => {
     expect(page).not.toContain("<script src=");
-    expect(page).not.toContain("react");
+    expect(page).not.toContain('from "react"');
+    expect(page).not.toContain("ReactDOM");
     expect(page).toContain("<style>");
   });
 });
