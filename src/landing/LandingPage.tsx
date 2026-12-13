@@ -689,10 +689,11 @@ export function LandingPage() {
 
                 <div className="mrbot-enter-delay-2 mt-7 flex flex-wrap items-center gap-4">
                   <a
-                    href="/pair?action=signup"
+                    href={windowsHref ?? "/download"}
+                    download={windowsHref ? windowsFilename : undefined}
                     className="button-md inline-flex items-center gap-2 rounded-lg bg-[#dce2ea] px-3 py-2 text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce2ea]"
                   >
-                    {isAm ? "በብራውዘር በነፃ ሞክር" : "Start free in browser"}
+                    {isAm ? "የWindows መተግበሪያ ያውርዱ" : "Download for Windows"}
                     <ArrowRight size={16} />
                   </a>
                   <p className="caption-2 text-[#a1a1aa]">

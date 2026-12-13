@@ -9661,6 +9661,8 @@
   "activity.tool.team.editImage": "Edit image",
   "activity.tool.team.generateVideo": "Generate video",
   "activity.tool.team.editVideo": "Edit video",
+  "activity.tool.team.inspectVideoReference": "Inspect video reference",
+  "activity.tool.team.createProductPromo": "Create product promo",
   "activity.tool.team.bufferListChannels": "Buffer list channels",
   "activity.tool.team.bufferPost": "Buffer post",
   "activity.tool.team.listBots": "List bots",
