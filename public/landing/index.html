@@ -141,7 +141,9 @@ body.is-case .stage::after{opacity:1}
 }
 .opcard .top{display:flex;align-items:center;gap:10px}
 .opcard .face{width:44px;height:44px;flex:0 0 44px;border-radius:11px;background:#000;overflow:hidden}
-.opcard .face svg{width:100%;height:100%}
+.opcard .face svg{width:100%;height:100%;display:block}
+.opcard .row a{color:#111;text-decoration:none;border-bottom:1px solid rgba(17,17,17,.35)}
+.opcard .row a:hover{border-bottom-color:#111}
 .opcard h4{font-size:15px;line-height:1;font-weight:800;letter-spacing:-.3px}
 .opcard .sub{font-size:8.5px;font-weight:700;letter-spacing:.14em;color:#6b7280;margin-top:4px}
 .opcard .rows{margin-top:12px}
@@ -238,8 +240,8 @@ body.is-case .device .hit{display:block}
 .t2{left:calc(233 * var(--n));top:calc(7 * var(--n))}
 .t3{left:calc(400 * var(--n));top:calc(7 * var(--n))}
 .t4{right:calc(32 * var(--n));top:calc(7 * var(--n))}
-.t5{right:calc(214 * var(--n));top:calc(7 * var(--n))}
-.t6{right:calc(400 * var(--n));top:calc(7 * var(--n))}
+.t5{right:calc(400 * var(--n));top:calc(7 * var(--n))}
+.t6{right:calc(214 * var(--n));top:calc(7 * var(--n))}
 .tag.apk{background:#0B0B0C;color:#fff;font-weight:750;box-shadow:0 calc(3 * var(--n)) 0 #000,0 calc(6 * var(--n)) calc(14 * var(--n)) rgba(0,0,0,.45)}
 .tag.apk::before{content:"";width:calc(7 * var(--n));height:calc(7 * var(--n));border-radius:2px;background:var(--accent);margin-right:calc(9 * var(--n))}
 
@@ -291,12 +293,14 @@ body.is-caps .hint,body.is-needs .hint{opacity:.55}
 .nav-case{
   position:absolute;bottom:calc(140 * var(--n));
   display:flex;flex-direction:column;align-items:center;gap:calc(9 * var(--n));
+  min-width:calc(96 * var(--n));
   opacity:0;transition:opacity .3s;pointer-events:auto;
 }
 .nav-case.prev{left:calc(90 * var(--n))}
 .nav-case.next{right:calc(90 * var(--n))}
 body.is-case .nav-case{opacity:1}
 .nav-case .c{
+  flex:0 0 auto;
   width:calc(48 * var(--n));height:calc(48 * var(--n));border-radius:50%;
   border:1.6px solid rgba(255,255,255,.85);display:grid;place-items:center;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s;
@@ -307,7 +311,7 @@ body.is-case .nav-case{opacity:1}
 .nav-case.next .c svg path{stroke:#052e1c}
 .nav-case.next .c:hover{background:#5fe3ac;border-color:#5fe3ac}
 .nav-case:hover .c{transform:scale(1.08)}
-.nav-case .lbl{font-weight:600;font-size:calc(14 * var(--n));line-height:1.05;text-align:center}
+.nav-case .lbl{font-weight:600;font-size:calc(14 * var(--n));line-height:1.05;text-align:center;white-space:nowrap;margin-top:calc(4 * var(--n))}
 .nav-case.prev.dim{opacity:.4}
 body:not(.is-case) .nav-case,body:not(.is-case) .ticket,body:not(.is-case) .desc{opacity:0!important;visibility:hidden}
 body.is-needs .logo{opacity:1}
@@ -330,7 +334,7 @@ body.is-needs .logo{opacity:1}
   background:#05070a;
 }
 .ba .after video{
-  left:50%;top:50%;width:auto;height:88%;
+  left:calc(50% + var(--split,52%) / 2);top:50%;width:auto;height:88%;
   transform:translate(-50%,-50%);
   border-radius:8px;object-fit:contain;
   box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 50px rgba(0,0,0,.8);
@@ -412,7 +416,7 @@ body.is-needs .logo{opacity:1}
 .wblive span{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#9fe7c4}
 .wb .board{position:relative;flex:1;min-height:0}
 .wb .page{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .2s ease}
-.wb .page.on{opacity:1;visibility:visible}
+.wb .page.on{opacity:1;visibility:visible;display:flex;flex-direction:column;justify-content:center}
 .wb .page.cleaning{opacity:1;visibility:visible;transition:none;animation:wbClean .8s linear forwards}
 @keyframes wbClean{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
 .wb .eraser{
@@ -511,23 +515,25 @@ body.is-needs .logo{opacity:1}
   .ba .chip{font-size:9px;padding:4px 7px}
   .wm{width:100vw;transform:translate(-50%,-56%)}
   .wm text{font-size:250px;letter-spacing:-6px}
-  .mascot-wrap{width:min(22vh,168px);height:min(22vh,168px);margin-top:calc(-30vh)}
-  .script{left:8%;top:calc(50% + 10vh);font-size:11vw}
-  .card-wrap{right:5%;top:calc(50% - 250px);width:128px;transform:scale(.68);transform-origin:100% 0}
+  .mascot-wrap{width:min(21vh,164px);height:min(21vh,164px);margin-top:calc(-19vh)}
+  .script{left:8%;top:calc(50% + 21vh);font-size:12.5vw}
+  /* the card hangs top-right, clear of the mascot, and never runs off the edge */
+  .card-wrap{right:3%;top:calc(50% - 168px);width:236px;transform:scale(.58);transform-origin:100% 0}
   .card-wrap .strap{display:none}
   .caps-grid{grid-template-columns:repeat(2,1fr)}
   .caps-head{flex-direction:column;align-items:flex-start;gap:10px}
   #caps{padding:calc(96 * var(--n)) 5vw 6vh}
   .tag{height:30px;padding:0 10px;font-size:11.5px;border-radius:2px;letter-spacing:-.01em}
-  .t1{left:12px;top:12px}
-  .t2{left:calc(12px + 100 * var(--n));top:12px}
-  .t3{left:calc(12px + 200 * var(--n));right:auto;top:12px}
-  .t4{right:12px;left:auto;top:calc(12px + 42 * var(--n))}
-  .t6{left:calc(12px + 100 * var(--n));right:auto;top:calc(12px + 42 * var(--n))}
-  .t5{left:12px;right:auto;top:calc(12px + 42 * var(--n))}
+  /* one clean row: three pages left, the two installers right */
+  .t1{left:10px;top:10px}
+  .t2{left:calc(10px + 74 * var(--n));top:10px}
+  .t3{left:calc(10px + 158 * var(--n));right:auto;top:10px}
+  .t4{right:10px;left:auto;top:10px;height:32px;padding:0 12px}
+  .t6{left:auto;right:10px;top:calc(10px + 40 * var(--n));height:30px;padding:0 10px}
+  .t5{left:10px;right:auto;top:calc(10px + 40 * var(--n))}
   body.is-case .t3,body.is-caps .t3,body.is-needs .t3{visibility:hidden}
   #case{padding-left:0;padding-right:0;padding-top:calc(12px + 84 * var(--n) + var(--th,150px) + 92px);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));align-content:center}
-  .device{width:94vw;aspect-ratio:5/4;padding:7px;border-radius:10px}
+  .device{width:94vw;aspect-ratio:16/10;padding:7px;border-radius:10px;align-self:center}
   .device .screen video{object-fit:contain}
   .logo{display:none}
   .ticket{left:6%;right:6%;top:calc(12px + 84 * var(--n));width:auto;height:auto;padding:18px 20px 22px 30px}
@@ -615,8 +621,8 @@ body.is-needs .logo{opacity:1}
       <div class="opcard">
         <div class="top">
           <div class="face">
-            <svg viewBox="260 380 420 420" aria-hidden="true">
-              <rect x="260" y="380" width="420" height="420" fill="#000"/>
+            <svg viewBox="-156 104 1026 1040" aria-hidden="true">
+              <rect x="-156" y="104" width="1026" height="1040" fill="#000"/>
               <use href="#mascot-body" fill="url(#mascot-grey)"/>
               <ellipse cx="347" cy="521" rx="46" ry="79" transform="rotate(10 347 521)" fill="#0B0D10"/>
               <circle cx="362" cy="488" r="14" fill="#3ECF8E"/>
@@ -634,7 +640,7 @@ body.is-needs .logo{opacity:1}
           <div class="row"><span>ROLE</span><b>AI OPERATOR</b></div>
           <div class="row"><span>RUNS ON</span><b>YOUR PC</b></div>
           <div class="row"><span>TG</span><b>@MRBOT.AI</b></div>
-          <div class="row"><span>WEB</span><b>MRBOT.ET</b></div>
+          <div class="row"><span>WEB</span><b><a href="https://mrbot.et" target="_blank" rel="noreferrer">mrbot.et</a></b></div>
         </div>
         <div class="barcode"></div>
       </div>
@@ -761,7 +767,7 @@ body.is-needs .logo{opacity:1}
     </div>
     <div class="needs-cta">
       <a href="https://github.com/Mrcutekiller/Mr.bot/releases/latest" target="_blank" rel="noreferrer">download .exe</a>
-      <a class="apk" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+      <a class="apk" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
       <span>Windows installer on GitHub releases. Android app runs on the phone and talks to the bot on your PC.</span>
     </div>
   </div>
@@ -794,7 +800,7 @@ body.is-needs .logo{opacity:1}
   <button class="tag t2 pre" id="t2">what it does</button>
   <a class="tag t3 pre" id="t3" href="#work">work</a>
   <a class="tag t4 pre dl" id="t4" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest" target="_blank" rel="noreferrer">download .exe</a>
-  <a class="tag t6 pre apk" id="t6" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+  <a class="tag t6 pre apk" id="t6" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
   <button class="tag t5 pre" id="t5">what you need</button>
 
   <button class="logo" id="logo">MR.BOT</button>
@@ -1352,6 +1358,12 @@ function goTo(name){
   }
   if (name === "hero"){
     show("hero");
+    /* the exit to the case page fills forwards at opacity 0; clear it or the
+       hero stays invisible when motion is reduced and no entrance runs */
+    [mascot, script, cardwrap].forEach(function(n){
+      n.getAnimations().forEach(function(a){ a.cancel(); });
+      n.style.opacity = "1";
+    });
     if (RM) { busy = false; document.body.classList.remove("busy"); return; }
     var E = "cubic-bezier(.2,.8,.2,1)";
     mascot.animate([{ opacity: 0, transform: "translateY(40px) scale(.94)" }, { opacity: 1, transform: "none" }],
@@ -1479,6 +1491,5 @@ Promise.race([fontsReady, new Promise(function(r){ setTimeout(r, 2200); })])
 setTimeout(boot, 4000);
 })();
 </script>
-
 </body>
 </html>
