@@ -640,7 +640,7 @@ body.is-needs .logo{opacity:1}
           <div class="row"><span>ROLE</span><b>AI OPERATOR</b></div>
           <div class="row"><span>RUNS ON</span><b>YOUR PC</b></div>
           <div class="row"><span>TG</span><b>@MRBOT.AI</b></div>
-          <div class="row"><span>WEB</span><b><a href="https://mrbot.et" target="_blank" rel="noreferrer">mrbot.et</a></b></div>
+          <div class="row"><span>WEB</span><b><a href="https://mr.deed.page/" target="_blank" rel="noreferrer">mr.deed.page</a></b></div>
         </div>
         <div class="barcode"></div>
       </div>
@@ -656,8 +656,8 @@ body.is-needs .logo{opacity:1}
       <!-- 01 video edit: real before / after grade -->
       <div class="demo on" id="d0">
         <div class="ba" id="ba">
-          <video id="v0" playsinline muted loop preload="auto"></video>
-          <div class="after"><video id="v0b" playsinline muted loop preload="auto"></video></div>
+          <video id="v0" playsinline muted loop preload="none"></video>
+          <div class="after"><video id="v0b" playsinline muted loop preload="none"></video></div>
           <div class="divider"></div>
           <div class="knob">&#8596;</div>
           <div class="tagline b">BEFORE</div>
@@ -869,9 +869,16 @@ var demos = [$("d0"), $("d1"), $("d2")];
 var ba = $("ba"), build = $("build"), wb = $("wb");
 var tags = [$("t1"), $("t2"), $("t3"), $("t4"), $("t5"), $("t6")];
 var vA = $("v0"), vB = $("v0b");
-// two renders of the same shot: the left is the raw clip, the right is what mr.bot outputs
-vA.src = "tiktok-before.mp4";
-vB.src = "tiktok-after.mp4";
+// two renders of the same shot: the left is the raw clip, the right is what mr.bot outputs.
+// They are attached when the case page opens, not at boot, so the hero does not wait on 2 MB of video.
+var clipsLoaded = false;
+function loadClips(){
+  if (clipsLoaded) return;
+  clipsLoaded = true;
+  vA.src = "tiktok-before.mp4";
+  vB.src = "tiktok-after.mp4";
+  vA.load(); vB.load();
+}
 
 var STEP = ["hero", "case", "caps", "needs"];
 var step = "hero";
@@ -1230,7 +1237,7 @@ function showDemo(i){
   wb.classList.remove("on");
   // the before/after handle needs the pointer, so the click-to-advance layer steps aside
   hit.style.pointerEvents = i === 0 ? "none" : "auto";
-  if (i === 0) playVideos(); else pauseVideos();
+  if (i === 0){ loadClips(); playVideos(); } else pauseVideos();
   // force a reflow so the CSS animations restart from the top every time this demo is shown
   void build.offsetWidth;
   void wb.offsetWidth;

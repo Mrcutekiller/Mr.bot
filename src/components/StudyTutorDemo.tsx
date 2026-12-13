@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { api } from "@/state/api";
 import { AnimatedBotLogo, type BotMascotMood } from "./AnimatedBotLogo";
+import { LiveWhiteboard } from "./LiveWhiteboard";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { speaker } from "@/lib/tts";
 import { composeMessage, discardUnsentUpload, fileAttachmentFromFile, type FileAttachment } from "@/lib/composer-attachments";
@@ -272,6 +273,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const [demoPreviewMode, setDemoPreviewMode] = useState(false);
   const [turnSeed, setTurnSeed] = useState(0);
   const [drawCycle, setDrawCycle] = useState(0);
+  void drawCycle;
   const [localSpeaking, setLocalSpeaking] = useState(false);
   const speech = useSpeech();
   const stepTimersRef = useRef<number[]>([]);
@@ -312,6 +314,13 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [isAnswered, presetIndex]);
+
+  /* The board writes itself the moment the whiteboard opens, before anyone clicks: the lesson is already live, and the
+   * answer buttons only change what it says next. */
+  useEffect(() => {
+    revealStepsProgressively(preset.steps.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetIndex]);
 
   useEffect(() => {
     return () => {
@@ -765,57 +774,22 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
                 </div>
               ) : (
                 <>
-                  {/* Animated SVG Whiteboard Sketch */}
-                  <div key={drawCycle} className="overflow-hidden rounded-lg border border-white/10 bg-black/40 p-2">
-                    <svg viewBox="0 0 640 120" className="h-[104px] w-full" role="img" aria-label="Live whiteboard diagram">
-                      {(() => {
-                        const activeSteps = tutorLesson ? tutorLesson.steps : preset.steps;
-                        const shown = activeSteps.slice(0, Math.max(1, visibleSteps));
-                        const count = shown.length;
-                        const boxW = Math.min(184, Math.floor((600 - (count - 1) * 28) / count));
-                        return shown.map((step, i) => {
-                          const x = 16 + i * (boxW + 28);
-                          const stroke = step.tone === "danger" ? "#fb7185" : step.tone === "success" ? "#3ecf8e" : "#38bdf8";
-                          const label = (isAm && "titleAm" in step && typeof step.titleAm === "string" ? step.titleAm : step.title).slice(0, 22);
-                          const sub = step.visual.slice(0, 26);
-                          return (
-                            <g key={`${step.badge}-${i}`}>
-                              <rect
-                                x={x}
-                                y={18}
-                                width={boxW}
-                                height={82}
-                                rx={10}
-                                fill="rgba(18, 21, 26, 0.9)"
-                                stroke={stroke}
-                                strokeWidth="2"
-                                className="mrbot-draw-stroke"
-                              />
-                              <text x={x + 10} y={38} fill={stroke} fontSize="10" fontWeight="700">
-                                {step.badge.slice(0, 18)}
-                              </text>
-                              <text x={x + 10} y={58} fill="#ffffff" fontSize="11" fontWeight="600">
-                                {label}
-                              </text>
-                              <text x={x + 10} y={78} fill="#a1a1aa" fontSize="10">
-                                {sub}
-                              </text>
-                              {i < count - 1 && (
-                                <path
-                                  d={`M ${x + boxW + 4} 59 L ${x + boxW + 24} 59 M ${x + boxW + 18} 53 L ${x + boxW + 24} 59 L ${x + boxW + 18} 65`}
-                                  fill="none"
-                                  stroke="#3ecf8e"
-                                  strokeWidth="2.2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  className="mrbot-draw-stroke"
-                                />
-                              )}
-                            </g>
-                          );
-                        });
-                      })()}
-                    </svg>
+                  {/* The board writes itself live: strokes draw and lines type out in teaching order. */}
+                  <div className="overflow-hidden rounded-lg border border-white/10 bg-black/40 p-2">
+                    <LiveWhiteboard
+                      lesson={{
+                        heading: isAm ? preset.subjectAm : preset.subject,
+                        steps: (tutorLesson ? tutorLesson.steps : preset.steps).map((step) => ({
+                          badge: step.badge,
+                          title: isAm && "titleAm" in step && typeof step.titleAm === "string" ? step.titleAm : step.title,
+                          visual: step.visual,
+                          tone: step.tone,
+                        })),
+                        question: tutorLesson
+                          ? tutorLesson.followUpQuestion
+                          : isAm ? preset.questionAm : preset.question,
+                      }}
+                    />
                   </div>
 
                   {activeStep && (
