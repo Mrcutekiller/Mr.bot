@@ -4048,6 +4048,14 @@ button:disabled.bg-danger {
   30% { transform: translateY(-6px) scale(1.06); }
   60% { transform: translateY(1px) scale(0.98); }
 }
+@keyframes mrbot-teaching-wave {
+  0%, 100% { transform: rotate(0deg); transform-origin: 820px 602px; }
+  50% { transform: rotate(-12deg); transform-origin: 820px 602px; }
+}
+@keyframes mrbot-teaching-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
 @keyframes mrbot-draw-stroke {
   from { stroke-dashoffset: 320; opacity: 0.25; }
   to { stroke-dashoffset: 0; opacity: 1; }
@@ -4076,6 +4084,9 @@ button:disabled.bg-danger {
   .mrbot-tutor-mascot { box-shadow: 0 10px 24px rgba(62, 207, 142, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
   .mrbot-wrong-shake { animation: mrbot-wrong-shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
   .mrbot-right-bounce { animation: mrbot-right-bounce 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .mrbot-teaching-arm-right { animation: mrbot-teaching-wave 1.5s ease-in-out infinite; }
+  .mrbot-teaching-leg-left { animation: mrbot-teaching-step 1.8s ease-in-out infinite; }
+  .mrbot-teaching-leg-right { animation: mrbot-teaching-step 1.8s ease-in-out -0.9s infinite; }
   .mrbot-draw-stroke { stroke-dasharray: 320; animation: mrbot-draw-stroke 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -511,6 +511,8 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
   const formatTimer = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   const options = isAm ? preset.optionsAm : preset.options;
+  const activeLessonSteps = tutorLesson?.steps ?? preset.steps;
+  const activeStep = visibleSteps > 0 ? activeLessonSteps[Math.min(activeLessonSteps.length - 1, visibleSteps - 1)] : undefined;
 
   return (
     <section id="study-tutor" className="mt-16 sm:mt-20">
@@ -717,7 +719,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           <div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
               <div className="flex items-center gap-3">
-                <AnimatedBotLogo size={52} speaking={speaking} mood={mascotMood} interactive className="mrbot-tutor-mascot" />
+                <AnimatedBotLogo size={52} speaking={speaking} mood={mascotMood} teaching={speaking || asking || Boolean(tutorLesson)} interactive className="mrbot-tutor-mascot" />
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
                     <PencilRuler size={14} className="text-[#3ecf8e]" />
@@ -816,6 +818,30 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
                     </svg>
                   </div>
 
+                  {activeStep && (
+                    <div
+                      data-teaching-stage="true"
+                      className="relative overflow-hidden rounded-xl border border-[#3ecf8e]/25 bg-[radial-gradient(circle_at_70%_20%,rgba(62,207,142,0.18),transparent_42%),#101418] p-4 [perspective:900px]"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#3ecf8e]">
+                        <span>{isAm ? "የቀጥታ ማስተማሪያ ነጥብ" : "Live teaching stage"}</span>
+                        <span className="text-[#a1a1aa]">{activeStep.badge}</span>
+                      </div>
+                      <div className="mt-3 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+                        <div>
+                          <h4 className="text-[15px] font-semibold text-white">{isAm && "titleAm" in activeStep && typeof activeStep.titleAm === "string" ? activeStep.titleAm : activeStep.title}</h4>
+                          <p className="mt-1 text-[12px] leading-relaxed text-[#a1a1aa]">{isAm && "noteAm" in activeStep && typeof activeStep.noteAm === "string" ? activeStep.noteAm : activeStep.note}</p>
+                        </div>
+                        <div className="relative mx-auto h-[96px] w-[140px] [transform:rotateX(12deg)_rotateY(-16deg)] [transform-style:preserve-3d]" aria-label={`3D study object: ${activeStep.visual}`} role="img">
+                          <div className="absolute inset-2 translate-x-2 translate-y-2 rounded-2xl border border-sky-300/20 bg-sky-500/10 shadow-[14px_14px_0_rgba(56,189,248,0.12)]" />
+                          <div className="relative flex h-full items-center justify-center rounded-2xl border border-sky-300/50 bg-gradient-to-br from-sky-400/25 via-[#121a24] to-[#0b1016] px-3 text-center text-[12px] font-semibold text-white shadow-[0_16px_30px_rgba(0,0,0,0.38)]">
+                            <span>{activeStep.visual}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {tutorLesson ? (
                     <>
                       {tutorLesson.steps.slice(0, visibleSteps).map((step) => (
@@ -889,7 +915,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
           {/* Mascot + Waveform + Live Captions */}
           <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
-            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} interactive className="mrbot-tutor-mascot" />
+            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} teaching={speaking || asking || Boolean(tutorLesson)} interactive className="mrbot-tutor-mascot" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-[#3ecf8e]">Mr.bot Tutor</span>

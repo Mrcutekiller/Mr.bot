@@ -38,6 +38,8 @@ describe("chat studios", () => {
   it.each([
     ["edit my video", "video"],
     ["explain this on a whiteboard", "whiteboard"],
+    ["help me study this lesson", "whiteboard"],
+    ["quiz me on these notes", "whiteboard"],
     ["build me a website for my bakery", "build"],
   ])("opens the %s request in the pane beside the chat", async (text, kind) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

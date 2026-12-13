@@ -12,6 +12,7 @@ export function AnimatedBotLogo({
   interactive = true,
   showTile = true,
   mood = "idle",
+  teaching = false,
   className = "",
 }: {
   size?: number;
@@ -19,6 +20,7 @@ export function AnimatedBotLogo({
   interactive?: boolean;
   showTile?: boolean;
   mood?: BotMascotMood;
+  teaching?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -70,7 +72,8 @@ export function AnimatedBotLogo({
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 1024 1024"
         role="img"
-        aria-label={isWrong ? "Mr.bot shocked reaction mascot" : "Mr.bot interactive 3D mascot"}
+        aria-label={teaching ? "Mr.bot teaching mascot with arms and legs" : isWrong ? "Mr.bot shocked reaction mascot" : "Mr.bot interactive 3D mascot"}
+        data-teaching={teaching ? "true" : "false"}
         className={`mrbot-logo-idle-motion h-full w-full ${showTile ? "rounded-2xl" : "overflow-visible"}`}
       >
         <defs>
@@ -90,7 +93,19 @@ export function AnimatedBotLogo({
         </defs>
 
         <g clipPath={showTile ? "url(#mrbot-anim-tile)" : undefined}>
-          {showTile ? <rect width="1024" height="1024" fill="#000000" /> : null}
+          {showTile ? <rect width={1024} height={1024} fill="#000000" /> : null}
+          {teaching && (
+            <g className="mrbot-teaching-limbs" fill="none" stroke="#B7BBC2" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round">
+              <path className="mrbot-teaching-arm mrbot-teaching-arm-left" d="M 168 610 Q 92 678 132 770" />
+              <path className="mrbot-teaching-arm mrbot-teaching-arm-right" d="M 820 602 Q 914 570 904 470" />
+              <path className="mrbot-teaching-leg mrbot-teaching-leg-left" d="M 382 1002 Q 352 930 365 862" />
+              <path className="mrbot-teaching-leg mrbot-teaching-leg-right" d="M 584 1002 Q 626 930 606 862" />
+              <circle className="mrbot-teaching-hand mrbot-teaching-hand-left" cx="130" cy="778" r="34" fill="#DCE0E5" />
+              <circle className="mrbot-teaching-hand mrbot-teaching-hand-right" cx="904" cy="460" r="34" fill="#DCE0E5" />
+              <path d="M 98 1000 Q 142 978 188 1000" />
+              <path d="M 780 1000 Q 826 978 872 1000" />
+            </g>
+          )}
           {!showTile ? <path fill="#41464F" d={BODY_PATH} transform="translate(0 26)" /> : null}
           <path
             fill="url(#mrbot-anim-grey)"
