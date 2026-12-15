@@ -114,11 +114,13 @@ body.is-case .stage::after{opacity:1}
 }
 
 /* operator card */
+/* The sway and the entrance animate .card-anim, so the phone's scale on
+   .card-wrap survives; a keyframe on .card-wrap itself would drop it. */
+.card-anim{position:relative;width:100%;transform-origin:50% -60px}
 .card-wrap{
   position:absolute;z-index:5;
   right:calc(4vw + 40px);top:calc(50% - 250px);
   width:236px;height:auto;
-  transform-origin:50% -60px;
   pointer-events:none;
 }
 .card-wrap .strap{
@@ -186,6 +188,10 @@ body.is-case .stage::after{opacity:1}
 .device .flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 .device .hit{position:absolute;inset:0;z-index:4;cursor:pointer;display:none}
 body.is-case .device .hit{display:block}
+/* full screen, so the embedded site can be read and used instead of guessed at */
+.device.wide{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;padding:0;box-shadow:none}
+.device.wide .screen{border-radius:0}
+body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
 
 /* ---------- capabilities ---------- */
 #caps{display:grid;place-items:center;padding:calc(58 * var(--n)) 4vw 3vh}
@@ -236,6 +242,9 @@ body.is-case .device .hit{display:block}
   animation:pulse 2.4s ease-in-out infinite;
 }
 @keyframes pulse{50%{opacity:.35}}
+/* the bars only group the tags; on desktop they generate no box, so each tag
+   still positions itself against .ui */
+.tagbar{display:contents}
 .t1{left:calc(30 * var(--n));top:calc(7 * var(--n))}
 .t2{left:calc(233 * var(--n));top:calc(7 * var(--n))}
 .t3{left:calc(400 * var(--n));top:calc(7 * var(--n))}
@@ -320,8 +329,8 @@ body.is-needs .logo{opacity:1}
 .js .pre .tag,.js .pre .hint,.js .pre .wm,.js .pre .script,.js .pre .card-wrap{opacity:0}
 
 /* ---------- case demos ---------- */
-.demo{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility .45s}
-.demo.on{opacity:1;visibility:visible}
+.demo{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility .45s}
+.demo.on{opacity:1;visibility:visible;pointer-events:auto}
 
 /* 01 - before / after grade */
 .ba{position:absolute;inset:0;overflow:hidden;background:#000;cursor:ew-resize}
@@ -362,8 +371,7 @@ body.is-needs .logo{opacity:1}
 }
 .ba .chip.on{background:var(--accent);border-color:var(--accent);color:#052e1c}
 .ba .tl{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
-.ba .tl::after{content:"";position:absolute;inset:0;width:38%;background:var(--accent);animation:render 4.4s linear infinite}
-@keyframes render{0%{width:0}100%{width:100%}}
+.ba .tl::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--prog,0%);background:var(--accent);transition:width .2s linear}
 
 /* 02 - live build */
 .build{position:absolute;inset:0;background:#0b0d10;display:flex;flex-direction:column}
@@ -372,7 +380,26 @@ body.is-needs .logo{opacity:1}
 .build .url{
   margin-left:8px;flex:1;font-size:10px;color:rgba(255,255,255,.5);
   background:rgba(255,255,255,.06);border-radius:4px;padding:4px 8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .12s,color .12s;
 }
+.build .url:hover{background:rgba(255,255,255,.13);color:rgba(255,255,255,.9)}
+.build .url svg{
+  display:inline-block;width:9px;height:9px;margin-left:4px;vertical-align:-1px;
+}
+.build .url svg path{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.build .exp{
+  flex:0 0 auto;width:26px;height:26px;border-radius:4px;
+  display:grid;place-items:center;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.72);
+  transition:background .12s,color .12s;
+}
+.build .exp:hover{background:rgba(255,255,255,.14);color:#fff}
+.build .exp svg{width:13px;height:13px}
+.build .exp svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.build .exp .out{display:none}
+body.is-wide .build .exp .in{display:none}
+body.is-wide .build .exp .out{display:block}
 .build .live{
   display:flex;align-items:center;gap:5px;flex:0 0 auto;
   font-size:9px;font-weight:800;letter-spacing:.14em;color:#052e1c;
@@ -513,42 +540,46 @@ body.is-needs .logo{opacity:1}
   .ba .tl{min-width:60px}
   .ba .knob{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:10px}
   .ba .chip{font-size:9px;padding:4px 7px}
-  .wm{width:100vw;transform:translate(-50%,-56%)}
+  /* The wordmark sits behind the character at full phone width, so the letters keep their aspect instead of stretching
+     off the right edge. */
+  .wm{width:100vw;left:50%;transform:translate(-50%,-50%)}
   .wm text{font-size:250px;letter-spacing:-6px}
-  .mascot-wrap{width:min(21vh,164px);height:min(21vh,164px);margin-top:calc(-19vh)}
-  .script{left:8%;top:calc(50% + 21vh);font-size:12.5vw}
-  /* the card hangs top-right, clear of the mascot, and never runs off the edge */
-  .card-wrap{right:3%;top:calc(50% - 168px);width:236px;transform:scale(.58);transform-origin:100% 0}
+  /* The character takes the middle of the screen and the text hangs under it, so nothing overlaps. */
+  .mascot-wrap{width:min(42vh,290px);height:min(42vh,290px);margin-top:calc(-25vh)}
+  .script{left:8%;top:calc(50% + 12vh);font-size:11vw}
+  /* The card hangs low and right, clear of both the character and the wordmark, and never runs off the edge. */
+  .card-wrap{right:4%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 15vh);width:236px;transform:scale(.56);transform-origin:100% 100%}
   .card-wrap .strap{display:none}
   .caps-grid{grid-template-columns:repeat(2,1fr)}
   .caps-head{flex-direction:column;align-items:flex-start;gap:10px}
   #caps{padding:calc(96 * var(--n)) 5vw 6vh}
   .tag{height:30px;padding:0 10px;font-size:11.5px;border-radius:2px;letter-spacing:-.01em}
-  /* one clean row: three pages left, the two installers right */
-  .t1{left:10px;top:10px}
-  .t2{left:calc(10px + 74 * var(--n));top:10px}
-  .t3{left:calc(10px + 158 * var(--n));right:auto;top:10px}
-  .t4{right:10px;left:auto;top:10px;height:32px;padding:0 12px}
-  .t6{left:auto;right:10px;top:calc(10px + 40 * var(--n));height:30px;padding:0 10px}
-  .t5{left:10px;right:auto;top:calc(10px + 40 * var(--n))}
-  body.is-case .t3,body.is-caps .t3,body.is-needs .t3{visibility:hidden}
-  #case{padding-left:0;padding-right:0;padding-top:calc(12px + 84 * var(--n) + var(--th,150px) + 92px);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));align-content:center}
-  .device{width:94vw;aspect-ratio:16/10;padding:7px;border-radius:10px;align-self:center}
+  /* the pages wrap on their own, the installers stack on the right, so the
+     labels size the rows instead of sitting on offsets guessed from text width */
+  .tagbar{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;align-items:flex-start}
+  .tagbar.pages{right:136px;flex-wrap:wrap}
+  .tagbar.gets{left:auto;flex-direction:column;align-items:flex-end;gap:6px}
+  .tagbar .tag{position:static}
+  .t4{height:32px;padding:0 12px}
+  .t6{padding:0 10px}
+  #case{padding-left:0;padding-right:0;padding-top:calc(96px + var(--th,150px) + 92px);padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));align-content:center}
+  .device{width:94vw;aspect-ratio:4/3;padding:7px;border-radius:10px;align-self:center}
   .device .screen video{object-fit:contain}
   .logo{display:none}
-  .ticket{left:6%;right:6%;top:calc(12px + 84 * var(--n));width:auto;height:auto;padding:18px 20px 22px 30px}
+  .ticket{left:6%;right:6%;top:96px;width:auto;height:auto;padding:18px 20px 22px 30px}
   .ticket h2{font-size:30px}
   .ticket .rows div{font-size:10.5px}
-  .desc{left:6%;right:6%;width:auto;top:calc(12px + 84 * var(--n) + var(--th,150px) + 16px);text-align:center}
+  .desc{left:6%;right:6%;width:auto;top:calc(96px + var(--th,150px) + 16px);text-align:center}
   .desc p{font-size:12.5px;line-height:1.35}
   .desc .num{display:none}
-  .nav-case{flex-direction:row;bottom:calc(env(safe-area-inset-bottom,0px) + 2.2vh);gap:8px;align-items:center}
-  .nav-case.prev{left:6%}
-  .nav-case.next{right:6%}
+  /* lifted clear of the deed.page badges, which sit fixed in the bottom-right corner */
+  .nav-case{flex-direction:row;bottom:calc(62px + env(safe-area-inset-bottom,0px));gap:8px;align-items:center}
+  .nav-case.prev{left:4%}
+  .nav-case.next{right:4%}
   .nav-case .c{width:40px;height:40px}
-  .nav-case .lbl{font-size:12px;white-space:nowrap}
+  .nav-case .lbl{font-size:11.5px;white-space:nowrap}
   .nav-case .lbl br{display:none}
-  .hint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:9.5px;letter-spacing:.12em;white-space:nowrap}
+  .hint{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font-size:9.5px;letter-spacing:.12em;white-space:nowrap}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -617,6 +648,7 @@ body.is-needs .logo{opacity:1}
     <div class="script" id="script">does the work</div>
 
     <div class="card-wrap" id="cardwrap">
+      <div class="card-anim" id="cardanim">
       <div class="strap"></div>
       <div class="opcard">
         <div class="top">
@@ -644,6 +676,7 @@ body.is-needs .logo{opacity:1}
         </div>
         <div class="barcode"></div>
       </div>
+      </div>
     </div>
   </div>
 </section>
@@ -656,8 +689,8 @@ body.is-needs .logo{opacity:1}
       <!-- 01 video edit: real before / after grade -->
       <div class="demo on" id="d0">
         <div class="ba" id="ba">
-          <video id="v0" playsinline muted loop preload="none"></video>
-          <div class="after"><video id="v0b" playsinline muted loop preload="none"></video></div>
+          <video id="v0" playsinline muted loop preload="auto"></video>
+          <div class="after"><video id="v0b" playsinline muted loop preload="auto"></video></div>
           <div class="divider"></div>
           <div class="knob">&#8596;</div>
           <div class="tagline b">BEFORE</div>
@@ -678,7 +711,11 @@ body.is-needs .logo{opacity:1}
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="live"><i></i>LIVE</span>
             <span class="clock" id="clock">00:00:00</span>
-            <span class="url">fitly-lovat.vercel.app</span>
+            <a class="url" href="https://fitly-lovat.vercel.app/" target="_blank" rel="noreferrer" title="Open the live site in a new tab">fitly-lovat.vercel.app<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 7.5L7.5 4.5M5.2 4.5h2.3v2.3"/></svg></a>
+            <button class="exp" id="expand" aria-pressed="false" aria-label="Show the live site full screen" title="Show full screen">
+              <svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+            </button>
           </div>
           <div class="frame" id="bframe">
             <iframe id="site-frame" data-src="https://fitly-lovat.vercel.app/" title="Live site built with Mr.Bot" allow="fullscreen"></iframe>
@@ -761,14 +798,14 @@ body.is-needs .logo{opacity:1}
       <div class="need"><div class="k">PLATFORM</div><div class="v">Windows / Android</div><div class="d">PC installer, or the phone app. macOS build too.</div></div>
       <div class="need"><div class="k">DISK</div><div class="v">~600 MB</div><div class="d">Plus room for the video you render.</div></div>
       <div class="need"><div class="k">ACCOUNT</div><div class="v">Free to start</div><div class="d">No credit card. Sign in once.</div></div>
-      <div class="need"><div class="k">PHONE APP</div><div class="v">Talks to your PC</div><div class="d">Install the .apk, paste the bot key once.</div></div>
+      <div class="need"><div class="k">PHONE APP</div><div class="v">Talks to your PC</div><div class="d">Install the .apk, sign in with your PC's email, your workspace opens.</div></div>
       <div class="need"><div class="k">FOLDERS</div><div class="v">You choose</div><div class="d">It only touches what you approve.</div></div>
       <div class="need"><div class="k">PERMISSIONS</div><div class="v">You stay in control</div><div class="d">Every command runs under your settings.</div></div>
     </div>
     <div class="needs-cta">
-      <a href="https://github.com/Mrcutekiller/Mr.bot/releases/latest" target="_blank" rel="noreferrer">download .exe</a>
-      <a class="apk" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
-      <span>Windows installer on GitHub releases. Android app runs on the phone and talks to the bot on your PC.</span>
+      <a href="https://3000-agrhby7x4rka2itht3ok3s2o6q.instabox.tech/downloads/Mr.bot.exe" download="Mr.bot.exe">download .exe</a>
+      <a class="apk" href="https://3000-agrhby7x4rka2itht3ok3s2o6q.instabox.tech/downloads/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+      <span>Download MR.BOT directly. Pair the phone with the PC to see the same workspace, chats, approvals and live activity.</span>
     </div>
   </div>
 </section>
@@ -796,12 +833,16 @@ body.is-needs .logo{opacity:1}
 
 <!-- ============ fixed UI ============ -->
 <div class="ui" id="ui">
-  <button class="tag t1 pre" id="t1">my studio</button>
-  <button class="tag t2 pre" id="t2">what it does</button>
-  <a class="tag t3 pre" id="t3" href="#work">work</a>
-  <a class="tag t4 pre dl" id="t4" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest" target="_blank" rel="noreferrer">download .exe</a>
-  <a class="tag t6 pre apk" id="t6" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
-  <button class="tag t5 pre" id="t5">what you need</button>
+  <div class="tagbar pages">
+    <button class="tag t1 pre" id="t1">my studio</button>
+    <button class="tag t2 pre" id="t2">what it does</button>
+    <a class="tag t3 pre" id="t3" href="#work">work</a>
+    <button class="tag t5 pre" id="t5">what you need</button>
+  </div>
+  <div class="tagbar gets">
+    <a class="tag t4 pre dl" id="t4" href="https://3000-agrhby7x4rka2itht3ok3s2o6q.instabox.tech/downloads/Mr.bot.exe" download="Mr.bot.exe">download .exe</a>
+    <a class="tag t6 pre apk" id="t6" href="https://3000-agrhby7x4rka2itht3ok3s2o6q.instabox.tech/downloads/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+  </div>
 
   <button class="logo" id="logo">MR.BOT</button>
 
@@ -862,7 +903,9 @@ var D = function(ms){ return RM ? 0 : ms; };
 
 var hero = $("hero"), caseL = $("case"), caps = $("caps"), needs = $("needs");
 var mascot = $("mascot"), script = $("script"), cardwrap = $("cardwrap");
+var cardAnim = cardwrap && cardwrap.querySelector(".card-anim");
 var screen = $("screen"), flash = $("flash"), hit = $("hit");
+var device = document.querySelector(".device");
 var ticket = $("ticket"), desc = $("desc"), prevBtn = $("prev"), nextBtn = $("next");
 var hint = $("hint"), logo = $("logo"), ui = $("ui");
 var demos = [$("d0"), $("d1"), $("d2")];
@@ -879,6 +922,10 @@ function loadClips(){
   vB.src = "tiktok-after.mp4";
   vA.load(); vB.load();
 }
+/* Warm the clips while the page is idle, so the case page opens on a buffered clip instead of starting a 2 MB download
+   the moment it is shown. */
+if ("requestIdleCallback" in window) requestIdleCallback(loadClips, { timeout: 4000 });
+else setTimeout(loadClips, 2500);
 
 var STEP = ["hero", "case", "caps", "needs"];
 var step = "hero";
@@ -911,7 +958,7 @@ function show(name){
   document.body.classList.toggle("is-case", name === "case");
   document.body.classList.toggle("is-caps", name === "caps");
   document.body.classList.toggle("is-needs", name === "needs");
-  if (name !== "case"){ pauseVideos(); wbLiveStop(); }
+  if (name !== "case"){ pauseVideos(); wbLiveStop(); setWide(false); }
   if (name === "hero") startSway();
   var ht = $("hint-t");
   if (ht){
@@ -1173,9 +1220,9 @@ mascot.addEventListener("pointerdown", function(){
 /* card sway */
 var sway = null;
 function startSway(){
-  if (RM || step !== "hero" || !cardwrap) return;
+  if (RM || step !== "hero" || !cardAnim) return;
   if (sway) sway.cancel();
-  sway = cardwrap.animate(
+  sway = cardAnim.animate(
     [{ transform: "rotate(-1.4deg)" }, { transform: "rotate(1.4deg)" }],
     { duration: 3600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }
   );
@@ -1187,7 +1234,7 @@ function entrance(){
   if (entered) return;
   entered = true;
   document.documentElement.classList.remove("pre");
-  if (RM){ [mascot, script, cardwrap, hint].concat(tags).forEach(function(n){ n.style.opacity = 1; }); return; }
+  if (RM){ [mascot, script, cardAnim, hint].concat(tags).forEach(function(n){ n.style.opacity = 1; }); return; }
   var E = "cubic-bezier(.2,.8,.2,1)";
   tags.forEach(function(t, i){
     t.animate([{ opacity: 0, transform: "translateY(-40px) rotate(-4deg)" }, { opacity: 1, transform: "none" }],
@@ -1201,7 +1248,7 @@ function entrance(){
     { duration: 1000, delay: 420, easing: "cubic-bezier(.3,1.3,.4,1)", fill: "both" });
   script.animate([{ opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0)" }],
     { duration: 900, delay: 1000, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });
-  var drop = cardwrap.animate(
+  var drop = cardAnim.animate(
     [{ opacity: 0, transform: "translateY(-90px) rotate(8deg)" },
      { opacity: 1, transform: "translateY(0) rotate(-3deg)", offset: .6 },
      { transform: "rotate(1.4deg)", offset: .8 }, { transform: "rotate(0)" }],
@@ -1214,16 +1261,21 @@ function entrance(){
 function pauseVideos(){
   [vA, vB].forEach(function(v){ try { v.pause(); } catch(e){} });
 }
-/* The two clips are separate files, so they load and play at different speeds.
-   Without this the left and right halves show different moments and the
-   comparison means nothing. */
+/* The two clips are separate files, so they can drift apart while they load.
+   Playback rate is left alone on purpose: nudging it is what made the render
+   run in slow motion. vA is the master, and vB is only repositioned when the
+   gap is wide enough to see — a seek on every timeupdate stutters instead. */
 function syncVideos(){
   try {
-    if (Math.abs(vB.currentTime - vA.currentTime) > 0.06) vB.currentTime = vA.currentTime;
+    if (Math.abs(vB.currentTime - vA.currentTime) > 0.3) vB.currentTime = vA.currentTime;
   } catch(e){}
 }
-vA.addEventListener("timeupdate", syncVideos);
-vA.addEventListener("seeked", syncVideos);
+function trackProgress(){
+  if (!ba || !vA.duration) return;
+  ba.style.setProperty("--prog", (vA.currentTime / vA.duration * 100) + "%");
+}
+vA.addEventListener("timeupdate", function(){ syncVideos(); trackProgress(); });
+vA.addEventListener("seeked", function(){ syncVideos(); trackProgress(); });
 function playVideos(){
   [vA, vB].forEach(function(v){
     try { v.currentTime = 0; } catch(e){}
@@ -1231,12 +1283,24 @@ function playVideos(){
     if (p && p.catch) p.catch(function(){});
   });
 }
+function setWide(on){
+  document.body.classList.toggle("is-wide", on);
+  if (device) device.classList.toggle("wide", on);
+  var b = $("expand");
+  if (b){
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Leave the full screen view" : "Show the live site full screen");
+    b.setAttribute("title", on ? "Exit full screen" : "Show full screen");
+  }
+}
 function showDemo(i){
   demos.forEach(function(d, k){ d.classList.toggle("on", k === i); });
   build.classList.remove("on");
   wb.classList.remove("on");
-  // the before/after handle needs the pointer, so the click-to-advance layer steps aside
-  hit.style.pointerEvents = i === 0 ? "none" : "auto";
+  // the before/after handle and the embedded site both need the pointer, so only
+  // the whiteboard, which has nothing to grab, keeps the tap-to-advance layer
+  hit.style.pointerEvents = i === 2 ? "auto" : "none";
+  if (i !== 1) setWide(false);
   if (i === 0){ loadClips(); playVideos(); } else pauseVideos();
   // force a reflow so the CSS animations restart from the top every time this demo is shown
   void build.offsetWidth;
@@ -1335,7 +1399,7 @@ function goTo(name){
     mascot.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-40px) scale(1.06)" }],
       { duration: D(380), easing: E1, fill: "forwards" });
     script.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(380), easing: E1, fill: "forwards" });
-    cardwrap.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-110%) rotate(-6deg)" }],
+    cardAnim.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-110%) rotate(-6deg)" }],
       { duration: D(380), easing: E1, fill: "forwards" });
     setTimeout(arriveCase, D(330));
     return;
@@ -1367,7 +1431,7 @@ function goTo(name){
     show("hero");
     /* the exit to the case page fills forwards at opacity 0; clear it or the
        hero stays invisible when motion is reduced and no entrance runs */
-    [mascot, script, cardwrap].forEach(function(n){
+    [mascot, script, cardAnim].forEach(function(n){
       n.getAnimations().forEach(function(a){ a.cancel(); });
       n.style.opacity = "1";
     });
@@ -1427,6 +1491,7 @@ window.addEventListener("touchend", function(e){
 }, { passive: true });
 
 window.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){ setWide(false); return; }
   if (busy) return;
   var k = e.key;
   if (step === "case"){
@@ -1446,6 +1511,9 @@ function nextCase(){
 function prevCase(){ if (cur === 0) goTo("hero"); else swapTo(cur - 1); }
 
 $("t1").addEventListener("click", function(){ goTo("hero"); });
+$("expand").addEventListener("click", function(){
+  setWide(!document.body.classList.contains("is-wide"));
+});
 $("t2").addEventListener("click", function(){ goTo("caps"); });
 $("t3").addEventListener("click", function(e){ e.preventDefault(); goTo("case"); });
 $("t5").addEventListener("click", function(){ goTo("needs"); });

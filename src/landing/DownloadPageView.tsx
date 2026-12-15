@@ -148,8 +148,8 @@ export function DownloadCards({
             </div>
             <p className="caption-2 mt-2 leading-relaxed text-[#a1a1aa]">
               {isAm
-                ? "በስልክዎ ላይ ተጭነው ተመሳሳዩን መለያ ይጠቀሙ።"
-                : "Install on your phone and sign in to the same account."}
+                ? "ከኮምፒውተርዎ ጋር ተመሳሳይ ኢሜይል በመጠቀም ይግቡ — የእርስዎን የኮምፒውተር ሥራ ቦታ በስልክዎ ላይ ይከፍታል። መለያ የሌለው ከኮምፒውተር ሶፍትዌር ይመዝገቡ።"
+                : "Sign in with the same email as your PC and your PC workspace opens on your phone. No account yet? Sign up in the PC software first."}
             </p>
           </div>
           {androidHref ? (

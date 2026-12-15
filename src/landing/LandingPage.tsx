@@ -983,7 +983,9 @@ export function LandingPage() {
                   {isAm ? <><span className="text-[#dce2ea]">Mr.bot</span> አውርድ</> : <>Download <span className="text-[#dce2ea]">Mr.bot</span></>}
                 </h2>
                 <p className="body-6 mt-2 text-[#a1a1aa]">
-                  {isAm ? "በWindows ኮምፒውተር ላይ የMr.bot ዴስክቶፕ መተግበሪያን ይጠቀሙ።" : "Download the Mr.bot Windows desktop app and run your work locally 24/7."}
+                  {isAm
+                    ? "በWindows ኮምፒውተር ላይ የMr.bot ዴስክቶፕ መተግበሪያን ያውርዱ፣ በስልክዎ ላይ ግን በእርስዎ ኢሜይል በመግባት የእርስዎን የኮምፒውተር ሥራ ቦታ ይክፈቱ።"
+                    : "Download the Windows desktop app and run your work locally 24/7. On your phone, sign in with the same email and your PC workspace opens there too."}
                 </p>
               </div>
 
