@@ -188,10 +188,6 @@ body.is-case .stage::after{opacity:1}
 .device .flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 .device .hit{position:absolute;inset:0;z-index:4;cursor:pointer;display:none}
 body.is-case .device .hit{display:block}
-/* full screen, so the embedded site can be read and used instead of guessed at */
-.device.wide{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;padding:0;box-shadow:none}
-.device.wide .screen{border-radius:0}
-body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
 
 /* ---------- capabilities ---------- */
 #caps{display:grid;place-items:center;padding:calc(58 * var(--n)) 4vw 3vh}
@@ -373,64 +369,9 @@ body.is-needs .logo{opacity:1}
 .ba .tl{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
 .ba .tl::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--prog,0%);background:var(--accent);transition:width .2s linear}
 
-/* 02 - live build */
-.build{position:absolute;inset:0;background:#0b0d10;display:flex;flex-direction:column}
-.build .chrome{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.build .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22)}
-.build .url{
-  margin-left:8px;flex:1;font-size:10px;color:rgba(255,255,255,.5);
-  background:rgba(255,255,255,.06);border-radius:4px;padding:4px 8px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  transition:background .12s,color .12s;
-}
-.build .url:hover{background:rgba(255,255,255,.13);color:rgba(255,255,255,.9)}
-.build .url svg{
-  display:inline-block;width:9px;height:9px;margin-left:4px;vertical-align:-1px;
-}
-.build .url svg path{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.build .exp{
-  flex:0 0 auto;width:26px;height:26px;border-radius:4px;
-  display:grid;place-items:center;
-  background:rgba(255,255,255,.06);color:rgba(255,255,255,.72);
-  transition:background .12s,color .12s;
-}
-.build .exp:hover{background:rgba(255,255,255,.14);color:#fff}
-.build .exp svg{width:13px;height:13px}
-.build .exp svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.build .exp .out{display:none}
-body.is-wide .build .exp .in{display:none}
-body.is-wide .build .exp .out{display:block}
-.build .live{
-  display:flex;align-items:center;gap:5px;flex:0 0 auto;
-  font-size:9px;font-weight:800;letter-spacing:.14em;color:#052e1c;
-  background:var(--accent);border-radius:3px;padding:4px 8px;
-}
-.build .live i{width:5px;height:5px;border-radius:50%;background:#052e1c;animation:pulse 1.4s ease-in-out infinite}
-.build .clock{
-  flex:0 0 auto;font-size:10px;font-weight:650;letter-spacing:.08em;
-  color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;
-}
-.build .frame{position:relative;flex:1;overflow:hidden;background:#111418}
-.build .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-.build .frame-load{
-  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:9px;
-  font-size:11px;font-weight:650;letter-spacing:.06em;color:rgba(255,255,255,.62);
-  background:#111418;transition:opacity .45s ease;
-}
-.build .frame-load span{
-  width:9px;height:9px;border-radius:50%;background:var(--accent);
-  animation:pulse 1s ease-in-out infinite;
-}
-.build .frame.ready .frame-load{opacity:0;pointer-events:none}
-.build .cap{
-  flex:0 0 auto;padding:7px 12px;border-top:1px solid rgba(255,255,255,.08);
-  font-size:10px;font-weight:600;color:var(--accent);
-  display:flex;align-items:center;gap:7px;background:#0b0d10;
-}
-.build .cap::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.1s infinite}
 @keyframes fill{from{opacity:0}to{opacity:1}}
 
-/* 03 - whiteboard lesson: it writes itself, page by page */
+/* 02 - whiteboard lesson: it writes itself, page by page */
 .wb{position:absolute;inset:0;background:#f7f8f6;color:#12161a;padding:22px 26px 14px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
 .wb .topic{font-size:10px;font-weight:800;letter-spacing:.2em;color:#8b949e;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wblive{
@@ -704,28 +645,7 @@ body.is-wide .build .exp .out{display:block}
         </div>
       </div>
 
-      <!-- 02 live build -->
-      <div class="demo" id="d1">
-        <div class="build" id="build">
-          <div class="chrome">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span class="live"><i></i>LIVE</span>
-            <span class="clock" id="clock">00:00:00</span>
-            <a class="url" href="https://fitly-lovat.vercel.app/" target="_blank" rel="noreferrer" title="Open the live site in a new tab">fitly-lovat.vercel.app<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 7.5L7.5 4.5M5.2 4.5h2.3v2.3"/></svg></a>
-            <button class="exp" id="expand" aria-pressed="false" aria-label="Show the live site full screen" title="Show full screen">
-              <svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-              <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
-            </button>
-          </div>
-          <div class="frame" id="bframe">
-            <iframe id="site-frame" data-src="https://fitly-lovat.vercel.app/" title="Live site built with Mr.Bot" allow="fullscreen"></iframe>
-            <div class="frame-load" id="bframe-load"><span></span>opening the live site&hellip;</div>
-          </div>
-          <div class="cap">real site, embedded live &mdash; not a mockup</div>
-        </div>
-      </div>
-
-      <!-- 03 study whiteboard: it writes itself, live, page by page -->
+      <!-- 02 study whiteboard: it writes itself, live, page by page -->
       <div class="demo" id="d2">
         <div class="wb" id="wb">
           <div class="topic">TODAY &mdash; BIOLOGY / PHOTOSYNTHESIS <span class="wblive"><i></i>LIVE<span id="wb-time">0:00</span></span></div>
@@ -864,7 +784,7 @@ body.is-wide .build .exp .out{display:block}
   <div class="desc" id="desc">
     <div class="k" id="desc-k">// video edit</div>
     <p id="desc-p">— a real editor beside the chat: light, grade, effects and transitions on your own footage, rendered on your PC.</p>
-    <div class="num" id="desc-num">01 / 03</div>
+    <div class="num" id="desc-num">01 / 02</div>
   </div>
 
   <button class="nav-case prev" id="prev">
@@ -887,10 +807,6 @@ var CASES = [
     rows: ["MR.BOT / VIDEO / 2026", "MR.BOT / BUILD / 2026", "MR.BOT / STUDY / 2026"],
     key: "// video edit",
     text: "\u2014 drag the handle: raw clip on the left, mr.bot's render on the right. Reframe, colour and captions, rendered on your PC." },
-  { title: "LIVE BUILD",
-    rows: ["MR.BOT / BUILD / 2026", "MR.BOT / VIDEO / 2026", "MR.BOT / STUDY / 2026"],
-    key: "// live build",
-    text: "\u2014 ask for a site or an app and it builds in a pane beside you, page by page, explaining each step like a teacher. The same bot answers from your phone." },
   { title: "STUDY MODE",
     rows: ["MR.BOT / STUDY / 2026", "MR.BOT / VIDEO / 2026", "MR.BOT / BUILD / 2026"],
     key: "// study mode",
@@ -905,11 +821,10 @@ var hero = $("hero"), caseL = $("case"), caps = $("caps"), needs = $("needs");
 var mascot = $("mascot"), script = $("script"), cardwrap = $("cardwrap");
 var cardAnim = cardwrap && cardwrap.querySelector(".card-anim");
 var screen = $("screen"), flash = $("flash"), hit = $("hit");
-var device = document.querySelector(".device");
 var ticket = $("ticket"), desc = $("desc"), prevBtn = $("prev"), nextBtn = $("next");
 var hint = $("hint"), logo = $("logo"), ui = $("ui");
-var demos = [$("d0"), $("d1"), $("d2")];
-var ba = $("ba"), build = $("build"), wb = $("wb");
+var demos = [$("d0"), $("d2")];
+var ba = $("ba"), wb = $("wb");
 var tags = [$("t1"), $("t2"), $("t3"), $("t4"), $("t5"), $("t6")];
 var vA = $("v0"), vB = $("v0b");
 // two renders of the same shot: the left is the raw clip, the right is what mr.bot outputs.
@@ -958,7 +873,7 @@ function show(name){
   document.body.classList.toggle("is-case", name === "case");
   document.body.classList.toggle("is-caps", name === "caps");
   document.body.classList.toggle("is-needs", name === "needs");
-  if (name !== "case"){ pauseVideos(); wbLiveStop(); setWide(false); }
+  if (name !== "case"){ pauseVideos(); wbLiveStop(); }
   if (name === "hero") startSway();
   var ht = $("hint-t");
   if (ht){
@@ -1283,35 +1198,16 @@ function playVideos(){
     if (p && p.catch) p.catch(function(){});
   });
 }
-function setWide(on){
-  document.body.classList.toggle("is-wide", on);
-  if (device) device.classList.toggle("wide", on);
-  var b = $("expand");
-  if (b){
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.setAttribute("aria-label", on ? "Leave the full screen view" : "Show the live site full screen");
-    b.setAttribute("title", on ? "Exit full screen" : "Show full screen");
-  }
-}
 function showDemo(i){
   demos.forEach(function(d, k){ d.classList.toggle("on", k === i); });
-  build.classList.remove("on");
   wb.classList.remove("on");
-  // the before/after handle and the embedded site both need the pointer, so only
-  // the whiteboard, which has nothing to grab, keeps the tap-to-advance layer
-  hit.style.pointerEvents = i === 2 ? "auto" : "none";
-  if (i !== 1) setWide(false);
+  // the before/after handle needs the pointer, so only the whiteboard, which has
+  // nothing to grab, keeps the tap-to-advance layer
+  hit.style.pointerEvents = i === 1 ? "auto" : "none";
   if (i === 0){ loadClips(); playVideos(); } else pauseVideos();
   // force a reflow so the CSS animations restart from the top every time this demo is shown
-  void build.offsetWidth;
   void wb.offsetWidth;
-  if (i === 1){
-    build.classList.add("on");
-    // the real site is only fetched the first time its demo is shown
-    var fr = $("site-frame");
-    if (fr && !fr.getAttribute("src")) fr.src = fr.getAttribute("data-src");
-  }
-  if (i === 2){ wb.classList.add("on"); wbLiveStart(); } else { wb.classList.remove("on"); wbLiveStop(); }
+  if (i === 1){ wb.classList.add("on"); wbLiveStart(); } else { wb.classList.remove("on"); wbLiveStop(); }
 }
 function fillCase(i){
   var c = CASES[i];
@@ -1321,7 +1217,7 @@ function fillCase(i){
   $("row3").textContent = c.rows[2];
   $("desc-k").textContent = c.key;
   $("desc-p").textContent = c.text;
-  $("desc-num").textContent = ("0" + (i + 1)) + " / 03";
+  $("desc-num").textContent = ("0" + (i + 1)) + " / 02";
   prevBtn.classList.toggle("dim", i === 0);
   var nl = nextBtn.querySelector(".lbl");
   if (nl) nl.innerHTML = i >= CASES.length - 1 ? "what it<br>does" : "next <br>case";
@@ -1491,7 +1387,6 @@ window.addEventListener("touchend", function(e){
 }, { passive: true });
 
 window.addEventListener("keydown", function(e){
-  if (e.key === "Escape"){ setWide(false); return; }
   if (busy) return;
   var k = e.key;
   if (step === "case"){
@@ -1511,9 +1406,6 @@ function nextCase(){
 function prevCase(){ if (cur === 0) goTo("hero"); else swapTo(cur - 1); }
 
 $("t1").addEventListener("click", function(){ goTo("hero"); });
-$("expand").addEventListener("click", function(){
-  setWide(!document.body.classList.contains("is-wide"));
-});
 $("t2").addEventListener("click", function(){ goTo("caps"); });
 $("t3").addEventListener("click", function(e){ e.preventDefault(); goTo("case"); });
 $("t5").addEventListener("click", function(){ goTo("needs"); });
@@ -1530,29 +1422,6 @@ window.addEventListener("resize", pose);
 
 /* ---------- boot ---------- */
 pose();
-var bframe = $("bframe"), sframe = $("site-frame");
-if (sframe && bframe){
-  sframe.addEventListener("load", function(){ bframe.classList.add("ready"); });
-  /* the frame can finish loading before this listener exists, so the overlay
-     also clears on a timer instead of waiting for an event that already fired */
-  var tries = 0;
-  var waitFrame = setInterval(function(){
-    tries++;
-    if (bframe.classList.contains("ready") || tries > 40){
-      clearInterval(waitFrame);
-      bframe.classList.add("ready");
-    }
-  }, 250);
-}
-/* the preview's clock is the visitor's own local time, ticking every second */
-function tickClock(){
-  var c = $("clock");
-  if (!c) return;
-  var d = new Date(), p = function(n){ return n < 10 ? "0" + n : "" + n; };
-  c.textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
-}
-tickClock();
-setInterval(tickClock, 1000);
 var started = false;
 function boot(){
   if (started) return;
