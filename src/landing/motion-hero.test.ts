@@ -29,7 +29,7 @@ describe("motion hero", () => {
 
   it("pauses the clip whenever the case layer is not showing", () => {
     expect(page).toContain("function pauseVideos()");
-    expect(page).toContain('if (name !== "case"){ pauseVideos(); wbLiveStop(); }');
+    expect(page).toContain('if (name !== "case"){ pauseVideos(); wbLiveStop(); setWide(false); }');
   });
 
   it("honours reduced motion instead of animating anyway", () => {
@@ -77,13 +77,13 @@ describe("motion hero", () => {
 
   it("offers the phone app next to the PC installer", () => {
     expect(page).toContain("download .apk");
-    expect(page).toContain('href="Mr.bot.apk"');
+    expect(page).toContain('releases/latest/download/Mr.bot.apk');
     expect(page).toContain('id="t6"');
   });
 
   it("keeps the two before/after clips locked to the same moment", () => {
     expect(page).toContain("function syncVideos()");
-    expect(page).toContain('vA.addEventListener("timeupdate", syncVideos)');
+    expect(page).toContain('vA.addEventListener("timeupdate", function(){ syncVideos(); trackProgress(); });');
   });
 
   it("says what the product actually does", () => {
