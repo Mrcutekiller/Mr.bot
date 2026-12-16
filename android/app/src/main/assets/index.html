@@ -193,6 +193,8 @@
       width: 50px; height: 50px; border-radius: 50%; background: var(--soft); flex: none;
       display: flex; align-items: center; justify-content: center; font-size: 21px; color: #3a3a40;
     }
+    .composer .rnd.recording { background: #ffe5e5; animation: mic-pulse 1.1s ease-in-out infinite; }
+    @keyframes mic-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,59,48,.32); } 50% { box-shadow: 0 0 0 9px rgba(255,59,48,0); } }
 
     /* ---------- plugins ---------- */
     #s-plugins { background: var(--bg); }
@@ -397,7 +399,7 @@
     <div class="composer">
       <button class="rnd" onclick="toast('Attachments come from your PC workspace')">＋</button>
       <input class="pill" id="chat-input" placeholder="Ask Chief of Staff" onkeydown="if(event.key==='Enter')sendMsg()" />
-      <button class="rnd" onclick="toast('Voice input is coming soon')">
+      <button class="rnd" id="mic-btn" onclick="startVoice()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a3a40" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
     </div>
@@ -549,6 +551,43 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 function showErr(id, msg) { const e = $(id); e.textContent = msg; e.hidden = false; }
+
+/* The mic asks the phone to listen and the words come back through onVoiceResult. In a browser there is no bridge, so
+   it falls back to the web speech API, and says so when neither can listen. */
+let listening = false;
+let browserRecognition = null;
+function setMic(on) {
+  listening = on;
+  const btn = $('mic-btn');
+  if (!btn) return;
+  btn.classList.toggle('recording', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+window.onVoiceResult = function (text) {
+  setMic(false);
+  const words = (text || '').trim();
+  if (!words) return;
+  const input = $('chat-input');
+  if (!input) return;
+  input.value = input.value ? input.value + ' ' + words : words;
+  input.focus();
+};
+function startVoice() {
+  if (listening) { if (browserRecognition) { try { browserRecognition.stop(); } catch (e) {} } setMic(false); return; }
+  if (window.MrBot && typeof window.MrBot.listen === 'function') { setMic(true); window.MrBot.listen(); return; }
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) { toast('This browser cannot listen. Type instead.'); return; }
+  try {
+    browserRecognition = new Ctor();
+    browserRecognition.lang = document.documentElement.lang || 'en-US';
+    browserRecognition.interimResults = false;
+    browserRecognition.onresult = (e) => window.onVoiceResult(e.results[0][0].transcript);
+    browserRecognition.onerror = () => { setMic(false); toast('Could not hear that. Try again.'); };
+    browserRecognition.onend = () => setMic(false);
+    setMic(true);
+    browserRecognition.start();
+  } catch (e) { setMic(false); toast('Could not start the microphone.'); }
+}
 function hideErr(id) { const e = $(id); e.hidden = true; e.textContent = ''; }
 function busy(btnId, label, on, dark) {
   const b = $(btnId);

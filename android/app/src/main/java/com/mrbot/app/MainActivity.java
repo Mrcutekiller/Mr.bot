@@ -27,6 +27,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import android.content.Intent;
+import android.speech.RecognizerIntent;
+
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -51,6 +54,7 @@ import java.util.concurrent.TimeUnit;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int PERMISSION_REQUEST = 1002;
+    private static final int REQUEST_VOICE = 1003;
     private static final String PREFS = "mrbot_prefs";
     private static final String KEY_URL = "server_url";
     private static final String LOCAL_HOME = "file:///android_asset/index.html";
@@ -173,6 +177,18 @@ public class MainActivity extends Activity {
             filePathCallback = null;
             return;
         }
+        if (requestCode == REQUEST_VOICE) {
+            String spoken = "";
+            if (resultCode == RESULT_OK && data != null) {
+                List<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (matches != null && !matches.isEmpty())
+                    spoken = matches.get(0);
+            }
+            final String words = spoken;
+            if (webView != null)
+                webView.evaluateJavascript("window.onVoiceResult && window.onVoiceResult(" + JSONObject.quote(words) + ")", null);
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
@@ -206,6 +222,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String savedServer() {
             return normalizeServer(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_URL, ""));
+        }
+
+        /** Asks the phone to listen, and hands the words back through window.onVoiceResult. */
+        @JavascriptInterface
+        public void listen() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Mr.bot");
+                try {
+                    startActivityForResult(intent, REQUEST_VOICE);
+                } catch (RuntimeException notInstalled) {
+                    webView.evaluateJavascript("window.onVoiceResult && window.onVoiceResult('')", null);
+                }
+            });
         }
 
         @JavascriptInterface
