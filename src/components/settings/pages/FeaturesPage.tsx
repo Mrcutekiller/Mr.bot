@@ -5,6 +5,7 @@ import { useFeature, type Feature } from "@/lib/use-feature";
 import { api, type ConfigStatus } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
+import { HandsSection } from "./HandsSection";
 
 const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
   skillBurger: { title: "settings.features.skillBurger", line: "settings.features.skillBurgerLine" },
@@ -52,6 +53,7 @@ export function FeaturesPage() {
         <FeatureRow name="roomFeed" />
         <FeatureRow name="teamBoard" />
       </SettingsRows>
+      <HandsSection />
     </SettingsGroup>
   );
 }
