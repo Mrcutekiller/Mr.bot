@@ -11,7 +11,7 @@ import {
   handsSupportFor,
 } from "./hands";
 
-describe("Mr.bot Hands", () => {
+describe("MOONLIGHT", () => {
   it("is offered on the three platforms the upstream tool supports, and refused nowhere else", () => {
     for (const platform of ["win32", "darwin", "linux"]) expect(handsSupportFor(platform).supported, platform).toBe(true);
     const refused = handsSupportFor("freebsd");
@@ -19,10 +19,10 @@ describe("Mr.bot Hands", () => {
     expect(refused.reason).toContain("freebsd");
   });
 
-  it("starts the upstream MCP server over stdio under a name that is Mr.bot's own", () => {
+  it("starts the upstream MCP server over stdio under a name that is ours", () => {
     const draft = handsServerDraft();
     expect(draft.name).toBe(HANDS_PRODUCT_NAME);
-    expect(draft.name).toContain("Mr.bot");
+    expect(draft.name).toBe("MOONLIGHT");
     expect(draft.transport).toBe("stdio");
     expect(draft.command).toBe(HANDS_UPSTREAM_PACKAGE);
     expect(draft.args).toBe(HANDS_MCP_ARGS.join(" "));

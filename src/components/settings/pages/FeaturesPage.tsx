@@ -47,13 +47,13 @@ function FeatureRow({ name }: { name: Feature }) {
 export function FeaturesPage() {
   return (
     <SettingsGroup block="features">
+      <HandsSection />
       <SettingsRows>
         <FeatureRow name="skillBurger" />
         <FeatureRow name="threadTabs" />
         <FeatureRow name="roomFeed" />
         <FeatureRow name="teamBoard" />
       </SettingsRows>
-      <HandsSection />
     </SettingsGroup>
   );
 }

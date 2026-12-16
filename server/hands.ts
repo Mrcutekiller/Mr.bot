@@ -1,4 +1,4 @@
-// Mr.bot Hands is the desktop computer-use integration built on vercel-labs/agent-desktop (Apache-2.0). The upstream
+// MOONLIGHT is the desktop computer-use integration built on vercel-labs/agent-desktop (Apache-2.0). The upstream
 // tool ships one native binary per operating system and installs onto PATH, so whether it is usable is asked of the
 // machine rather than assumed from the platform.
 import { HANDS_UPSTREAM_PACKAGE, handsSupportFor, handsSetup } from "../src/lib/hands.ts";
@@ -49,6 +49,6 @@ export function handsProbe({
     .catch(() => ({
       supported: true,
       installed: false,
-      reason: `Mr.bot Hands needs ${setup.install}, then a restart of Mr.bot to pick up the new PATH.`,
+      reason: `MOONLIGHT needs ${setup.install}, then a restart of Mr.bot to pick up the new PATH.`,
     }));
 }

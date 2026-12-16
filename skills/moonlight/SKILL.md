@@ -1,11 +1,11 @@
 ---
-name: mrbot-hands
-description: Use Mr.bot Hands to see and operate desktop apps on the person's computer through the OS accessibility tree, so a bot can click, type, drag, navigate menus and manage windows without screenshots.
+name: moonlight
+description: Use MOONLIGHT to see and operate desktop apps on the person's computer through the OS accessibility tree, so a bot can click, type, drag, navigate menus and manage windows without screenshots.
 ---
 
-# Mr.bot Hands — desktop computer use
+# MOONLIGHT, desktop computer use
 
-**Mr.bot Hands** is Mr.bot's name for the desktop integration it ships on
+**MOONLIGHT** is Mr.bot's name for the desktop integration it ships on
 [`vercel-labs/agent-desktop`](https://github.com/vercel-labs/agent-desktop)
 (Apache-2.0). It reads an app's accessibility tree and hands back JSON with a
 `ref` for every element, so a bot acts on a named control instead of matching
@@ -24,7 +24,7 @@ permission or `state_root_privacy.ok: false`, say so and stop: never change
 permissions or delete saved state on your own.
 
 In Mr.bot the same integration is offered under **Settings → Features →
-Mr.bot Hands**. If it says the tool is not installed, the person runs
+MOONLIGHT**. If it says the tool is not installed, the person runs
 `npm install -g agent-desktop` themselves and restarts Mr.bot.
 
 ## The loop: observe, act, verify
@@ -48,7 +48,7 @@ agent-desktop click '@s8f3k2p9:e12' --wait-for "<role>:<text>"
 agent-desktop set-value '@s8f3k2p9:e4' --stdin
 ```
 
-## What Mr.bot Hands will not do on its own
+## What MOONLIGHT will not do on its own
 
 - **Headless by default.** Everything runs through the accessibility API without
   moving the pointer or taking focus. Add `--headed` only when the person asked
