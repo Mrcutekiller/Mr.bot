@@ -313,8 +313,14 @@
     <div class="auth-top"><button class="round-btn" onclick="show('s-welcome')">←</button></div>
     <div class="auth-body">
       <h2 class="headline">Welcome<br>back</h2>
-      <p class="sub">Don't know the password? <b>Scan the QR code</b> on your PC and your workspace opens here.</p>
+      <p class="sub">Your PC connects this phone with a <b>code</b>, not a password. Open <b>Settings → Devices → Connect with QR code</b> on your PC, then scan it or type the six digits.</p>
       <button class="btn btn-dark cta" id="scan-btn" onclick="openScanner()">Scan QR code on my PC</button>
+      <div class="fields">
+        <label class="lbl" for="pair-code">Pairing code</label>
+        <input class="field" id="pair-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+      </div>
+      <div class="err" id="pair-err" hidden></div>
+      <button class="btn btn-dark cta" id="pair-btn" onclick="doPair()">Connect with code</button>
       <p class="or">or log in with email</p>
       <div class="fields">
         <label class="lbl" for="login-email">Email</label>
@@ -688,6 +694,13 @@ function submitManual() {
   void connectWith(text);
 }
 
+async function doPair() {
+  const code = val('pair-code').replace(/[^0-9]/g, '');
+  if (code.length !== 6) { showErr('pair-err', 'The code on your PC is six digits.'); return; }
+  hideErr('pair-err');
+  await connectWith(code);
+}
+
 async function connectWith(text) {
   const clean = String(text || '').trim();
   if (!clean || connectWith.busy) return;
@@ -704,19 +717,21 @@ async function connectWith(text) {
     setTimeout(() => openPc(res.server), 350);
     return;
   }
-  showPairError(res);
+  /* Typed into the code field, so the refusal belongs beside that field rather than under the password below it. */
+  showPairError(res, 'pair-err');
+  hideErr('login-err');
 }
 
-function showPairError(res) {
+function showPairError(res, into = 'login-err') {
   if (current !== 's-login') show('s-login');
   if (res.code === 'unreachable') {
-    showErr('login-err', "We can't find your PC. Open the Mr.bot PC software, keep this phone on the same Wi-Fi, then scan the code again.");
+    showErr(into, "We can't find your PC. Open the Mr.bot PC software, keep this phone on the same Wi-Fi, then scan the code again.");
   } else if (res.code === 'pair' || res.code === 'rate') {
-    showErr('login-err', res.error || 'That pairing code was not accepted. On your PC open Settings → Devices and show a new QR code.');
+    showErr(into, res.error || 'That pairing code was not accepted. On your PC open Settings → Devices and show a new QR code.');
   } else if (res.code === 'invalid') {
-    showErr('login-err', res.error || 'That is not a pairing code.');
+    showErr(into, res.error || 'That is not a pairing code.');
   } else {
-    showErr('login-err', res.error || 'Your PC answered with an error. Try again.');
+    showErr(into, res.error || 'Your PC answered with an error. Try again.');
   }
 }
 
@@ -740,6 +755,10 @@ async function doLogin() {
   }
   if (res.code === 'auth') {
     showErr('login-err', "That email and password don't match an account on your PC. If you don't have an account, sign up on the PC software first.");
+  } else if (/pair this device/i.test(res.error || '')) {
+    /* The PC's own phone bridge answers this: it takes a paired device, never an email and password. The code on the
+       PC screen is the only way in, so send the person to it instead of letting them guess a password again. */
+    showErr('login-err', 'Your PC connects this phone with a code, not a password. On your PC open Settings, then Devices, then Connect with QR code, and scan it or type the six-digit code here.');
   } else if (res.code === 'invalid') {
     showErr('login-err', res.error || 'Check your email and password.');
   } else if (res.code === 'server') {

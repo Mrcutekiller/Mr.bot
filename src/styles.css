@@ -4035,6 +4035,14 @@ button:disabled.bg-danger {
   50% { transform: scaleY(0.55); }
   75% { transform: scaleY(1.25); }
 }
+@keyframes mrbot-listening-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+.mrbot-listening-pulse > span { animation: mrbot-listening-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mrbot-listening-pulse > span { animation: none; }
+}
 @keyframes mrbot-wrong-shake {
   0%, 100% { transform: translateX(0) rotate(0deg); }
   15% { transform: translateX(-5px) rotate(-6deg); }
