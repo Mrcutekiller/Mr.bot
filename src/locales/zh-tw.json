@@ -9970,6 +9970,7 @@
   "storageNotice.open": "在設定中開啟儲存空間",
   "settings.page.devices": "裝置",
   "devicesPage.addGroup.phone": "新增手機",
+  "devicesPage.connectQr": "以 QR 碼連線",
   "devicesPage.group.phonesTablets": "手機和平板",
   "devicesPage.add": "新增裝置",
   "devicesPage.mapLabel": "你的裝置及其連線方式",

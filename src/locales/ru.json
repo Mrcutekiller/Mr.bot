@@ -6872,6 +6872,7 @@
   "storageNotice.open": "Открыть «Хранилище» в настройках",
   "settings.page.devices": "Устройства",
   "devicesPage.addGroup.phone": "Добавить телефон",
+  "devicesPage.connectQr": "Подключить с помощью QR-кода",
   "devicesPage.group.phonesTablets": "Телефоны и планшеты",
   "devicesPage.add": "Добавить устройство",
   "devicesPage.mapLabel": "Ваши устройства и их подключения",

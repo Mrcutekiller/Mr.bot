@@ -3314,6 +3314,7 @@
   "storageNotice.open": "सेटिंग्स में स्टोरेज खोलें",
   "settings.page.devices": "डिवाइस",
   "devicesPage.addGroup.phone": "फ़ोन जोड़ें",
+  "devicesPage.connectQr": "क्यूआर कोड से कनेक्ट करें",
   "devicesPage.group.phonesTablets": "फ़ोन और टैबलेट",
   "devicesPage.add": "डिवाइस जोड़ें",
   "devicesPage.mapLabel": "आपके डिवाइस और वे कैसे जुड़ते हैं",

@@ -8272,6 +8272,7 @@
   "storageNotice.open": "在设置中打开存储空间",
   "settings.page.devices": "设备",
   "devicesPage.addGroup.phone": "添加手机",
+  "devicesPage.connectQr": "使用 QR 码连接",
   "devicesPage.group.phonesTablets": "手机和平板",
   "devicesPage.add": "添加设备",
   "devicesPage.mapLabel": "你的设备及其连接方式",

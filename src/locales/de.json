@@ -3752,6 +3752,7 @@
   "storageNotice.open": "Speicher in den Einstellungen öffnen",
   "settings.page.devices": "Geräte",
   "devicesPage.addGroup.phone": "Telefon hinzufügen",
+  "devicesPage.connectQr": "Mit QR-Code verbinden",
   "devicesPage.group.phonesTablets": "Telefone und Tablets",
   "devicesPage.add": "Gerät hinzufügen",
   "devicesPage.mapLabel": "Deine Geräte und wie sie verbunden sind",

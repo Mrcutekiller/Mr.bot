@@ -11031,6 +11031,7 @@
   "settings.page.data": "Dati",
   "settings.page.devices": "Dispositivi",
   "devicesPage.addGroup.phone": "Aggiungi un telefono",
+  "devicesPage.connectQr": "Connetti con codice QR",
   "devicesPage.group.phonesTablets": "Telefoni e tablet",
   "settings.page.desktops": "Desktop e browser",
   "settings.page.overview": "Panoramica",

@@ -515,6 +515,14 @@ body.is-wide .build .exp .out{display:block}
   padding:calc(11 * var(--n)) calc(20 * var(--n));border-radius:6px;pointer-events:auto;
 }
 .needs-cta span{font-size:calc(11.5 * var(--n));color:var(--s4)}
+.pair-card{margin-top:calc(14 * var(--n));display:flex;align-items:center;gap:calc(18 * var(--n));background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:calc(15 * var(--n))}
+.pair-qr{flex:none;background:#fff;border-radius:10px;padding:calc(8 * var(--n));line-height:0}
+.pair-qr svg{display:block;width:calc(112 * var(--n));height:calc(112 * var(--n))}
+.pair-copy{min-width:0}
+.pair-copy .k{font-size:calc(9.5 * var(--n));font-weight:800;letter-spacing:.16em;color:var(--accent)}
+.pair-copy .v{font-size:calc(14 * var(--n));font-weight:700;margin-top:calc(6 * var(--n))}
+.pair-copy .d{font-size:calc(11 * var(--n));color:var(--s4);margin-top:calc(4 * var(--n));line-height:1.45}
+.pair-copy .d b{color:#e9e9ec;font-weight:700}
 
 @media (max-width:820px){
   .needs-grid{grid-template-columns:repeat(2,1fr)}
@@ -522,6 +530,9 @@ body.is-wide .build .exp .out{display:block}
   .needs-inner h2{font-size:30px}
   .need .v{font-size:13px}
   .needs-cta{flex-direction:column;align-items:flex-start;gap:8px}
+  .pair-card{gap:12px;align-items:flex-start}
+  .pair-qr svg{width:92px;height:92px}
+  .pair-copy .v{font-size:13px}
   .wb{padding:14px 16px;display:flex;flex-direction:column}
   .wb .diagram{display:none}
   .wb .topic{font-size:8px;letter-spacing:.14em}
@@ -711,14 +722,14 @@ body.is-wide .build .exp .out{display:block}
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="live"><i></i>LIVE</span>
             <span class="clock" id="clock">00:00:00</span>
-            <a class="url" href="https://mr.deed.page/" target="_blank" rel="noreferrer" title="Open the live site in a new tab">mr.deed.page<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 7.5L7.5 4.5M5.2 4.5h2.3v2.3"/></svg></a>
+            <a class="url" href="https://fitly-lovat.vercel.app/" target="_blank" rel="noreferrer" title="Open the live site in a new tab">fitly-lovat.vercel.app<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 7.5L7.5 4.5M5.2 4.5h2.3v2.3"/></svg></a>
             <button class="exp" id="expand" aria-pressed="false" aria-label="Show the live site full screen" title="Show full screen">
               <svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
               <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
             </button>
           </div>
           <div class="frame" id="bframe">
-            <iframe id="site-frame" data-src="https://mr.deed.page/" title="Live site built with Mr.Bot" allow="fullscreen"></iframe>
+            <iframe id="site-frame" data-src="https://fitly-lovat.vercel.app/" title="Live site built with Mr.Bot" allow="fullscreen"></iframe>
             <div class="frame-load" id="bframe-load"><span></span>opening the live site&hellip;</div>
           </div>
           <div class="cap">real site, embedded live &mdash; not a mockup</div>
@@ -801,6 +812,14 @@ body.is-wide .build .exp .out{display:block}
       <div class="need"><div class="k">PHONE APP</div><div class="v">Talks to your PC</div><div class="d">Install the .apk, sign in with your PC's email, your workspace opens.</div></div>
       <div class="need"><div class="k">FOLDERS</div><div class="v">You choose</div><div class="d">It only touches what you approve.</div></div>
       <div class="need"><div class="k">PERMISSIONS</div><div class="v">You stay in control</div><div class="d">Every command runs under your settings.</div></div>
+    </div>
+    <div class="pair-card">
+      <div class="pair-qr"><svg height="168" width="168" viewBox="0 0 39 39" role="img"><title>Download the Mr.bot phone app</title><path fill="#ffffff" d="M0,0 h39v39H0z" shape-rendering="crispEdges"></path><path fill="#111111" d="M1 1h7v1H1zM10 1h7v1H10zM22 1h1v1H22zM24 1h1v1H24zM29 1h1v1H29zM31,1 h7v1H31zM1 2h1v1H1zM7 2h1v1H7zM15 2h5v1H15zM21 2h3v1H21zM25 2h2v1H25zM28 2h2v1H28zM31 2h1v1H31zM37,2 h1v1H37zM1 3h1v1H1zM3 3h3v1H3zM7 3h1v1H7zM9 3h2v1H9zM12 3h1v1H12zM14 3h2v1H14zM17 3h1v1H17zM19 3h1v1H19zM22 3h3v1H22zM27 3h1v1H27zM29 3h1v1H29zM31 3h1v1H31zM33 3h3v1H33zM37,3 h1v1H37zM1 4h1v1H1zM3 4h3v1H3zM7 4h1v1H7zM9 4h1v1H9zM15 4h2v1H15zM18 4h2v1H18zM21 4h1v1H21zM23 4h6v1H23zM31 4h1v1H31zM33 4h3v1H33zM37,4 h1v1H37zM1 5h1v1H1zM3 5h3v1H3zM7 5h1v1H7zM9 5h1v1H9zM12 5h1v1H12zM14 5h2v1H14zM18 5h5v1H18zM24 5h1v1H24zM26 5h1v1H26zM29 5h1v1H29zM31 5h1v1H31zM33 5h3v1H33zM37,5 h1v1H37zM1 6h1v1H1zM7 6h1v1H7zM9 6h1v1H9zM11 6h1v1H11zM16 6h1v1H16zM18 6h1v1H18zM21 6h1v1H21zM25 6h4v1H25zM31 6h1v1H31zM37,6 h1v1H37zM1 7h7v1H1zM9 7h1v1H9zM11 7h1v1H11zM13 7h1v1H13zM15 7h1v1H15zM17 7h1v1H17zM19 7h1v1H19zM21 7h1v1H21zM23 7h1v1H23zM25 7h1v1H25zM27 7h1v1H27zM29 7h1v1H29zM31,7 h7v1H31zM9 8h2v1H9zM13 8h1v1H13zM15 8h5v1H15zM21 8h2v1H21zM29 8h1v1H29zM1 9h1v1H1zM3 9h5v1H3zM10 9h1v1H10zM13 9h2v1H13zM16 9h2v1H16zM20 9h1v1H20zM23 9h1v1H23zM25 9h3v1H25zM29 9h1v1H29zM31 9h5v1H31zM4 10h1v1H4zM8 10h9v1H8zM18 10h2v1H18zM21 10h1v1H21zM24 10h3v1H24zM29 10h1v1H29zM32 10h1v1H32zM34 10h1v1H34zM36 10h1v1H36zM6 11h4v1H6zM11 11h2v1H11zM16 11h3v1H16zM20 11h1v1H20zM25 11h7v1H25zM35,11 h3v1H35zM1 12h1v1H1zM3 12h2v1H3zM10 12h1v1H10zM12 12h1v1H12zM14 12h1v1H14zM16 12h1v1H16zM19 12h7v1H19zM27 12h1v1H27zM29 12h2v1H29zM32 12h1v1H32zM37,12 h1v1H37zM1 13h1v1H1zM3 13h1v1H3zM6 13h5v1H6zM12 13h1v1H12zM14 13h3v1H14zM18 13h1v1H18zM20 13h1v1H20zM23 13h1v1H23zM26 13h2v1H26zM30 13h2v1H30zM33,13 h5v1H33zM1 14h4v1H1zM9 14h1v1H9zM13 14h1v1H13zM17 14h1v1H17zM19 14h1v1H19zM21 14h1v1H21zM24 14h1v1H24zM26 14h1v1H26zM32 14h1v1H32zM36 14h1v1H36zM2 15h1v1H2zM5 15h3v1H5zM10 15h4v1H10zM15 15h3v1H15zM19 15h1v1H19zM21 15h1v1H21zM23 15h1v1H23zM27 15h2v1H27zM30 15h5v1H30zM36,15 h2v1H36zM2 16h3v1H2zM8 16h2v1H8zM13 16h1v1H13zM16 16h2v1H16zM20 16h4v1H20zM30 16h4v1H30zM36,16 h2v1H36zM2 17h2v1H2zM7 17h4v1H7zM12 17h5v1H12zM19 17h2v1H19zM23 17h1v1H23zM26 17h3v1H26zM30 17h4v1H30zM35 17h1v1H35zM37,17 h1v1H37zM5 18h1v1H5zM8 18h1v1H8zM12 18h2v1H12zM16 18h2v1H16zM23 18h2v1H23zM26 18h1v1H26zM29 18h2v1H29zM32 18h1v1H32zM36 18h1v1H36zM1 19h1v1H1zM3 19h1v1H3zM5 19h1v1H5zM7 19h3v1H7zM11 19h2v1H11zM15 19h1v1H15zM18 19h2v1H18zM21 19h2v1H21zM27 19h2v1H27zM32 19h1v1H32zM36,19 h2v1H36zM1 20h6v1H1zM8 20h2v1H8zM11 20h1v1H11zM13 20h1v1H13zM15 20h1v1H15zM17 20h1v1H17zM19 20h2v1H19zM22 20h2v1H22zM27 20h5v1H27zM37,20 h1v1H37zM2 21h1v1H2zM4 21h2v1H4zM7 21h1v1H7zM10 21h1v1H10zM12 21h1v1H12zM18 21h1v1H18zM20 21h1v1H20zM23 21h2v1H23zM26 21h1v1H26zM28 21h1v1H28zM30 21h2v1H30zM33 21h1v1H33zM35 21h1v1H35zM5 22h1v1H5zM9 22h3v1H9zM13 22h1v1H13zM15 22h1v1H15zM17 22h4v1H17zM22 22h1v1H22zM24 22h1v1H24zM26 22h1v1H26zM29 22h2v1H29zM34 22h1v1H34zM1 23h7v1H1zM10 23h1v1H10zM15 23h2v1H15zM18 23h1v1H18zM22 23h2v1H22zM26 23h4v1H26zM31 23h4v1H31zM36,23 h2v1H36zM2 24h1v1H2zM5 24h2v1H5zM10 24h4v1H10zM18 24h3v1H18zM22 24h1v1H22zM24 24h2v1H24zM27 24h4v1H27zM32 24h2v1H32zM36,24 h2v1H36zM2 25h1v1H2zM5 25h5v1H5zM15 25h3v1H15zM25 25h4v1H25zM30 25h2v1H30zM33 25h1v1H33zM35,25 h3v1H35zM1 26h1v1H1zM4 26h1v1H4zM6 26h1v1H6zM9 26h2v1H9zM12 26h1v1H12zM14 26h3v1H14zM18 26h4v1H18zM26 26h1v1H26zM29 26h2v1H29zM32 26h1v1H32zM34 26h1v1H34zM1 27h1v1H1zM4 27h2v1H4zM7 27h2v1H7zM11 27h3v1H11zM16 27h3v1H16zM22 27h2v1H22zM26 27h6v1H26zM35,27 h3v1H35zM1 28h1v1H1zM4 28h2v1H4zM8 28h2v1H8zM11 28h6v1H11zM22 28h1v1H22zM24 28h1v1H24zM27 28h1v1H27zM29 28h1v1H29zM31 28h4v1H31zM1 29h1v1H1zM4 29h4v1H4zM10 29h3v1H10zM14 29h5v1H14zM21 29h1v1H21zM23 29h3v1H23zM27 29h1v1H27zM29 29h7v1H29zM9 30h1v1H9zM17 30h1v1H17zM20 30h2v1H20zM24 30h1v1H24zM29 30h1v1H29zM33 30h2v1H33zM1 31h7v1H1zM10 31h1v1H10zM13 31h5v1H13zM19 31h1v1H19zM21 31h1v1H21zM23 31h1v1H23zM25 31h1v1H25zM29 31h1v1H29zM31 31h1v1H31zM33 31h1v1H33zM35,31 h3v1H35zM1 32h1v1H1zM7 32h1v1H7zM9 32h1v1H9zM11 32h1v1H11zM13 32h3v1H13zM17 32h1v1H17zM21 32h2v1H21zM24 32h2v1H24zM27 32h1v1H27zM29 32h1v1H29zM33 32h2v1H33zM37,32 h1v1H37zM1 33h1v1H1zM3 33h3v1H3zM7 33h1v1H7zM9 33h2v1H9zM12 33h2v1H12zM19 33h1v1H19zM21 33h1v1H21zM23 33h1v1H23zM25 33h9v1H25zM35 33h2v1H35zM1 34h1v1H1zM3 34h3v1H3zM7 34h1v1H7zM9 34h2v1H9zM12 34h1v1H12zM14 34h4v1H14zM20 34h2v1H20zM24 34h3v1H24zM28 34h1v1H28zM30 34h2v1H30zM33 34h1v1H33zM35 34h1v1H35zM37,34 h1v1H37zM1 35h1v1H1zM3 35h3v1H3zM7 35h1v1H7zM9 35h3v1H9zM21 35h3v1H21zM25 35h1v1H25zM27 35h3v1H27zM35,35 h3v1H35zM1 36h1v1H1zM7 36h1v1H7zM10 36h1v1H10zM14 36h1v1H14zM17 36h1v1H17zM19 36h1v1H19zM22 36h1v1H22zM27 36h5v1H27zM33 36h1v1H33zM37,36 h1v1H37zM1 37h7v1H1zM9 37h3v1H9zM13 37h2v1H13zM18 37h2v1H18zM23 37h1v1H23zM26 37h3v1H26zM31 37h1v1H31zM33,37 h5v1H33z" shape-rendering="crispEdges"></path></svg></div>
+      <div class="pair-copy">
+        <div class="k">NO PASSWORD</div>
+        <div class="v">Scan to connect</div>
+        <div class="d">Scan this to get the phone app. Then on your PC open <b>Settings &#8594; Devices &#8594; Connect with QR code</b> and scan that code with the app &#8212; your bots, chats and profile open here and stay connected until you disconnect.</div>
+      </div>
     </div>
     <div class="needs-cta">
       <a href="https://3000-agrhby7x4rka2itht3ok3s2o6q.instabox.tech/downloads/Mr.bot.exe" download="Mr.bot.exe">download .exe</a>
@@ -1426,6 +1445,8 @@ function goTo(name){
         { duration: 480, delay: 80 + i * 50, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
     });
     needs.querySelector(".needs-cta").animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 500, delay: 420, easing: "ease-out", fill: "both" });
+    needs.querySelector(".pair-card").animate([{ opacity: 0 }, { opacity: 1 }],
       { duration: 500, delay: 420, easing: "ease-out", fill: "both" });
     setTimeout(function(){ busy = false; document.body.classList.remove("busy"); }, 560);
     return;

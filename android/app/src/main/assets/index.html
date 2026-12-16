@@ -97,6 +97,35 @@
     .switch a { color: var(--ink); font-weight: 600; }
     .center { text-align: center; align-items: center; justify-content: center; }
     .nopc-art { margin-bottom: 8px; }
+    .or {
+      margin-top: 20px; display: flex; align-items: center; gap: 12px;
+      color: #a0a0a5; font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+    }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    /* ---------- QR scanner ---------- */
+    .scanner {
+      position: fixed; inset: 0; z-index: 60; background: #0a0a0a; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 28px 24px; text-align: center;
+    }
+    .scanner[hidden] { display: none; }
+    .scan-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+    .scan-view {
+      position: relative; width: min(76vw, 292px); aspect-ratio: 1;
+      border-radius: 24px; overflow: hidden; background: #17171a;
+    }
+    .scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scan-view.off video { display: none; }
+    .scan-frame { position: absolute; inset: 18px; border: 3px solid rgba(255,255,255,.92); border-radius: 18px; pointer-events: none; }
+    .scan-view.off .scan-frame { display: none; }
+    .scan-hint { font-size: 14px; line-height: 1.5; color: #a0a0a5; max-width: 300px; }
+    .scan-hint b { color: #fff; font-weight: 600; }
+    .scan-hint.bad { color: #ff9f9a; }
+    .scan-manual { display: flex; gap: 8px; width: min(76vw, 292px); }
+    .scan-manual .field { flex: 1; min-width: 0; background: #17171a; border-color: #2c2c31; color: #fff; text-align: center; }
+    .scan-manual .field::placeholder { color: #6a6a70; }
+    .scan-manual .btn { width: auto; flex: none; padding: 0 22px; height: 50px; background: #fff; color: #0a0a0a; }
 
     /* ---------- home / bots ---------- */
     #s-home { background: #fff; }
@@ -272,6 +301,7 @@
         <button class="btn btn-dark" onclick="show('s-login')">Log in</button>
         <button class="btn btn-soft" onclick="show('s-signup')">Sign up</button>
       </div>
+      <button class="linkbtn" onclick="openScanner()"><b>Scan QR code</b> — connect without a password</button>
       <button class="linkbtn" id="continue-btn" hidden onclick="continueToPc()">Already signed in? <b>Open your PC workspace →</b></button>
     </div>
   </section>
@@ -281,7 +311,9 @@
     <div class="auth-top"><button class="round-btn" onclick="show('s-welcome')">←</button></div>
     <div class="auth-body">
       <h2 class="headline">Welcome<br>back</h2>
-      <p class="sub">Log in with the <b>same email</b> you use on your PC and your workspace opens here.</p>
+      <p class="sub">Don't know the password? <b>Scan the QR code</b> on your PC and your workspace opens here.</p>
+      <button class="btn btn-dark cta" id="scan-btn" onclick="openScanner()">Scan QR code on my PC</button>
+      <p class="or">or log in with email</p>
       <div class="fields">
         <label class="lbl" for="login-email">Email</label>
         <input class="field" id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="you@example.com" />
@@ -429,9 +461,25 @@
     </div>
   </div>
 
+  <!-- ============ QR scanner ============ -->
+  <div class="scanner" id="scanner" hidden>
+    <div class="scan-title">Scan the code on your PC</div>
+    <div class="scan-view off" id="scan-view">
+      <video id="scan-video" autoplay playsinline muted></video>
+      <div class="scan-frame"></div>
+    </div>
+    <p class="scan-hint" id="scan-msg">In Mr.bot on your computer open <b>Settings → Devices → Connect with QR code</b>, then point your camera at it.</p>
+    <div class="scan-manual">
+      <input class="field" id="scan-code" type="text" autocomplete="one-time-code" placeholder="7KQ2-M9XD-H4TP" />
+      <button class="btn" id="scan-go" onclick="submitManual()">Connect</button>
+    </div>
+    <button class="linkbtn" style="color:#a0a0a5" onclick="closeScanner()">Cancel</button>
+  </div>
+
   <div id="toast"></div>
 </div>
 
+<script src="jsQR.js"></script>
 <script>
 "use strict";
 
@@ -531,6 +579,106 @@ function continueToPc() {
 function rememberAccount(email, server) {
   if (email) localStorage.setItem('mrbot_email', email);
   if (server) localStorage.setItem('mrbot_server', server);
+}
+
+/* ---------------- scan a QR to connect ---------------- */
+let scanStream = null, scanFrame = 0;
+const scanCanvas = document.createElement('canvas');
+const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+function pairCall(text) {
+  return new Promise(resolve => {
+    const b = bridge();
+    if (!b || typeof b.pair !== 'function') { resolve({ ok: false, code: 'unreachable' }); return; }
+    window.__pairCb = resolve;
+    b.pair(text, val('login-server') || localStorage.getItem('mrbot_server') || '', '__pairCb');
+  });
+}
+
+async function openScanner() {
+  hideErr('login-err');
+  $('scan-code').value = '';
+  setScanMsg('In Mr.bot on your computer open <b>Settings → Devices → Connect with QR code</b>, then point your camera at it.', false);
+  $('scanner').hidden = false;
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch (e) {
+    $('scan-view').classList.add('off');
+    setScanMsg('Camera unavailable — type the pairing code shown on your PC instead.', false);
+    return;
+  }
+  const video = $('scan-video');
+  video.srcObject = scanStream;
+  try { await video.play(); } catch (e) {}
+  $('scan-view').classList.remove('off');
+  scanLoop();
+}
+
+function closeScanner() {
+  $('scanner').hidden = true;
+  if (scanFrame) cancelAnimationFrame(scanFrame);
+  scanFrame = 0;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $('scan-video').srcObject = null;
+}
+
+function setScanMsg(html, bad) {
+  const el = $('scan-msg');
+  el.innerHTML = html;
+  el.classList.toggle('bad', Boolean(bad));
+}
+
+function scanLoop() {
+  if (!scanStream) return;
+  const video = $('scan-video');
+  if (video.readyState >= 2 && video.videoWidth > 0) {
+    const w = video.videoWidth, h = video.videoHeight;
+    if (scanCanvas.width !== w) { scanCanvas.width = w; scanCanvas.height = h; }
+    scanCtx.drawImage(video, 0, 0, w, h);
+    const decode = typeof window.jsQR === 'function' ? window.jsQR : (window.jsQR && window.jsQR.default);
+    let found = null;
+    try { found = decode ? decode(scanCtx.getImageData(0, 0, w, h).data, w, h) : null; } catch (e) {}
+    if (found && found.data) { void connectWith(found.data); return; }
+  }
+  scanFrame = requestAnimationFrame(scanLoop);
+}
+
+function submitManual() {
+  const text = val('scan-code');
+  if (!text) { setScanMsg('Type the pairing code shown on your PC, then tap Connect.', true); return; }
+  void connectWith(text);
+}
+
+async function connectWith(text) {
+  const clean = String(text || '').trim();
+  if (!clean || connectWith.busy) return;
+  closeScanner();
+  connectWith.busy = true;
+  busy('scan-btn', 'Connecting…', true, true);
+  const res = await pairCall(clean);
+  connectWith.busy = false;
+  busy('scan-btn', 'Scan QR code on my PC', false, true);
+  if (res.ok) {
+    rememberAccount('', res.server);
+    localStorage.setItem('mrbot_paired', '1');
+    toast('Connected — opening your PC workspace…');
+    setTimeout(() => openPc(res.server), 350);
+    return;
+  }
+  showPairError(res);
+}
+
+function showPairError(res) {
+  if (current !== 's-login') show('s-login');
+  if (res.code === 'unreachable') {
+    showErr('login-err', "We can't find your PC. Open the Mr.bot PC software, keep this phone on the same Wi-Fi, then scan the code again.");
+  } else if (res.code === 'pair' || res.code === 'rate') {
+    showErr('login-err', res.error || 'That pairing code was not accepted. On your PC open Settings → Devices and show a new QR code.');
+  } else if (res.code === 'invalid') {
+    showErr('login-err', res.error || 'That is not a pairing code.');
+  } else {
+    showErr('login-err', res.error || 'Your PC answered with an error. Try again.');
+  }
 }
 
 async function doLogin() {

@@ -5609,6 +5609,7 @@
   "storageNotice.open": "Ayarlar'da Depolama'yı aç",
   "settings.page.devices": "Cihazlar",
   "devicesPage.addGroup.phone": "Telefon ekle",
+  "devicesPage.connectQr": "QR koduyla bağlan",
   "devicesPage.group.phonesTablets": "Telefonlar ve tabletler",
   "devicesPage.add": "Cihaz ekle",
   "devicesPage.mapLabel": "Cihazlarınız ve nasıl bağlandıkları",

@@ -205,14 +205,22 @@ export function DevicesNotice({ text, onDismiss }: { text: string; onDismiss: ()
 }
 
 /** One group of devices by what a person calls them, with its own Add and a line while it has none. `notes` sit under its
- * title; `lead` rows come before its devices in the same card. */
-export function GroupSection({ group, devices, addLabel, onAdd, opened, onAction, now, block = `group-${group}`, notes, lead, notice }: {
-  group: DeviceGroup; devices: readonly Device[]; addLabel: string | null; onAdd: () => void; opened: Opened;
+ * title; `lead` rows come before its devices in the same card. The phones group also takes the way straight to the QR. */
+export function GroupSection({ group, devices, addLabel, onAdd, qrLabel, onQr, opened, onAction, now, block = `group-${group}`, notes, lead, notice }: {
+  group: DeviceGroup; devices: readonly Device[]; addLabel: string | null; onAdd: () => void;
+  qrLabel?: string | null; onQr?: (() => void) | null; opened: Opened;
   onAction: (device: Device, action: DeviceAction) => void; now: number; block?: string; notes?: ReactNode; lead?: ReactNode; notice?: ReactNode;
 }) {
+  // After the Add, never before: every caller looks the Add up by selector, and the Add is what a blocked pairing hides behind.
+  const qr = qrLabel && onQr ? (
+    <button type="button" data-phone-qr="" onClick={onQr} className="settings-quiet cursor-pointer">{qrLabel}</button>
+  ) : null;
   return (
     <SettingsGroup label={groupLabel(group)} block={block}
-      actions={addLabel && devices.length > 0 && <button type="button" data-add-group={group} data-phone-pairing-action={group === "phones" ? "" : undefined} onClick={onAdd} className="settings-quiet cursor-pointer">{addLabel}</button>}>
+      actions={addLabel && devices.length > 0 && <>
+        <button type="button" data-add-group={group} data-phone-pairing-action={group === "phones" ? "" : undefined} onClick={onAdd} className="settings-quiet cursor-pointer">{addLabel}</button>
+        {qr}
+      </>}>
       {notes}
       {notice}
       <SettingsRows icons>
@@ -223,6 +231,7 @@ export function GroupSection({ group, devices, addLabel, onAdd, opened, onAction
             <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <span data-devices-empty={group}>{t(EMPTY[group])}</span>
               {addLabel && <button type="button" data-add-empty={group} data-add-group={group} data-phone-pairing-action={group === "phones" ? "" : undefined} onClick={onAdd} className="settings-quiet -me-1.5 shrink-0 cursor-pointer">{addLabel}</button>}
+              {qr}
             </span>
           </SettingsEmptyRow>}
       </SettingsRows>

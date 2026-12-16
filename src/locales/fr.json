@@ -3463,6 +3463,7 @@
   "storageNotice.open": "Ouvrir Stockage dans les paramètres",
   "settings.page.devices": "Appareils",
   "devicesPage.addGroup.phone": "Ajouter un téléphone",
+  "devicesPage.connectQr": "Connecter avec un code QR",
   "devicesPage.group.phonesTablets": "Téléphones et tablettes",
   "devicesPage.add": "Ajouter un appareil",
   "devicesPage.mapLabel": "Vos appareils et leurs connexions",

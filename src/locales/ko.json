@@ -7389,6 +7389,7 @@
   "storageNotice.open": "설정에서 저장 공간 열기",
   "settings.page.devices": "기기",
   "devicesPage.addGroup.phone": "휴대폰 추가",
+  "devicesPage.connectQr": "QR 코드로 연결",
   "devicesPage.group.phonesTablets": "휴대폰 및 태블릿",
   "devicesPage.add": "기기 추가",
   "devicesPage.mapLabel": "내 기기와 연결 방식",

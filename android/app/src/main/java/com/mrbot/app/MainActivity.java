@@ -40,6 +40,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URL;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -55,6 +56,8 @@ public class MainActivity extends Activity {
     private static final String LOCAL_HOME = "file:///android_asset/index.html";
     private static final String BRIDGE = "MrBot";
     private static final int PC_PORT = 8799;
+    /** Public: the pairing code is the credential, and the exchange is single-use behind lockout. */
+    private static final String PAIR_PATH = "/api/auth/pair";
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -215,6 +218,12 @@ public class MainActivity extends Activity {
             runAuth("/api/auth/signup", email, password, server, callback);
         }
 
+        /** Redeems a scanned or typed pairing text. No password: the code the PC is showing is the credential. */
+        @JavascriptInterface
+        public void pair(final String text, final String server, final String callback) {
+            runPair(text, server, callback);
+        }
+
         @JavascriptInterface
         public void openWorkspace(final String url) {
             final String base = normalizeServer(url);
@@ -281,6 +290,116 @@ public class MainActivity extends Activity {
         }
         return anyAnswered ? errorJson("server", lastError != null ? lastError : "Your PC answered with an error.")
                 : null;
+    }
+
+    private void runPair(final String text, final String server, final String callback) {
+        new Thread(() -> {
+            final String result = pairRequest(text, server);
+            runOnUiThread(() -> webView.evaluateJavascript("window." + callback + "(" + result + ")", null));
+        }, "mrbot-pair").start();
+    }
+
+    /** The scanned text carries the PC's own address, so only a code without one goes looking for a PC that knows it. */
+    private String pairRequest(String text, String server) {
+        String given = pairAddress(text);
+        if (!given.isEmpty()) {
+            try {
+                return pairOn(given, text);
+            } catch (IOException e) {
+                return errorJson("unreachable", "That PC did not answer.");
+            }
+        }
+        LinkedHashSet<String> candidates = new LinkedHashSet<>();
+        String typed = normalizeServer(server);
+        String saved = normalizeServer(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_URL, ""));
+        if (!typed.isEmpty())
+            candidates.add(typed);
+        if (!saved.isEmpty())
+            candidates.add(saved);
+        candidates.addAll(discoverServers());
+        String lastError = null;
+        boolean anyAnswered = false;
+        for (String base2 : candidates) {
+            HttpResult result;
+            try {
+                result = postJson(base2 + PAIR_PATH, pairBody(text));
+            } catch (IOException e) {
+                continue;
+            }
+            anyAnswered = true;
+            if (result.code == 200) {
+                acceptSession(base2, result.cookie);
+                return okJson(base2);
+            }
+            String message = errorMessage(result.body);
+            // 401 only says this PC does not know the code; another one on the network still might.
+            if (result.code != 401)
+                return errorJson(pairError(result.code), message);
+            lastError = message;
+        }
+        if (!anyAnswered)
+            return errorJson("unreachable", "No PC found on this network.");
+        return errorJson("pair", lastError != null ? lastError : "That pairing code was not accepted.");
+    }
+
+    private String pairOn(String base, String text) throws IOException {
+        HttpResult result = postJson(base + PAIR_PATH, pairBody(text));
+        if (result.code == 200) {
+            acceptSession(base, result.cookie);
+            return okJson(base);
+        }
+        return errorJson(pairError(result.code), errorMessage(result.body));
+    }
+
+    /** `openmausbot://pair?address=host:port`, else an http(s) link's origin. Empty when the text names no PC. */
+    private static String pairAddress(String text) {
+        String value = text == null ? "" : text.trim();
+        if (value.startsWith("openmausbot:")) {
+            int at = value.indexOf("address=");
+            if (at >= 0) {
+                String rest = value.substring(at + 8);
+                int end = rest.indexOf('&');
+                String address = urlDecode(end >= 0 ? rest.substring(0, end) : rest);
+                if (!address.isEmpty())
+                    return normalizeServer(address.contains("://") ? address : "http://" + address);
+            }
+        }
+        if (value.startsWith("http://") || value.startsWith("https://")) {
+            int scheme = value.indexOf("://");
+            int slash = value.indexOf('/', scheme + 3);
+            return normalizeServer(slash >= 0 ? value.substring(0, slash) : value);
+        }
+        return "";
+    }
+
+    private static String urlDecode(String value) {
+        try {
+            return URLDecoder.decode(value, "UTF-8");
+        } catch (Exception e) {
+            return value;
+        }
+    }
+
+    private static String pairBody(String text) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("code", text == null ? "" : text.trim());
+            body.put("cookie", true);
+            body.put("label", "Mr.bot phone");
+            return body.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    private static String pairError(int status) {
+        if (status == 401 || status == 403)
+            return "pair";
+        if (status == 429)
+            return "rate";
+        if (status == 400 || status == 415)
+            return "invalid";
+        return "server";
     }
 
     private void acceptSession(String server, String cookie) {

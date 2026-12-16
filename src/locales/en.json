@@ -11241,6 +11241,7 @@
   "devicesPage.action.switch": "Switch to it",
   "devicesPage.update.run": "To update it, run this on {name}:",
   "devicesPage.addGroup.phone": "Add a phone",
+  "devicesPage.connectQr": "Connect with QR code",
   "devicesPage.addGroup.computer": "Add a computer",
   "devicesPage.addGroup.server": "Add your own server",
   "devicesPage.empty.phones": "No phones yet",

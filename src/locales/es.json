@@ -6117,6 +6117,7 @@
   "storageNotice.open": "Abrir Almacenamiento en Ajustes",
   "settings.page.devices": "Dispositivos",
   "devicesPage.addGroup.phone": "Añadir un teléfono",
+  "devicesPage.connectQr": "Conectar con código QR",
   "devicesPage.group.phonesTablets": "Teléfonos y tabletas",
   "devicesPage.add": "Añadir un dispositivo",
   "devicesPage.mapLabel": "Tus dispositivos y cómo se conectan",

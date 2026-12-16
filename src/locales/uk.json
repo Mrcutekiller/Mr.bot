@@ -3749,6 +3749,7 @@
   "storageNotice.open": "Відкрити «Сховище» в налаштуваннях",
   "settings.page.devices": "Пристрої",
   "devicesPage.addGroup.phone": "Додати телефон",
+  "devicesPage.connectQr": "Підключити за допомогою QR-коду",
   "devicesPage.group.phonesTablets": "Телефони та планшети",
   "devicesPage.add": "Додати пристрій",
   "devicesPage.mapLabel": "Ваші пристрої та їхні з'єднання",

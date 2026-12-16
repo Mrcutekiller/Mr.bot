@@ -5609,6 +5609,7 @@
   "storageNotice.open": "Mở Dung lượng lưu trữ trong Cài đặt",
   "settings.page.devices": "Thiết bị",
   "devicesPage.addGroup.phone": "Thêm điện thoại",
+  "devicesPage.connectQr": "Kết nối bằng mã QR",
   "devicesPage.group.phonesTablets": "Điện thoại và máy tính bảng",
   "devicesPage.add": "Thêm thiết bị",
   "devicesPage.mapLabel": "Các thiết bị của bạn và cách chúng kết nối",

@@ -6811,6 +6811,7 @@
   "storageNotice.open": "Otwórz Miejsce na dane w ustawieniach",
   "settings.page.devices": "Urządzenia",
   "devicesPage.addGroup.phone": "Dodaj telefon",
+  "devicesPage.connectQr": "Połącz za pomocą kodu QR",
   "devicesPage.group.phonesTablets": "Telefony i tablety",
   "devicesPage.add": "Dodaj urządzenie",
   "devicesPage.mapLabel": "Twoje urządzenia i sposób ich połączenia",
