@@ -1,7 +1,7 @@
 // The engine instances a fresh install starts with, and the ones an existing product fleet gains.
 // instanceConfigs (config.ts) copies every entry before it changes one.
 import type { InstanceConfigMap } from "./contracts.ts";
-import { DEFAULT_FREEMODEL_API_URL } from "./free-llm.ts";
+import { DEFAULT_FREEMODEL_API_URL, DEFAULT_PIROUTER_API_URL } from "./free-llm.ts";
 
 export const OPENAI_API_INSTANCE = "openai";
 export const OPENROUTER_API_INSTANCE = "openrouter";
@@ -9,6 +9,7 @@ export const GEMINI_API_INSTANCE = "geminiApi";
 export const XAI_API_INSTANCE = "xaiApi";
 export const CLAUDE_API_INSTANCE = "claudeApi";
 export const FREEMODEL_API_INSTANCE = "freemodel";
+export const PIROUTER_API_INSTANCE = "pirouter";
 export const API_KEY_FLEET: InstanceConfigMap = {
   [OPENAI_API_INSTANCE]: {
     driver: "openai-compat", displayName: "OpenAI", access: "api", icon: { kind: "preset", preset: "openai" },
@@ -26,6 +27,10 @@ export const API_KEY_FLEET: InstanceConfigMap = {
   [GEMINI_API_INSTANCE]: {
     driver: "openai-compat", displayName: "Google Gemini", access: "api", icon: { kind: "preset", preset: "google" },
     config: { url: "https://generativelanguage.googleapis.com/v1beta/openai", apiKeyEnv: "OMB_GEMINI_CHAT_API_KEY" },
+  },
+  [PIROUTER_API_INSTANCE]: {
+    driver: "pirouter", displayName: "Pirouter Free", access: "api", icon: { kind: "preset", preset: "openai" },
+    config: { url: DEFAULT_PIROUTER_API_URL },
   },
   [FREEMODEL_API_INSTANCE]: {
     driver: "openai-compat", displayName: "Mr.bot Free AI", access: "api", icon: { kind: "preset", preset: "openai" },
