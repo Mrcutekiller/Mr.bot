@@ -538,6 +538,8 @@ body.is-wide .build .exp .out{display:block}
   padding:calc(11 * var(--n)) calc(20 * var(--n));border-radius:6px;pointer-events:auto;
 }
 .needs-cta span{font-size:calc(11.5 * var(--n));color:var(--s4)}
+.install-note{margin-top:calc(12 * var(--n));font-size:calc(11 * var(--n));line-height:1.5;color:var(--s4);max-width:74ch}
+.install-note b{color:var(--s3);font-weight:700}
 .pair-card{margin-top:calc(14 * var(--n));display:flex;align-items:center;gap:calc(18 * var(--n));background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:calc(15 * var(--n))}
 .pair-qr{flex:none;background:#fff;border-radius:10px;padding:calc(8 * var(--n));line-height:0}
 .pair-qr svg{display:block;width:calc(112 * var(--n));height:calc(112 * var(--n))}
@@ -846,10 +848,11 @@ body.is-wide .build .exp .out{display:block}
       </div>
     </div>
     <div class="needs-cta">
-      <a href="Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
-      <a class="apk" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+      <a href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
+      <a class="apk" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
       <span>Download MR.BOT directly. Pair the phone with the PC to see the same workspace, chats, approvals and live activity.</span>
     </div>
+    <p class="install-note">Windows may ask once before it opens the installer, because the build is not yet signed. Press <b>More info</b>, then <b>Run anyway</b>. That is Windows not recognising the publisher, not a fault with the file.</p>
   </div>
 </section>
 
@@ -898,8 +901,8 @@ body.is-wide .build .exp .out{display:block}
     <button class="tag t5 pre" id="t5">what you need</button>
   </div>
   <div class="tagbar gets">
-    <a class="tag t4 pre dl" id="t4" href="Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
-    <a class="tag t6 pre apk" id="t6" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+    <a class="tag t4 pre dl" id="t4" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
+    <a class="tag t6 pre apk" id="t6" href="https://github.com/Mrcutekiller/Mr.bot/raw/fix/ci-46524491922/public/landing/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
   </div>
 
   <button class="logo" id="logo">MR.BOT</button>
