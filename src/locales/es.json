@@ -6715,5 +6715,7 @@
   "server.github.card.description": "Conecta GitHub para que {bot} pueda subir su trabajo a tus repositorios.",
   "server.github.card.connectInApps": "Conecta GitHub desde esta tarjeta en la app de tu ordenador o en Apps.",
   "githubSignIn.title": "Inicio de sesión en GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

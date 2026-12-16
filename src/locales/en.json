@@ -12180,5 +12180,7 @@
   "videoEditor.reset": "Reset clips",
   "videoEditor.timelineAria": "Video timeline",
   "videoEditor.clip": "Clip {index}",
-  "videoEditor.time": "{current} / {total}"
+  "videoEditor.time": "{current} / {total}",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }
