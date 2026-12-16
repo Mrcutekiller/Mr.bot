@@ -203,6 +203,29 @@ body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
 }
 .caps-head p{max-width:34ch;font-size:clamp(12px,1.15vw,15px);line-height:1.45;color:var(--s3);font-weight:500}
 .caps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(12 * var(--n))}
+
+/* MOONLIGHT: the desktop driving, shown as the feature it is rather than a row in the grid. */
+.moon{
+  margin-top:calc(18 * var(--n));
+  border:1px solid rgba(62,207,142,.28);border-radius:calc(14 * var(--n));
+  background:linear-gradient(135deg,rgba(62,207,142,.12),rgba(255,255,255,.02) 46%);
+  padding:calc(16 * var(--n)) calc(18 * var(--n));
+  display:flex;align-items:center;gap:calc(16 * var(--n));
+}
+.moon .glyph{
+  flex:0 0 auto;width:calc(48 * var(--n));height:calc(48 * var(--n));border-radius:calc(14 * var(--n));
+  display:grid;place-items:center;border:1px solid rgba(62,207,142,.35);
+  background:radial-gradient(circle at 32% 26%,rgba(62,207,142,.4),rgba(62,207,142,.05) 62%);
+  animation:moonDrift 5.6s ease-in-out infinite;
+}
+.moon .glyph svg{width:calc(26 * var(--n));height:calc(26 * var(--n))}
+@keyframes moonDrift{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.moon .copy{min-width:0}
+.moon .k{font-size:calc(10 * var(--n));letter-spacing:.2em;font-weight:800;color:var(--accent)}
+.moon h3{font-size:calc(19 * var(--n));font-weight:800;letter-spacing:.06em;margin-top:calc(4 * var(--n))}
+.moon p{font-size:calc(12 * var(--n));line-height:1.45;color:var(--s4);margin-top:calc(5 * var(--n));max-width:70ch}
+.moon .tags{display:flex;flex-wrap:wrap;gap:calc(6 * var(--n));margin-top:calc(9 * var(--n))}
+.moon .tags span{font-size:calc(10 * var(--n));font-weight:700;letter-spacing:.04em;padding:calc(4 * var(--n)) calc(9 * var(--n));border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--s3)}
 .cap{
   position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
@@ -562,6 +585,7 @@ body.is-wide .build .exp .out{display:block}
   .card-wrap{right:4%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 15vh);width:236px;transform:scale(.56);transform-origin:100% 100%}
   .card-wrap .strap{display:none}
   .caps-grid{grid-template-columns:repeat(2,1fr)}
+  .moon{flex-direction:column;align-items:flex-start;gap:calc(10 * var(--n))}
   .caps-head{flex-direction:column;align-items:flex-start;gap:10px}
   #caps{padding:calc(96 * var(--n)) 5vw 6vh}
   .tag{height:30px;padding:0 10px;font-size:11.5px;border-radius:2px;letter-spacing:-.01em}
@@ -822,8 +846,8 @@ body.is-wide .build .exp .out{display:block}
       </div>
     </div>
     <div class="needs-cta">
-      <a href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe">download .exe</a>
-      <a class="apk" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+      <a href="Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
+      <a class="apk" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
       <span>Download MR.BOT directly. Pair the phone with the PC to see the same workspace, chats, approvals and live activity.</span>
     </div>
   </div>
@@ -851,6 +875,17 @@ body.is-wide .build .exp .out{display:block}
       <div class="cap"><div class="num">11</div><h3>Writes on a board</h3><p>Draws a lesson live, stroke by stroke, and explains each step as it goes.</p></div>
       <div class="cap"><div class="num">12</div><h3>Stays on your side</h3><p>Savage when you are being ridiculous, straight with you when it matters.</p></div>
     </div>
+    <div class="moon">
+      <div class="glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 8.8 10.6A7 7 0 0 1 12 3.2Z"/></svg>
+      </div>
+      <div class="copy">
+        <div class="k">FEATURED · DESKTOP</div>
+        <h3>MOONLIGHT</h3>
+        <p>Mr.bot's hands on your computer. It reads the screen's own controls instead of guessing at pixels, then clicks, types, drags and scrolls inside any app you open, and reads the result back to confirm it worked. Off until you turn it on in Settings.</p>
+        <div class="tags"><span>Click &amp; type</span><span>Drag &amp; scroll</span><span>Any Windows app</span><span>You approve every step</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -863,8 +898,8 @@ body.is-wide .build .exp .out{display:block}
     <button class="tag t5 pre" id="t5">what you need</button>
   </div>
   <div class="tagbar gets">
-    <a class="tag t4 pre dl" id="t4" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe">download .exe</a>
-    <a class="tag t6 pre apk" id="t6" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
+    <a class="tag t4 pre dl" id="t4" href="Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
+    <a class="tag t6 pre apk" id="t6" href="Mr.bot.apk" download="Mr.bot.apk">download .apk</a>
   </div>
 
   <button class="logo" id="logo">MR.BOT</button>
