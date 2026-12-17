@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { HANDS_PRODUCT_NAME, HANDS_UPSTREAM_URL, handsSupportFor, handsSetup } from "@/lib/hands";
-import { SettingRow, SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
+import { useFleetActivity } from "@/lib/fleet-activity";
+import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
+import { useStoreDispatch } from "@/state/store-select";
+import { api, type ConfigStatus } from "@/state/store";
 
 interface Probe {
   supported: boolean;
@@ -19,21 +22,65 @@ function detect(): Promise<Probe> {
     .catch(() => ({ supported: handsSupportFor(navigator.platform.includes("Win") ? "win32" : "linux").supported, installed: false }));
 }
 
+/** The live line the bot is working on right now, read from the turn store every bot's frames already update, so it
+ * shows what the engine actually said it was doing rather than a guess. */
+const ACTIVITY_VERB: Record<string, string> = {
+  write: "writing", edit: "editing", command: "running", web: "browsing",
+  read: "reading", fetch: "fetching", search: "searching", tool: "using",
+};
+
+function useMoonlightLive(on: boolean): string | null {
+  const activity = useFleetActivity();
+  if (!on || !activity) return null;
+  const word = ACTIVITY_VERB[activity.activity] ?? "working";
+  return activity.target ? `${word} ${activity.target}` : `${word}…`;
+}
+
 type State = "checking" | "ready" | "missing";
 
-/** The MOONLIGHT panel: the same centred hero the desktop Settings pages open with, so the feature reads as a place of
- * its own rather than one more row. It says what this machine actually has, because the upstream tool is a separate
- * install the person runs themselves. */
+/** The MOONLIGHT panel: one switch. On means every bot on this computer can observe and drive the desktop apps, and if
+ * the upstream tool is not installed yet this installs it (`npm install -g agent-desktop`) rather than making the
+ * person run a command. It says what this machine actually has, and shows the live line while a bot works. */
 export function HandsSection() {
   const support = handsSupportFor(navigator.platform.includes("Win") ? "win32" : "linux");
   const [probe, setProbe] = useState<Probe | null>(null);
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const setup = handsSetup();
+  const dispatch = useStoreDispatch();
+  const live = useMoonlightLive(on === true);
 
   useEffect(() => {
     let live = true;
     void detect().then((status) => { if (live) setProbe(status); });
+    void api("/api/config").then((config: ConfigStatus) => {
+      if (live) setOn((config as { features?: { moonlight?: boolean } }).features?.moonlight === true);
+    }).catch(() => {});
     return () => { live = false; };
   }, []);
+
+  const toggle = useCallback(async (next: boolean) => {
+    if (busy || next === on) return;
+    setBusy(true); setError("");
+    try {
+      /* Turning it on is the whole contract: install the tool when it is missing, then flip the switch. The install is
+         the only command this runs, and only because the person asked for the feature. */
+      if (next && probe && !probe.installed) {
+        const res = await api("/api/hands/install", { method: "POST" });
+        const body = res as { ok?: boolean; error?: string };
+        if (body.ok === false) throw new Error(body.error ?? "install failed");
+        setProbe(await detect());
+      }
+      const config = await api("/api/config", { method: "PATCH", body: JSON.stringify({ features: { moonlight: next } }) });
+      dispatch({ type: "configStatus", config });
+      setOn(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not change MOONLIGHT.");
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, on, probe, dispatch]);
 
   if (!support.supported) return null;
 
@@ -41,7 +88,7 @@ export function HandsSection() {
   const granted = probe?.accessibility === "granted";
   const status =
     state === "checking" ? "Checking this computer…"
-      : state === "missing" ? probe?.reason ?? setup.install
+      : state === "missing" ? (on === true ? "Installing…" : probe?.reason ?? setup.install)
       : `Ready${probe?.version ? ` · v${probe.version}` : ""}${granted ? " · accessibility granted" : " · accessibility not granted yet"}`;
 
   return (
@@ -67,24 +114,34 @@ export function HandsSection() {
           <h3 className="text-[15px] font-semibold tracking-[0.14em] text-ink">{HANDS_PRODUCT_NAME}</h3>
           <p className="text-[12.5px] text-ink-2">Drive any app on this computer: click, type, drag, read it back.</p>
         </div>
-        <span
-          data-moonlight-state={state}
-          className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${
-            state === "ready" ? "bg-accent/15 text-accent" : state === "missing" ? "bg-warning/15 text-warning" : "text-ink-2"
-          }`}
-        >
+        <div className="flex items-center gap-3" data-moonlight-state={state}>
+          <Switch
+            checked={on === true}
+            disabled={busy || state === "checking"}
+            aria-label={`${HANDS_PRODUCT_NAME} on or off`}
+            onClick={() => void toggle(on !== true)}
+          />
+          <span className={`text-[12px] font-medium ${on === true ? "text-accent" : "text-ink-2"}`}>
+            {on === true ? "On" : "Off"}
+          </span>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${
+          state === "ready" ? "bg-accent/15 text-accent" : state === "missing" ? "bg-warning/15 text-warning" : "text-ink-2"
+        }`}>
           {status}
         </span>
-        {state !== "ready" && (
-          <code className="rounded-lg border border-hairline/40 bg-panel-2 px-3 py-1.5 font-mono text-[11px] text-ink-2">
-            {setup.install}
-          </code>
+        {error && <p role="alert" className="text-[11.5px] text-danger">{error}</p>}
+        {live && on === true && (
+          <p data-moonlight-live="" className="max-w-[44ch] text-[11.5px] text-ink-2">
+            <span className="mr-1 inline-block size-1.5 rounded-full bg-accent align-middle" aria-hidden="true" />
+            {live}
+          </p>
         )}
       </div>
       <SettingsRows>
         <SettingRow
           title="Desktop apps"
-          subtitle={state === "ready" ? "A bot can observe, act and verify a running app." : "Install the tool above to switch this on."}
+          subtitle={on === true ? "Every bot can observe, act and verify a running app. Live work shows above." : "Switch it on and Mr.bot installs the tool for you."}
         >
           <span className="font-mono text-[11px] text-ink-2">{granted ? "granted" : "not granted"}</span>
         </SettingRow>
