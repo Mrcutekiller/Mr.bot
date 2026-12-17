@@ -77,7 +77,8 @@ describe("motion hero", () => {
 
   it("offers the phone app next to the PC installer", () => {
     expect(page).toContain("download .apk");
-    expect(page).toContain('releases/latest/download/Mr.bot.apk');
+    expect(page).toMatch(/github\.com\/Mrcutekiller\/Mr\.bot\/raw\/[^"']*\/public\/landing\/Mr\.bot\.apk/);
+    expect(page).not.toContain("releases/latest/download/Mr.bot.apk");
     expect(page).toContain('id="t6"');
   });
 

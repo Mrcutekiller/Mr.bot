@@ -14,12 +14,19 @@ interface Probe {
   reason?: string;
 }
 
+/** The platform string `handsSupportFor` expects, from what the browser reports. */
+function currentPlatform(): string {
+  const platform = navigator.platform;
+  if (platform.startsWith("Mac")) return "darwin";
+  return platform.includes("Win") ? "win32" : "linux";
+}
+
 /** Asks this machine what is installed, falling back to the platform alone when the server has no route for it yet, so
  * the section still says something true instead of hanging. */
 function detect(): Promise<Probe> {
   return fetch("/api/hands")
     .then((response) => (response.ok ? (response.json() as Promise<Probe>) : Promise.reject(new Error("no route"))))
-    .catch(() => ({ supported: handsSupportFor(navigator.platform.includes("Win") ? "win32" : "linux").supported, installed: false }));
+    .catch(() => ({ supported: handsSupportFor(currentPlatform()).supported, installed: false }));
 }
 
 /** The live line the bot is working on right now, read from the turn store every bot's frames already update, so it
@@ -42,9 +49,10 @@ type State = "checking" | "ready" | "missing";
  * the upstream tool is not installed yet this installs it (`npm install -g agent-desktop`) rather than making the
  * person run a command. It says what this machine actually has, and shows the live line while a bot works. */
 export function HandsSection() {
-  const support = handsSupportFor(navigator.platform.includes("Win") ? "win32" : "linux");
+  const support = handsSupportFor(currentPlatform());
   const [probe, setProbe] = useState<Probe | null>(null);
   const [on, setOn] = useState<boolean | null>(null);
+  const [installing, setInstalling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const setup = handsSetup();
@@ -55,7 +63,7 @@ export function HandsSection() {
     let live = true;
     void detect().then((status) => { if (live) setProbe(status); });
     void api("/api/config").then((config: ConfigStatus) => {
-      if (live) setOn((config as { features?: { moonlight?: boolean } }).features?.moonlight === true);
+      if (live) setOn(config.features?.moonlight === true);
     }).catch(() => {});
     return () => { live = false; };
   }, []);
@@ -67,14 +75,19 @@ export function HandsSection() {
       /* Turning it on is the whole contract: install the tool when it is missing, then flip the switch. The install is
          the only command this runs, and only because the person asked for the feature. */
       if (next && probe && !probe.installed) {
-        const res = await api("/api/hands/install", { method: "POST" });
-        const body = res as { ok?: boolean; error?: string };
-        if (body.ok === false) throw new Error(body.error ?? "install failed");
-        setProbe(await detect());
+        setInstalling(true);
+        try {
+          const res = await api("/api/hands/install", { method: "POST" });
+          const body = res as { ok?: boolean; error?: string };
+          if (body.ok === false) throw new Error(body.error ?? "install failed");
+          setProbe(await detect());
+        } finally {
+          setInstalling(false);
+        }
       }
       const config = await api("/api/config", { method: "PATCH", body: JSON.stringify({ features: { moonlight: next } }) });
       dispatch({ type: "configStatus", config });
-      setOn(next);
+      setOn(config.features?.moonlight === true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not change MOONLIGHT.");
     } finally {
@@ -88,7 +101,7 @@ export function HandsSection() {
   const granted = probe?.accessibility === "granted";
   const status =
     state === "checking" ? "Checking this computer…"
-      : state === "missing" ? (on === true ? "Installing…" : probe?.reason ?? setup.install)
+      : state === "missing" ? (installing ? "Installing…" : probe?.reason ?? setup.install)
       : `Ready${probe?.version ? ` · v${probe.version}` : ""}${granted ? " · accessibility granted" : " · accessibility not granted yet"}`;
 
   return (
