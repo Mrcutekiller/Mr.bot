@@ -1,0 +1,14 @@
+{
+  "id": "openchatcut",
+  "name": "Openchatcut",
+  "version": "1.0.0",
+  "description": "Conversational AI video editor with a multi-track timeline, Agent Skills, MCP integration, and Remotion rendering via OpenChatCut.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "openchatcut",
+    "conversational ai video",
+    "multi-track timeline",
+    "remotion"
+  ],
+  "requiredCapabilities": []
+}

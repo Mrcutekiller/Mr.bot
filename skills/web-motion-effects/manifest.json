@@ -1,0 +1,14 @@
+{
+  "id": "web-motion-effects",
+  "name": "Web Motion Effects",
+  "version": "1.0.0",
+  "description": "Select and implement purposeful interactive visual and motion design effects when building websites, landing pages, or apps. Always choose effects based on the app or website idea—never randomly.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "web-motion-effects",
+    "motion design",
+    "interactive visual",
+    "purposeful"
+  ],
+  "requiredCapabilities": []
+}
