@@ -510,7 +510,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         )
       )}
       <AppPreviewPanel />
-      <BuildPane threadId={group?.threadId ?? bot?.threadId} />
+      <BuildPane botId={bot?.id} threadId={group?.threadId ?? bot?.threadId} />
       <StudioPanel threadId={group?.threadId ?? bot?.threadId} />
       <FilePreviewPanel threadId={group?.threadId ?? bot?.threadId} />
       {state.forkPanel && sidebarInline && <ForkPanel />}

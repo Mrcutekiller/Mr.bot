@@ -1,0 +1,24 @@
+{
+  "id": "token-saver",
+  "name": "Token Saver",
+  "version": "1.0.0",
+  "description": "Spend as few AI/API tokens as the job needs: no calls for unwanted or trivial work, small prompts, the cheapest capable model, capped output, batched and cached.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "save tokens",
+    "save credits",
+    "save api calls",
+    "spend less",
+    "use fewer tokens",
+    "reduce tokens",
+    "token usage",
+    "api cost",
+    "model cost",
+    "cut costs",
+    "don't waste tokens",
+    "do not waste tokens",
+    "cheaper",
+    "budget"
+  ],
+  "requiredCapabilities": []
+}

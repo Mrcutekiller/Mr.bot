@@ -57,12 +57,16 @@ export interface LimitTakeoverDeps {
   context: DefaultSelectionContext;
   /** Until when this engine refuses work, or null. */
   blockedUntil(instanceId: string, model?: string): number | null;
+  /** Fresh provider-reported remaining usage for a model, when available. */
+  remainingQuota?(instanceId: string, model: string): number | undefined;
   /** When this engine's limit resets, when that is known. */
   resetAt?(instanceId: string, model?: string): number | null;
   /** Only the usage meter holds this engine, with no refusal of its own. */
   meterOnly?(instanceId: string, model?: string): boolean;
   /** The backups the person chose for this bot, or for every bot. */
   chosen(botId: string): ModelSelection[];
+  /** Other visible bots' active models and explicitly chosen backups. */
+  otherBotSelections?(botId: string): ModelSelection[];
   /** The backups a signed-out AI's turns go to, as for a turn its AI never started: the bot's own list, or the
    * installation's one backup while Automatic recovery is on. `chosen` when not given. */
   signedOutChosen?(botId: string): ModelSelection[];
@@ -216,7 +220,16 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
     const picked = chosen ?? deps.chosen(botId);
     if ((scope === "model" || scope === "credits") && picked.length) add({ instanceId: current.instanceId, model: current.models.default });
     for (const selection of chosen ?? (scope === "signed-out" ? deps.signedOutChosen?.(botId) ?? picked : picked)) add(selection);
-    return { backups: out, skipped: left };
+    for (const selection of deps.otherBotSelections?.(botId) ?? []) add(selection);
+    const backups = out.map((selection, index) => {
+      const remaining = deps.remainingQuota?.(selection.instanceId, selection.model);
+      return { selection, index, remaining: typeof remaining === "number" && Number.isFinite(remaining) ? remaining : undefined };
+    }).sort((a, b) => {
+      if (a.remaining === undefined) return b.remaining === undefined ? a.index - b.index : 1;
+      if (b.remaining === undefined) return -1;
+      return b.remaining - a.remaining || a.index - b.index;
+    }).map(({ selection }) => selection);
+    return { backups, skipped: left };
   }
 
   function backups(botId: string, from: ModelSelection, scope: TakeoverScope = "engine", approval?: ApprovalMode, chosen?: readonly ModelSelection[]): ModelSelection[] {

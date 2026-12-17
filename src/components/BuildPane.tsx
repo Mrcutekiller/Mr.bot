@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, GraduationCap, RotateCw, X } from "lucide-react";
+import { ChevronDown, ChevronUp, CircleStop, GraduationCap, X } from "lucide-react";
 
 import { useCaptionChrome } from "@/components/DesktopCapabilities";
 import { buildDocument, BUILD_STEPS } from "@/lib/build-page";
 import { cn } from "@/lib/cn";
 import { closeStudio, useStudio } from "@/lib/studio-pane";
 import { t } from "@/lib/i18n";
+import { api } from "@/state/api";
 import { useStoreSelector } from "@/state/store-select";
+import { sendStop, useLiveTurn, useStoppedAt } from "@/lib/stop-turn";
+import { useTurnLive } from "@/state/turn-status";
+import { Mascot } from "./Mascot";
 import { PANEL_MIN_WIDTH, useComputerPanelResize } from "./computer-panel-resize";
 
 /** The panel that takes the chat's right side, if any: the build pane gives way rather than stacking on top of it. */
@@ -15,7 +19,7 @@ const sidePanelTaken = (state: { computerOpen: boolean; settingsOpen: boolean; i
 
 /** The page being built, live, beside the chat, with the step it is on explained underneath in plain words. The person
  * watches the page appear and reads why, instead of reading code. */
-export function BuildPane({ threadId }: { threadId: string | undefined }) {
+export function BuildPane({ botId, threadId }: { botId?: string; threadId: string | undefined }) {
   const studio = useStudio();
   const otherPanel = useStoreSelector(sidePanelTaken);
   const hadOtherPanel = useRef(otherPanel);
@@ -25,28 +29,35 @@ export function BuildPane({ threadId }: { threadId: string | undefined }) {
   }, [otherPanel]);
   useEffect(() => closeStudio, [threadId]);
   if (!studio || studio.kind !== "build" || otherPanel) return null;
-  return <BuildDock key={studio.subject ?? "build"} title={studio.subject ?? "Your page"} />;
+  return <BuildDock key={studio.subject ?? "build"} botId={botId} threadId={threadId} title={studio.subject ?? "Your page"} />;
 }
 
-function BuildDock({ title }: { title: string }) {
+function BuildDock({ botId, threadId, title }: { botId?: string; threadId: string | undefined; title: string }) {
   const { dragProps } = useCaptionChrome();
   const { panelWidth, maxWidth, separatorRef, separatorWidth, onSeparatorKeyDown, onResizeStart, onResizeMove, onResizeEnd } = useComputerPanelResize();
   const closeButton = useRef<HTMLButtonElement>(null);
-  const [step, setStep] = useState(0);
   const [open, setOpen] = useState(true);
   const [dragging, setDragging] = useState(false);
+  const [stopError, setStopError] = useState<string | null>(null);
+  const live = useTurnLive(threadId);
+  const liveTurn = useLiveTurn(threadId ?? "");
+  const stoppedAt = useStoppedAt(threadId ?? "");
   useEffect(() => closeButton.current?.focus({ preventScroll: true }), []);
 
-  // The page builds itself, one step at a time, so the person watches it happen rather than finding it finished.
-  useEffect(() => {
-    if (step >= BUILD_STEPS.length) return;
-    const timer = setTimeout(() => setStep((at) => Math.min(BUILD_STEPS.length, at + 1)), step === 0 ? 400 : 1100);
-    return () => clearTimeout(timer);
-  }, [step]);
-
+  const status = live.status;
+  const step = live.ended ? BUILD_STEPS.length : status?.activity === "tool" ? 3 : status?.activity === "reply" ? 4 : status?.activity === "summarizing" ? 5 : status?.activity === "thinking" ? 1 : liveTurn ? 2 : 0;
   const source = useMemo(() => buildDocument(step, title), [step, title]);
   const current = BUILD_STEPS[Math.min(step, BUILD_STEPS.length - 1)]!;
-  const done = step >= BUILD_STEPS.length;
+  const done = live.ended;
+  const toolName = status && "tool" in status ? status.tool : undefined;
+  const target = status && "target" in status ? status.target : undefined;
+  const detail = status && "detail" in status ? status.detail : undefined;
+  const operation = status?.activity === "tool" ? `Executing ${toolName ?? "a tool"}${target ? ` · ${target}` : ""}` : status?.activity === "thinking" ? "Planning the next change" : status?.activity === "reply" ? "Explaining the change" : liveTurn ? "Preparing the workspace" : done ? "Completed" : "Waiting for the real build event";
+  const stop = () => {
+    if (!botId || !threadId || !liveTurn) return;
+    setStopError(null);
+    sendStop(api, { type: "interrupt", botId, threadId }, (error) => setStopError(error instanceof Error ? error.message : String(error)));
+  };
 
   return (
     <aside
@@ -80,13 +91,17 @@ function BuildDock({ title }: { title: string }) {
       <header {...dragProps} className="ms-1.5 flex shrink-0 items-center gap-2 border-b border-hairline/40 py-2.5 ps-2.5 pe-3">
         <div className="min-w-0 flex-1">
           <h2 dir="auto" className="truncate text-[15px] font-semibold text-ink">{title}</h2>
-          <p className="truncate text-[12px] text-ink-secondary">{t(done ? "studio.build.done" : "studio.build.building")}</p>
+          <p className="truncate text-[12px] text-ink-secondary">{operation}</p>
         </div>
-        <button type="button" className="ui-icon-button shrink-0" aria-label={t("studio.build.restart")} title={t("studio.build.restart")} onClick={() => setStep(0)}><RotateCw size={16} /></button>
+        {liveTurn && <button type="button" className="ui-button ui-button-sm shrink-0" onClick={stop}><CircleStop size={14} />Stop live work</button>}
         <button ref={closeButton} type="button" className="ui-icon-button shrink-0" aria-label={t("common.close")} title={t("common.close")} onClick={closeStudio}><X size={16} /></button>
       </header>
       {/* The frame swallows the pointer, so the resize drag would stop the moment it crossed the page. */}
       <div className={cn("flex min-h-0 flex-1 flex-col", dragging && "pointer-events-none")}>
+        <div className="flex items-center gap-3 border-b border-hairline/40 px-4 py-3">
+          <Mascot mood={live.ended ? "success" : liveTurn ? (status?.activity === "thinking" ? "thinking" : status?.activity === "tool" ? "working" : "teaching") : "idle"} talking={status?.activity === "reply"} size={48} />
+          <div className="min-w-0 flex-1"><p className="text-[12px] font-semibold text-ink">Live action</p><p className="truncate text-[12px] text-ink-secondary">{operation}</p>{detail && <p className="truncate font-mono text-[11px] text-ink-tertiary">{detail}</p>}</div>
+        </div>
         <iframe
           key={step}
           data-build-frame=""
@@ -113,6 +128,8 @@ function BuildDock({ title }: { title: string }) {
                 </li>
               ))}
             </ol>
+            {stopError && <p role="alert" className="mt-2 text-[12px] text-danger">Could not stop live work: {stopError}</p>}
+            {stoppedAt && !liveTurn && <p role="status" className="mt-2 text-[12px] text-ink-secondary">Stopped by you. No further build operation was shown.</p>}
           </div>
         )}
       </div>
