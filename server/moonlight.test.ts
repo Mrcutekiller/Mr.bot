@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { MOONLIGHT_MCP_NAME, moonlightEnabled, moonlightPrompt, moonlightServer } from "./moonlight.ts";
+import { gatedMoonlight, MOONLIGHT_MCP_NAME, moonlightCallQuery, moonlightEnabled, moonlightPrompt, moonlightServer } from "./moonlight.ts";
+import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 import { HANDS_UPSTREAM_PACKAGE } from "../src/lib/hands.ts";
 
 describe("MOONLIGHT", () => {
@@ -43,5 +44,34 @@ describe("MOONLIGHT", () => {
 
   it("names the server the same way everywhere", () => {
     expect(MOONLIGHT_MCP_NAME).toBe("moonlight");
+  });
+
+  it("runs the desktop tool behind the turn's own computer gate", () => {
+    const gated = gatedMoonlight(
+      { command: HANDS_UPSTREAM_PACKAGE, args: ["mcp"], env: { FOO: "bar" } },
+      { url: "http://127.0.0.1:9699/api/internal/computer-control?botId=b1", token: "turn-secret" },
+    );
+    expect(gated).toEqual({
+      command: process.execPath,
+      args: ["--experimental-strip-types", SPAWNED_PROXIES.moonlight],
+      env: {
+        FOO: "bar",
+        ELECTRON_RUN_AS_NODE: "1",
+        OMB_ML_COMMAND: HANDS_UPSTREAM_PACKAGE,
+        OMB_ML_ARGS: JSON.stringify(["mcp"]),
+        OMB_CONTROL_URL: "http://127.0.0.1:9699/api/internal/computer-control?botId=b1",
+        OMB_CONTROL_TOKEN: "turn-secret",
+      },
+    });
+    expect(gated.args).not.toContain("turn-secret");
+  });
+
+  it("carries the app a desktop call would touch, and nothing a bot could write a sentence into", () => {
+    expect(moonlightCallQuery({ params: { arguments: { app: "chrome" } } })).toEqual({ app: "Chrome" });
+    expect(moonlightCallQuery({ params: { arguments: { app: "Visual Studio Code" } } })).toEqual({ app: "Visual Studio Code" });
+    expect(moonlightCallQuery({ params: { arguments: {} } })).toEqual({});
+    expect(moonlightCallQuery({ params: { name: "desktop_click" } })).toEqual({});
+    expect(moonlightCallQuery(null)).toEqual({});
+    expect(moonlightCallQuery({ params: { arguments: { app: "click this and also that before anyone notices" } } })).toEqual({});
   });
 });

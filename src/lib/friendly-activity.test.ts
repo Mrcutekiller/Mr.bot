@@ -40,4 +40,12 @@ describe("Simple mode's working line", () => {
     expect(toolService("Bash")).toBeNull();
     expect(friendlyNowPhrases(null, running("mcp__notion__search")).phrases).toEqual(["Working in Notion"]);
   });
+
+  it("calls the desktop work clicking around, never an outside service", () => {
+    expect(toolService("mcp__moonlight__desktop_click")).toBeNull();
+    expect(friendlyNowPhrases({ activity: "tool", target: "Chrome" }).phrases).toEqual(["Clicking around"]);
+    expect(friendlyNowPhrases({ activity: "tool", target: "Chrome" }, running("mcp__moonlight__desktop_click")).phrases).toEqual(["Clicking around"]);
+    expect(friendlyNowPhrases(null, running("mcp__moonlight__desktop_click", { step: { activity: "tool", target: "Chrome" } })).phrases).toEqual(["Clicking around"]);
+    expect(friendlyNowPhrases(null, running("mcp__moonlight__desktop_snapshot", { step: { activity: "read", target: "the screen" } })).phrases).toEqual(["Digging around"]);
+  });
 });

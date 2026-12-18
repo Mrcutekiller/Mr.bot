@@ -2,6 +2,9 @@
 // computer gets the upstream tool as an MCP server over stdio, so a bot can observe, click, type, drag and verify inside
 // any desktop app. The switch lives in config.json (`features.moonlight`) so the server reads it too.
 import { HANDS_PRODUCT_NAME, HANDS_UPSTREAM_PACKAGE, HANDS_MCP_ARGS, HANDS_INSTALL_COMMAND, handsSupportFor } from "../src/lib/hands.ts";
+import { cleanAppName } from "../shared/your-computer.ts";
+import type { StdioMcpSpec } from "./contracts.ts";
+import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 export const MOONLIGHT_MCP_NAME = HANDS_PRODUCT_NAME.toLowerCase();
 
@@ -20,6 +23,31 @@ export function moonlightServer(features: { moonlight?: boolean } | undefined | 
     args: readOnly ? [...HANDS_MCP_ARGS, "--read-only"] : [...HANDS_MCP_ARGS],
     env: {},
   };
+}
+
+/** The desktop tool behind the computer-control gate: the turn's own computer capability travels in the environment,
+ * never on argv or in logs, and is only mintable while the turn is active. */
+export function gatedMoonlight(spec: StdioMcpSpec, control: { url: string; token: string }): StdioMcpSpec {
+  return {
+    ...spec,
+    command: process.execPath,
+    args: ["--experimental-strip-types", SPAWNED_PROXIES.moonlight],
+    env: {
+      ...spec.env,
+      // Packaged, execPath is Electron: without this the MCP client relaunches OMB instead of the headless gate.
+      ELECTRON_RUN_AS_NODE: "1",
+      OMB_ML_COMMAND: spec.command,
+      OMB_ML_ARGS: JSON.stringify(spec.args),
+      OMB_CONTROL_URL: control.url,
+      OMB_CONTROL_TOKEN: control.token,
+    },
+  };
+}
+
+/** The query a desktop call carries to the gate: the app it would touch, for the person's one-time question. */
+export function moonlightCallQuery(frame: unknown): Record<string, string> {
+  const app = cleanAppName((frame as { params?: { arguments?: Record<string, unknown> } } | null)?.params?.arguments?.app);
+  return app ? { app } : {};
 }
 
 /** What the bot is told about using it: the loop is observe, act on a ref, verify, and never retry blindly. */

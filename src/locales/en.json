@@ -3014,6 +3014,7 @@
   "chat.activity.writingNamed": "Writing {file}",
   "chat.activity.editingNamed": "Editing {file}",
   "chat.activity.readingNamed": "Reading {file}",
+  "chat.activity.usingNamed": "Using {file}",
   "chat.activity.runningNamed": "Running {target}",
   "chat.activity.searchingWebFor": "Searching the web for “{target}”",
   "chat.activity.readingSite": "Reading {target}",

@@ -296,24 +296,25 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
               </RowLines>
             </button>
           )}
-          {menu.recommended && (
+          {(menu.recommendedModels?.length ? menu.recommendedModels : menu.recommended ? [{ ...menu.recommended, tag: "Recommended" }] : []).map((item, idx) => (
             <button
+              key={`rec-${item.instance.instanceId}-${item.option.id}`}
               type="button"
               data-menu-row
-              data-recommended-model
+              data-recommended-model={idx === 0 ? true : undefined}
               tabIndex={-1}
-              onClick={() => props.onPick(menu.recommended!.instance, menu.recommended!.option.id)}
+              onClick={() => props.onPick(item.instance, item.option.id)}
               className={SIMPLE_MENU_ROW}
             >
-              <Gutter><InstanceProviderMark instance={menu.recommended.instance} size={14} /></Gutter>
-              <RowLines label={menu.recommended.label}>
-                <span className={cn(SIMPLE_MENU_META, "text-[#3ecf8e]")}>Recommended</span>
+              <Gutter><InstanceProviderMark instance={item.instance} size={14} /></Gutter>
+              <RowLines label={item.label}>
+                <span className={cn(SIMPLE_MENU_META, idx === 0 ? "text-[#3ecf8e]" : "text-ink-secondary")}>{item.tag}</span>
               </RowLines>
-              {props.menu.current?.instance?.instanceId === menu.recommended.instance.instanceId
-                && props.menu.current.label.includes(menu.recommended.label)
+              {props.menu.current?.instance?.instanceId === item.instance.instanceId
+                && props.menu.current.label.includes(item.label)
                 && <Check size={14} className="shrink-0 text-ink" aria-hidden="true" />}
             </button>
-          )}
+          ))}
           {top && menu.groups.length > 0 && <div role="separator" className={MENU_SEPARATOR} />}
 
           {menu.groups.map((group, index) => {

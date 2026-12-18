@@ -9,6 +9,8 @@ export const DEFAULT_FREE_WEEKLY_LIMIT = 50;
 export const DEFAULT_PRO_DAILY_LIMIT = 200;
 export const DEFAULT_PRO_WEEKLY_LIMIT = 1000;
 export const DEFAULT_FREEMODEL_API_URL = "https://api.freemodel.dev/v1";
+export const DEFAULT_INFERWAY_API_URL = "https://api.inferway.ai/v1";
+export const DEFAULT_SUBQ_API_URL = "https://api.subq.ai/v1";
 /** Pirouter's free tier, OpenAI-compatible, used as one of the shared free-LLM sources. */
 export const DEFAULT_PIROUTER_API_URL = "https://api.pirouter.ai/v1";
 export const FREE_LLM_REPO_URL = "https://github.com/tashfeenahmed/freellmapi";
@@ -67,8 +69,12 @@ export function freeLlmDefaultsFromEnv(env: NodeJS.ProcessEnv = process.env): {
 } {
   const freemodelKey = (env.FREEMODEL_API_KEY ?? "").trim();
   const freemodelUrl = (env.FREEMODEL_API_URL ?? "").trim() || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : "");
-  const openaiCompatUrl = (env.FREE_LLM_API_URL ?? env.OPENAI_COMPAT_URL ?? freemodelUrl).trim();
-  const openaiCompatKey = (env.FREE_LLM_API_KEY ?? env.OPENAI_COMPAT_API_KEY ?? freemodelKey).trim();
+  const inferwayKey = (env.INFERWAY_API_KEY ?? "").trim();
+  const inferwayUrl = (env.INFERWAY_API_URL ?? "").trim() || (inferwayKey ? DEFAULT_INFERWAY_API_URL : "");
+  const subqKey = (env.SUBQ_API_KEY ?? "").trim();
+  const subqUrl = (env.SUBQ_API_URL ?? "").trim() || (subqKey ? DEFAULT_SUBQ_API_URL : "");
+  const openaiCompatUrl = (env.FREE_LLM_API_URL ?? env.OPENAI_COMPAT_URL ?? inferwayUrl ?? subqUrl ?? freemodelUrl).trim();
+  const openaiCompatKey = (env.FREE_LLM_API_KEY ?? env.OPENAI_COMPAT_API_KEY ?? inferwayKey ?? subqKey ?? freemodelKey).trim();
   return {
     openaiCompatUrl,
     openaiCompatConfigured: Boolean(openaiCompatUrl || openaiCompatKey),

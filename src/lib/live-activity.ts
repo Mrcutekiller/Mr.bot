@@ -2,7 +2,7 @@ import type { Message } from "@/state/store";
 import type { LiveStatus } from "@/state/turn-status";
 import { activeLocale, t } from "./i18n";
 import type { LocaleKey } from "@/locales";
-import { progressSize, type LiveStep } from "../../shared/turn-progress";
+import { progressSize, type LiveStep, type TurnProgressActivity } from "../../shared/turn-progress";
 
 // Keys, not labels: this array is built at import time, and t() reads the active pack when called.
 const FALLBACK_LABELS: Array<[RegExp, LocaleKey]> = [
@@ -101,18 +101,29 @@ export function stepStatus(step: LiveStep): LiveStatus {
 }
 
 const NAMED_STEPS: ReadonlySet<string> = new Set(["command", "web", "fetch", "read", "write", "edit"]);
+/** Steps whose target is a file: the sidebar hides a path but keeps a desktop app's name ("Chrome"), which is the step. */
+const FILE_STEPS: ReadonlySet<string> = new Set(["read", "write", "edit"]);
+const pathLike = (name: string) => /[\\/]/.test(name) || /\.\w{1,12}$/.test(name);
+/** A status only the engine's progress frames report, so a file or a target is on it. */
+type ProgressStatus = Extract<LiveStatus, { activity: TurnProgressActivity }>;
 
 /** Sidebar lines say only the kind of step ("Running a command"), never its command, search words, page or file name,
  * so a busy bot's row stays calm; the chat keeps the whole step. */
 export function sidebarStatus(status: LiveStatus | null): LiveStatus | null {
-  return status && NAMED_STEPS.has(status.activity) ? ({ activity: status.activity } as LiveStatus) : status;
+  if (!status || !NAMED_STEPS.has(status.activity)) return status;
+  if (!FILE_STEPS.has(status.activity)) return { activity: status.activity } as LiveStatus;
+  const { file, target } = status as ProgressStatus;
+  const named = file ?? target;
+  return named && !pathLike(named) ? status : ({ activity: status.activity } as LiveStatus);
 }
 
 /** The same for a live tool call the sidebar reads from the chat. */
 export function sidebarMessage(message?: Message): Message | undefined {
   const tool = message?.kind === "activity" ? message.tool : undefined;
-  if (!tool?.step || !NAMED_STEPS.has(tool.step.activity)) return message;
-  return { ...message!, tool: { ...tool, step: { activity: tool.step.activity, target: "" } } };
+  const step = tool?.step;
+  if (!step || !NAMED_STEPS.has(step.activity)) return message;
+  if (FILE_STEPS.has(step.activity) && step.target && !pathLike(step.target)) return message;
+  return { ...message!, tool: { ...tool!, step: { activity: step.activity, target: "" } } };
 }
 
 /** The status line's "now": the engine's own report when it made one, else what the server just said about the turn (it
@@ -163,6 +174,8 @@ function liveStatusPhrases(status: LiveStatus): LiveActivityPhrases | null {
     case "search":
       return phaseOf("chat.activity.searching");
     default: {
+      const named = status.file ?? status.target;
+      if (named) return { phase: `live:tool:${named}`, phrases: [t("chat.activity.usingNamed", { file: named })] };
       const phrases = status.tool ? toolActivityPhrases({ name: status.tool }) : null;
       return phrases && phrases.phase !== "chat.activity.working" ? phrases : null;
     }
