@@ -29,7 +29,7 @@ const FAQ_ITEMS = [
   {
     q: "Can I start for free before upgrading?",
     amQ: "ሳልከፍል በነፃ መሞከር እችላለሁ?",
-    a: "Yes. The Starter plan is free with no credit card required so you can test chat, study tools, and downloads first.",
+    a: "Yes. The Free plan is free with no credit card required so you can test chat, study tools, and downloads first.",
     amA: "አዎ። ምንም ካርድ ሳያስገቡ በነፃው ዕቅድ መጀመር እና መሞከር ይችላሉ።",
   },
   {

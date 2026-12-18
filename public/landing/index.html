@@ -241,6 +241,55 @@ body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
 .cap h3{font-size:calc(15 * var(--n));font-weight:750;letter-spacing:-.02em;margin-top:calc(9 * var(--n))}
 .cap p{font-size:calc(11.5 * var(--n));line-height:1.42;color:var(--s4);font-weight:500;margin-top:calc(6 * var(--n))}
 
+/* ---------- pricing ---------- */
+#pricing{display:grid;place-items:center;padding:calc(58 * var(--n)) 4vw 3vh}
+.price-inner{width:min(1180px,94vw)}
+.price-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:calc(24 * var(--n))}
+.price-head h2{
+  font-family:"Anton",sans-serif;font-weight:400;
+  font-size:clamp(30px,4.4vw,62px);line-height:.94;letter-spacing:-.01em;
+}
+.price-head p{max-width:38ch;font-size:clamp(12px,1.15vw,15px);line-height:1.45;color:var(--s3);font-weight:500}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(12 * var(--n))}
+.plan{
+  position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:calc(18 * var(--n)) calc(15 * var(--n));
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s;
+}
+.plan:hover{transform:translateY(-4px);border-color:rgba(62,207,142,.45);background:linear-gradient(180deg,rgba(62,207,142,.1),rgba(255,255,255,.02))}
+.plan.hot{border-color:rgba(62,207,142,.55);background:linear-gradient(180deg,rgba(62,207,142,.12),rgba(255,255,255,.02))}
+.plan .badge{
+  position:absolute;top:calc(-10 * var(--n));left:calc(15 * var(--n));
+  background:var(--accent);color:#052e1c;
+  font-size:calc(9 * var(--n));font-weight:800;letter-spacing:.14em;
+  padding:calc(3 * var(--n)) calc(9 * var(--n));border-radius:999px;
+}
+.plan h3{font-size:calc(15 * var(--n));font-weight:750;letter-spacing:-.02em}
+.plan .price{
+  font-family:"Anton",sans-serif;font-weight:400;
+  font-size:calc(36 * var(--n));line-height:1;margin-top:calc(10 * var(--n));
+}
+.plan .price small{
+  font-family:"Inter Tight",system-ui,sans-serif;
+  font-size:calc(11 * var(--n));font-weight:650;color:var(--s4);letter-spacing:0;
+}
+.plan .year{font-size:calc(10.5 * var(--n));font-weight:700;color:var(--accent);margin-top:calc(5 * var(--n))}
+.plan .desc{font-size:calc(11.5 * var(--n));line-height:1.42;color:var(--s4);font-weight:500;margin-top:calc(9 * var(--n))}
+.plan ul{list-style:none;margin-top:calc(11 * var(--n));display:flex;flex-direction:column;gap:calc(6 * var(--n));flex:1}
+.plan li{position:relative;font-size:calc(11 * var(--n));line-height:1.4;color:var(--s3);padding-left:calc(14 * var(--n))}
+.plan li::before{content:"";position:absolute;left:0;top:calc(5 * var(--n));width:calc(6 * var(--n));height:calc(6 * var(--n));border-radius:50%;background:var(--accent)}
+.plan .go{
+  margin-top:calc(14 * var(--n));display:inline-flex;align-items:center;justify-content:center;
+  background:var(--s1);color:var(--tile);
+  font-weight:750;font-size:calc(12.5 * var(--n));
+  padding:calc(9 * var(--n)) calc(14 * var(--n));border-radius:6px;align-self:stretch;
+}
+.plan.hot .go{background:var(--accent);color:#052e1c;box-shadow:0 calc(3 * var(--n)) 0 #17734a}
+.plan-note{margin-top:calc(16 * var(--n));font-size:calc(11 * var(--n));line-height:1.5;color:var(--s4);max-width:78ch}
+.plan-note b{color:var(--s3);font-weight:700}
+
 /* ---------- fixed UI ---------- */
 .ui{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
 .tag{
@@ -274,6 +323,7 @@ body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
 .t4{right:calc(32 * var(--n));top:calc(7 * var(--n))}
 .t5{right:calc(400 * var(--n));top:calc(7 * var(--n))}
 .t6{right:calc(214 * var(--n));top:calc(7 * var(--n))}
+.t7{right:calc(560 * var(--n));top:calc(7 * var(--n))}
 .tag.apk{background:#0B0B0C;color:#fff;font-weight:750;box-shadow:0 calc(3 * var(--n)) 0 #000,0 calc(6 * var(--n)) calc(14 * var(--n)) rgba(0,0,0,.45)}
 .tag.apk::before{content:"";width:calc(7 * var(--n));height:calc(7 * var(--n));border-radius:2px;background:var(--accent);margin-right:calc(9 * var(--n))}
 
@@ -282,7 +332,7 @@ body.is-wide #case{z-index:40;padding:0;background:var(--ink)}
   font-weight:700;font-size:calc(18 * var(--n));letter-spacing:.18em;
   opacity:0;transition:opacity .4s;pointer-events:auto;
 }
-body.is-case .logo,body.is-caps .logo{opacity:1}
+body.is-case .logo,body.is-caps .logo,body.is-pricing .logo{opacity:1}
 
 .hint{
   position:absolute;left:50%;bottom:calc(22 * var(--n));transform:translateX(-50%);
@@ -294,7 +344,7 @@ body.is-case .logo,body.is-caps .logo{opacity:1}
 .hint .line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--accent);animation:drip 1.6s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes drip{to{top:100%}}
 body.is-case .hint,body.busy .hint{visibility:hidden;opacity:0}
-body.is-caps .hint,body.is-needs .hint{opacity:.55}
+body.is-caps .hint,body.is-pricing .hint,body.is-needs .hint{opacity:.55}
 
 /* ticket */
 .ticket{
@@ -587,6 +637,10 @@ body.is-wide .build .exp .out{display:block}
   .card-wrap{right:4%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 15vh);width:236px;transform:scale(.56);transform-origin:100% 100%}
   .card-wrap .strap{display:none}
   .caps-grid{grid-template-columns:repeat(2,1fr)}
+  .plans{grid-template-columns:repeat(2,1fr)}
+  #pricing{padding:calc(96 * var(--n)) 5vw 6vh}
+  .price-head{flex-direction:column;align-items:flex-start;gap:10px}
+  .price-head h2{font-size:30px}
   .moon{flex-direction:column;align-items:flex-start;gap:calc(10 * var(--n))}
   .caps-head{flex-direction:column;align-items:flex-start;gap:10px}
   #caps{padding:calc(96 * var(--n)) 5vw 6vh}
@@ -892,6 +946,79 @@ body.is-wide .build .exp .out{display:block}
   </div>
 </section>
 
+<!-- ============ pricing ============ -->
+<section class="layer" id="pricing">
+  <div class="price-inner">
+    <div class="price-head">
+      <h2>FOUR PLANS.<br>PAY IN BIRR.</h2>
+      <p>One plan that stays free forever, three that add power. Monthly or yearly — 20% off when you pay for the year, straight from CBE Birr or Telebirr.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <div class="badge">FREE PLAN</div>
+        <h3>Free</h3>
+        <div class="price">0 ETB <small>/mo</small></div>
+        <div class="year">free forever</div>
+        <div class="desc">Start free forever — no card, no API key, a free AI is built in.</div>
+        <ul>
+          <li>1 bot with a built-in free AI — answers on first run</li>
+          <li>20 chats a day on starter models</li>
+          <li>100 MB file uploads</li>
+          <li>Basic Study Tutor, English &amp; Amharic</li>
+          <li>Phone, Web &amp; PC — no credit card</li>
+        </ul>
+        <a class="go" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">start free</a>
+      </div>
+      <div class="plan">
+        <div class="badge">BEST FOR STUDENTS</div>
+        <h3>Student</h3>
+        <div class="price">600 ETB <small>/mo</small></div>
+        <div class="year">yearly: 480 ETB/mo · 5,760/yr</div>
+        <div class="desc">For high school &amp; university — whiteboard, voice tutor and exam prep.</div>
+        <ul>
+          <li>3 bots and faster AI models</li>
+          <li>Full whiteboard &amp; reactive voice tutor</li>
+          <li>Homework photo solver, flashcards &amp; EUEE prep</li>
+          <li>Voice dictation and 1 GB file uploads</li>
+          <li>English &amp; Amharic on Phone, Web &amp; PC</li>
+        </ul>
+        <a class="go" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">get student</a>
+      </div>
+      <div class="plan hot">
+        <div class="badge">MOST POPULAR</div>
+        <h3>Pro</h3>
+        <div class="price">950 ETB <small>/mo</small></div>
+        <div class="year">yearly: 760 ETB/mo · 9,120/yr</div>
+        <div class="desc">For creators — AI video studio, Amharic captions and 24/7 autoposting.</div>
+        <ul>
+          <li>5 custom bots and 10 GB file uploads</li>
+          <li>AI video studio: 9:16 crop &amp; burned-in captions</li>
+          <li>24/7 social autoposting — TikTok, Instagram, YouTube</li>
+          <li>Image editing &amp; voice dictation</li>
+          <li>Every Student study tool included</li>
+        </ul>
+        <a class="go" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">get pro</a>
+      </div>
+      <div class="plan">
+        <div class="badge">FOR TEAMS</div>
+        <h3>Team</h3>
+        <div class="price">2,400 ETB <small>/mo</small></div>
+        <div class="year">yearly: 1,920 ETB/mo · 23,040/yr</div>
+        <div class="desc">For teams — 10 bots, 5 seats, a shared workspace and priority support.</div>
+        <ul>
+          <li>10 bots and 5 seats in one shared workspace</li>
+          <li>50 GB uploads and every Pro feature for everyone</li>
+          <li>Runs 24/7 in the cloud, PC off or on</li>
+          <li>Priority receipt verification &amp; direct support</li>
+          <li>One bill for the whole team</li>
+        </ul>
+        <a class="go" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">get team</a>
+      </div>
+    </div>
+    <p class="plan-note"><b>Pay in Birr, not with a Visa.</b> Choose your plan inside Mr.bot, pay with CBE Birr or Telebirr, upload the receipt screenshot — it is verified automatically and your plan unlocks in under 60 seconds. Yearly billing saves 20%, and the Free plan never asks for payment at all.</p>
+  </div>
+</section>
+
 <!-- ============ fixed UI ============ -->
 <div class="ui" id="ui">
   <div class="tagbar pages">
@@ -899,6 +1026,7 @@ body.is-wide .build .exp .out{display:block}
     <button class="tag t2 pre" id="t2">what it does</button>
     <a class="tag t3 pre" id="t3" href="#work">work</a>
     <button class="tag t5 pre" id="t5">what you need</button>
+    <button class="tag t7 pre" id="t7">plans</button>
   </div>
   <div class="tagbar gets">
     <a class="tag t4 pre dl" id="t4" href="https://github.com/Mrcutekiller/Mr.bot/releases/latest/download/Mr.bot.exe" download="Mr.bot-Setup.exe">download .exe</a>
@@ -962,7 +1090,7 @@ var $ = function(id){ return document.getElementById(id); };
 var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var D = function(ms){ return RM ? 0 : ms; };
 
-var hero = $("hero"), caseL = $("case"), caps = $("caps"), needs = $("needs");
+var hero = $("hero"), caseL = $("case"), caps = $("caps"), pricing = $("pricing"), needs = $("needs");
 var mascot = $("mascot"), script = $("script"), cardwrap = $("cardwrap");
 var cardAnim = cardwrap && cardwrap.querySelector(".card-anim");
 var screen = $("screen"), flash = $("flash"), hit = $("hit");
@@ -971,7 +1099,7 @@ var ticket = $("ticket"), desc = $("desc"), prevBtn = $("prev"), nextBtn = $("ne
 var hint = $("hint"), logo = $("logo"), ui = $("ui");
 var demos = [$("d0"), $("d1"), $("d2")];
 var ba = $("ba"), build = $("build"), wb = $("wb");
-var tags = [$("t1"), $("t2"), $("t3"), $("t4"), $("t5"), $("t6")];
+var tags = [$("t1"), $("t2"), $("t3"), $("t4"), $("t5"), $("t6"), $("t7")];
 var vA = $("v0"), vB = $("v0b");
 // two renders of the same shot: the left is the raw clip, the right is what mr.bot outputs.
 // They are attached when the case page opens, not at boot, so the hero does not wait on 2 MB of video.
@@ -991,7 +1119,7 @@ function loadClips(){
 if ("requestIdleCallback" in window) requestIdleCallback(loadClips, { timeout: 4000 });
 else setTimeout(loadClips, 2500);
 
-var STEP = ["hero", "case", "caps", "needs"];
+var STEP = ["hero", "case", "caps", "pricing", "needs"];
 var step = "hero";
 var busy = false;
 var cur = 0;
@@ -1018,15 +1146,18 @@ function show(name){
   hero.classList.toggle("on", name === "hero");
   caseL.classList.toggle("on", name === "case");
   caps.classList.toggle("on", name === "caps");
+  pricing.classList.toggle("on", name === "pricing");
   needs.classList.toggle("on", name === "needs");
   document.body.classList.toggle("is-case", name === "case");
   document.body.classList.toggle("is-caps", name === "caps");
+  document.body.classList.toggle("is-pricing", name === "pricing");
   document.body.classList.toggle("is-needs", name === "needs");
   if (name !== "case"){ pauseVideos(); wbLiveStop(); setWide(false); }
   if (name === "hero") startSway();
   var ht = $("hint-t");
   if (ht){
-    ht.textContent = name === "caps" ? "scroll for what you need"
+    ht.textContent = name === "caps" ? "scroll for plans"
+      : name === "pricing" ? "scroll for what you need"
       : name === "needs" ? "that's the end — download above"
       : "scroll into the work";
   }
@@ -1479,6 +1610,18 @@ function goTo(name){
     setTimeout(function(){ busy = false; document.body.classList.remove("busy"); }, 620);
     return;
   }
+  if (name === "pricing"){
+    show("pricing");
+    if (RM) { busy = false; document.body.classList.remove("busy"); return; }
+    pricing.querySelectorAll(".plan").forEach(function(c, i){
+      c.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+        { duration: 520, delay: 90 + i * 55, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+    });
+    pricing.querySelector(".plan-note").animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 500, delay: 420, easing: "ease-out", fill: "both" });
+    setTimeout(function(){ busy = false; document.body.classList.remove("busy"); }, 620);
+    return;
+  }
   if (name === "needs"){
     show("needs");
     if (RM) { busy = false; document.body.classList.remove("busy"); return; }
@@ -1583,6 +1726,7 @@ $("expand").addEventListener("click", function(){
 $("t2").addEventListener("click", function(){ goTo("caps"); });
 $("t3").addEventListener("click", function(e){ e.preventDefault(); goTo("case"); });
 $("t5").addEventListener("click", function(){ goTo("needs"); });
+$("t7").addEventListener("click", function(){ goTo("pricing"); });
 logo.addEventListener("click", function(){ goTo("hero"); });
 prevBtn.addEventListener("click", prevCase);
 nextBtn.addEventListener("click", nextCase);

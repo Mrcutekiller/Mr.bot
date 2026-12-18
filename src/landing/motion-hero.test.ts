@@ -94,11 +94,22 @@ describe("motion hero", () => {
     expect(page).toContain("Talks back");
   });
 
-  it("has four pages, each reachable from the nav", () => {
+  it("has five pages, each reachable from the nav", () => {
     expect(page).toContain('id="t5"');
     expect(page).toContain("what you need");
-    expect(page).toContain('var STEP = ["hero", "case", "caps", "needs"]');
+    expect(page).toContain('var STEP = ["hero", "case", "caps", "pricing", "needs"]');
+    expect(page).toContain('id="t7"');
     expect(page).toContain("WHAT YOU NEED");
+  });
+
+  it("shows the four plans with their real prices", () => {
+    expect(page).toContain("FOUR PLANS.<br>PAY IN BIRR.");
+    expect((page.match(/class="plan[ "]/g) || []).length).toBe(4);
+    expect(page).toContain("600 ETB");
+    expect(page).toContain("950 ETB");
+    expect(page).toContain("2,400 ETB");
+    expect(page).toContain("yearly: 480 ETB/mo · 5,760/yr");
+    expect(page).toContain("MOST POPULAR");
   });
 
   it("covers what someone needs before they download", () => {

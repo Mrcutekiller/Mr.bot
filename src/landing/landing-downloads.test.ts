@@ -6,7 +6,7 @@ const landing = readFileSync(fileURLToPath(new URL("../../public/landing/index.h
 
 describe("landing page downloads", () => {
   it("uses this repo's Windows installer and APK release assets", () => {
-    expect(landing.match(/https:\/\/github\.com\/Mrcutekiller\/Mr\.bot\/releases\/latest\/download\/Mr\.bot\.exe/g)).toHaveLength(2);
+    expect(landing.match(/https:\/\/github\.com\/Mrcutekiller\/Mr\.bot\/releases\/latest\/download\/Mr\.bot\.exe/g)).toHaveLength(6);
     expect(landing.match(/https:\/\/github\.com\/Mrcutekiller\/Mr\.bot\/raw\/[^"]*\/public\/landing\/Mr\.bot\.apk/g)).toHaveLength(2);
     expect(landing).not.toContain("releases/latest/download/Mr.bot.apk");
     expect(existsSync(fileURLToPath(new URL("../../public/landing/Mr.bot.apk", import.meta.url)))).toBe(true);
