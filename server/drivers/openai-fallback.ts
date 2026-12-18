@@ -5,7 +5,7 @@ export interface OpenAIChatFallback {
 }
 
 const shouldFallbackStatus = (status: number) =>
-  status === 401 || status === 402 || status === 403 || status === 429 || status >= 500;
+  status === 401 || status === 402 || status === 403 || status === 404 || status === 429 || status >= 500;
 
 export function hasImageUrls(messages: Array<{ content: unknown }>): boolean {
   return messages.some(

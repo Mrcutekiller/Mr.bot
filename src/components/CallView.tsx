@@ -487,9 +487,16 @@ export function CallOverlay({ bot }: { bot: Bot }) {
   const media = useLiveMedia();
   const onLiveCall = media.botId === bot.id && isLiveCallRunning(media.phase);
   if (!active || onLiveCall) return null;
+  // A dock, not a takeover: the conversation stays readable behind the call, so a person can glance at the text while
+  // they talk. `pointer-events-none` on the frame keeps the chat scrollable and clickable around the panel itself.
   return (
-    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-app/95 backdrop-blur-sm">
-      <Call key="turns" bot={bot} />
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-3">
+      <div
+        data-look="call-dock"
+        className="pointer-events-auto flex w-full max-w-[560px] flex-col items-center gap-3 rounded-2xl border border-hairline/60 bg-app/95 px-5 py-4 shadow-lg backdrop-blur-md"
+      >
+        <Call key="turns" bot={bot} />
+      </div>
     </div>
   );
 }
@@ -810,70 +817,66 @@ function Call({ bot }: { bot: Bot }) {
       <button
         onClick={() => endCall(bot.id)}
         aria-label={t("call.live.hangUp")}
-        className="absolute right-5 top-5 rounded-md p-2 text-ink-secondary hover:bg-raised hover:text-ink"
+        className="absolute right-2 top-2 rounded-md p-1.5 text-ink-secondary hover:bg-raised hover:text-ink"
       >
-        <X size={18} />
+        <X size={15} />
       </button>
 
-      <BotAvatar bot={bot} state={mascotState} size={220} animated trackPointer />
-
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <div className="text-[20px] font-medium text-ink">{bot.name}</div>
-        <div className="flex items-center gap-2 text-[14px] text-ink-secondary">
-          {(phase === "working" || phase === "sending") && <Loader2 size={13} className="animate-spin" />}
-          {status}
+      <div className="flex w-full items-center gap-3">
+        <BotAvatar bot={bot} state={mascotState} size={44} animated trackPointer />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex items-baseline gap-2">
+            <span className="truncate text-[15px] font-medium text-ink">{bot.name}</span>
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-ink-secondary">
+              {(phase === "working" || phase === "sending") && <Loader2 size={11} className="animate-spin" />}
+              {status}
+            </span>
+          </div>
+          <div className="line-clamp-2 min-h-[1.25rem] text-[13px] leading-snug text-ink-secondary">
+            {phase === "listening"
+              ? heard || (
+                  <span className="text-ink-tertiary">
+                    {pushToTalk ? t("call.turns.releaseToSend", { keys: pushToTalkKeys() }) : t("call.turns.saySomething")}
+                  </span>
+                )
+              : speech.caption}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {speaker.isSpeaking() && (
+            <button
+              onClick={() => {
+                sayGeneration.current += 1;
+                speaker.stop();
+                listen();
+              }}
+              className="rounded-full border border-hairline/50 px-3 py-1.5 text-[13px] text-ink hover:bg-raised"
+            >
+              {t("call.turns.interrupt")}
+            </button>
+          )}
+          <button
+            onClick={() => endCall(bot.id)}
+            aria-label={t("call.live.hangUp")}
+            className="flex items-center justify-center rounded-full bg-danger p-2.5 text-white hover:brightness-110"
+          >
+            <PhoneOff size={16} />
+          </button>
         </div>
       </div>
 
-      <div className="min-h-[3.5rem] max-w-[560px] px-6 text-center text-[15px] leading-relaxed text-ink">
-        {phase === "listening" ? (
-          heard || (
-            <span className="text-ink-secondary">
-              {pushToTalk ? t("call.turns.releaseToSend", { keys: pushToTalkKeys() }) : t("call.turns.saySomething")}
-            </span>
-          )
-        ) : (
-          speech.caption
-        )}
-      </div>
-
       {note && (
-        <div className="flex max-w-[460px] flex-col items-center gap-2 text-center text-[13px] text-warning">
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 text-center text-[12px] text-warning">
           <span>{note}</span>
           <button
             onClick={listen}
-            className="rounded-full border border-warning/40 px-3 py-1.5 text-[12px] hover:bg-warning/10"
+            className="rounded-full border border-warning/40 px-2.5 py-1 text-[11px] hover:bg-warning/10"
           >
             {t("call.turns.tryMicrophone")}
           </button>
         </div>
       )}
-      {speech.error && <div className="max-w-[420px] text-center text-[13px] text-danger">{speech.error}</div>}
-
-      <div className="flex items-center gap-3">
-        {speaker.isSpeaking() && (
-          <button
-            onClick={() => {
-              sayGeneration.current += 1;
-              speaker.stop();
-              listen();
-            }}
-            className="rounded-full border border-hairline/50 px-4 py-2 text-[14px] text-ink hover:bg-raised"
-          >
-            {t("call.turns.interrupt")}
-          </button>
-        )}
-        <button
-          onClick={() => endCall(bot.id)}
-          className="flex items-center gap-2 rounded-full bg-danger px-5 py-2.5 text-[14px] font-medium text-white hover:brightness-110"
-        >
-          <PhoneOff size={16} /> {t("call.live.hangUp")}
-        </button>
-      </div>
-
-      <div className="text-[12px] text-ink-tertiary">
-        {t("call.turns.keysHint", { keys: pushToTalkKeys() })}
-      </div>
+      {speech.error && <div className="w-full text-center text-[12px] text-danger">{speech.error}</div>}
     </>
   );
 }

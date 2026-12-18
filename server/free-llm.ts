@@ -9,6 +9,8 @@ export const DEFAULT_FREE_WEEKLY_LIMIT = 50;
 export const DEFAULT_PRO_DAILY_LIMIT = 200;
 export const DEFAULT_PRO_WEEKLY_LIMIT = 1000;
 export const DEFAULT_FREEMODEL_API_URL = "https://api.freemodel.dev/v1";
+/** Pirouter's free tier, OpenAI-compatible, used as one of the shared free-LLM sources. */
+export const DEFAULT_PIROUTER_API_URL = "https://api.pirouter.ai/v1";
 export const FREE_LLM_REPO_URL = "https://github.com/tashfeenahmed/freellmapi";
 
 export interface FreeQuotaStatus {
@@ -61,6 +63,7 @@ export function freeLlmDefaultsFromEnv(env: NodeJS.ProcessEnv = process.env): {
   groqConfigured: boolean;
   geminiConfigured: boolean;
   openrouterConfigured: boolean;
+  pirouterConfigured: boolean;
 } {
   const freemodelKey = (env.FREEMODEL_API_KEY ?? "").trim();
   const freemodelUrl = (env.FREEMODEL_API_URL ?? "").trim() || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : "");
@@ -72,5 +75,6 @@ export function freeLlmDefaultsFromEnv(env: NodeJS.ProcessEnv = process.env): {
     groqConfigured: Boolean(env.GROQ_API_KEY?.trim()),
     geminiConfigured: Boolean(env.GEMINI_API_KEY?.trim()),
     openrouterConfigured: Boolean(env.OPENROUTER_API_KEY?.trim()),
+    pirouterConfigured: Boolean(env.PIROUTER_API_KEY?.trim() ?? env.OMB_PIROUTER_API_KEY?.trim()),
   };
 }

@@ -248,8 +248,9 @@ function RouteCard({ route, chosen, disabled, onChoose, needs, action, hint }: {
 export const firstPairStep = (state: CompanionState, secureAddress: boolean): PairStep =>
   (["wifi", "relay"] as const).some((route) => state.routes?.[route]?.on) || state.routes?.tailscale?.on === true || secureAddress ? "pairing" : "consent";
 
-/** What a control outside the steps asked them to start with: the free web address (HTTPS Set up) or the sign-in Anywhere needs. */
-export type PairAsk = "https" | "sign-in" | null;
+/** What a control outside the steps asked them to start with: the free web address (HTTPS Set up), the sign-in Anywhere
+ * needs, or the QR that Connect with QR code opens straight at. */
+export type PairAsk = "https" | "sign-in" | "qr" | null;
 
 /**
  * Add a phone's steps on This computer: which way the phone reaches it comes first, then the code (`codeView`, in the
@@ -296,6 +297,14 @@ export function PairPhoneSteps({ c, state, ask = null, codeView }: { c: PhoneSet
     setStep("pairing");
     c.useLocal();
   };
+  // Connect with QR code skips the question: it opens the way in "Turn on and show code" would pick, then shows the code.
+  const beginOnMount = useRef(begin);
+  const askedForCode = useRef(ask === "qr");
+  useEffect(() => {
+    if (!askedForCode.current) return;
+    askedForCode.current = false;
+    void beginOnMount.current();
+  }, []);
   const localHint = picked.has("wifi") && !state.routes?.wifi?.on && typeof window !== "undefined" && window.ogb?.platform === "darwin";
   if (step === "sign-in") return <PhoneSetupFlowView controller={c} />;
   if (step === "pairing") return <>{codeView}</>;

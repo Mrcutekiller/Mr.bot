@@ -49,3 +49,11 @@ deploy/podman/.env
 .mrbot-data/.example
 /.env
 .mrbot-data/
+
+# android build output and the local signing key
+android/app/build/
+android/.gradle/
+android/mrbot-release.jks
+_vidframes/
+
+*.apk.idsig

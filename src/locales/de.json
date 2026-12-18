@@ -3752,6 +3752,7 @@
   "storageNotice.open": "Speicher in den Einstellungen öffnen",
   "settings.page.devices": "Geräte",
   "devicesPage.addGroup.phone": "Telefon hinzufügen",
+  "devicesPage.connectQr": "Mit QR-Code verbinden",
   "devicesPage.group.phonesTablets": "Telefone und Tablets",
   "devicesPage.add": "Gerät hinzufügen",
   "devicesPage.mapLabel": "Deine Geräte und wie sie verbunden sind",
@@ -4469,5 +4470,7 @@
   "server.github.card.description": "Verbinde GitHub, damit {bot} seine Arbeit in deine Repositorys pushen kann.",
   "server.github.card.connectInApps": "Verbinde GitHub über diese Karte in der App auf deinem Computer oder unter Apps.",
   "githubSignIn.title": "GitHub-Anmeldung",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

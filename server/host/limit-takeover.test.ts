@@ -98,6 +98,43 @@ describe("which AI carries on while one is limited", () => {
     expect(instance.backups("kai", on("codex", "gpt-6"))).toEqual([on("opencode", "go-default"), on("claude", "claude-opus-5-5")]);
   });
 
+  it("tries configured backups by remaining reported quota, keeping configured order when readings are missing or tied", () => {
+    const copilot = engine("copilot", "copilotAgent", ["auto"]);
+    const { instance } = takeover({
+      engines: () => [CLAUDE, CODEX, GO, copilot],
+      chosen: () => [on("codex", "gpt-6"), on("copilot", "auto"), on("opencode", "go-default")],
+      remainingQuota: (id) => id === "codex" ? 45 : id === "opencode" ? 80 : undefined,
+    });
+    expect(instance.backups("kai", on("claude", "claude-opus-5-5"))).toEqual([
+      on("opencode", "go-default"),
+      on("codex", "gpt-6"),
+      on("copilot", "auto"),
+    ]);
+    const tied = takeover({
+      engines: () => [CLAUDE, CODEX, GO, copilot],
+      chosen: () => [on("codex", "gpt-6"), on("opencode", "go-default"), on("copilot", "auto")],
+      remainingQuota: (id) => id === "codex" || id === "opencode" ? 45 : undefined,
+    });
+    expect(tied.instance.backups("kai", on("claude", "claude-opus-5-5"))).toEqual([
+      on("codex", "gpt-6"),
+      on("opencode", "go-default"),
+      on("copilot", "auto"),
+    ]);
+  });
+
+  it("automatically uses an eligible model already in use by another bot when the current bot has no backup", () => {
+    const copilot = engine("copilot", "copilotAgent", ["auto"]);
+    const { instance } = takeover({
+      engines: () => [CLAUDE, CODEX, GO, copilot],
+      otherBotSelections: () => [on("copilot", "auto"), on("opencode", "go-default")],
+      remainingQuota: (id) => id === "copilot" ? 85 : id === "opencode" ? 40 : undefined,
+    });
+    expect(instance.backups("kai", on("claude", "claude-opus-5-5"))).toEqual([
+      on("copilot", "auto"),
+      on("opencode", "go-default"),
+    ]);
+  });
+
   it("picks no other AI by itself: with no backup chosen the bot waits for the reset", () => {
     const { instance, told } = takeover({ blockedUntil: (id) => (id === "codex" ? NOW + HOUR : null) });
     expect(instance.backups("kai", on("codex", "gpt-6")), "Claude and OpenCode Go are set up, but not chosen").toEqual([]);

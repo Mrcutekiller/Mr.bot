@@ -7716,6 +7716,7 @@
   "storageNotice.open": "設定でストレージを開く",
   "settings.page.devices": "デバイス",
   "devicesPage.addGroup.phone": "スマホを追加",
+  "devicesPage.connectQr": "QRコードで接続",
   "devicesPage.group.phonesTablets": "スマホとタブレット",
   "devicesPage.add": "デバイスを追加",
   "devicesPage.mapLabel": "お使いのデバイスと接続方法",
@@ -8248,5 +8249,7 @@
   "server.github.card.description": "GitHub に接続すると、{bot} が作業をあなたのリポジトリにプッシュできます。",
   "server.github.card.connectInApps": "コンピューターのアプリのこのカード、またはアプリ画面から GitHub に接続してください。",
   "githubSignIn.title": "GitHub サインイン",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

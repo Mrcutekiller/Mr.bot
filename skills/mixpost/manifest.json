@@ -1,0 +1,15 @@
+{
+  "id": "mixpost",
+  "name": "Mixpost",
+  "version": "1.0.0",
+  "description": "Self-hosted social media scheduling, publishing, and content management with Mixpost (Buffer alternative).",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "mixpost",
+    "social media scheduling",
+    "buffer alternative",
+    "content management",
+    "self-hosted"
+  ],
+  "requiredCapabilities": []
+}

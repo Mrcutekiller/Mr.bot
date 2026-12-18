@@ -1,0 +1,16 @@
+{
+  "id": "threeui",
+  "name": "Threeui",
+  "version": "1.0.0",
+  "description": "Build interactive 3D web UI components, Three.js scenes, spatial cards, and WebGL hero experiences inspired by ThreeUI (https://github.com/mengTo/threeui). Use when creating 3D websites, interactive product showcases, or spatial interfaces.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "threeui",
+    "three.js",
+    "webgl",
+    "3d website",
+    "spatial",
+    "3d web"
+  ],
+  "requiredCapabilities": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "openmotion",
+  "name": "Openmotion",
+  "version": "1.0.0",
+  "description": "Agentic video studio and motion graphics generator turning reference videos into editable motion graphics with brand kits via OpenMotion.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "openmotion",
+    "motion graphics",
+    "brand kit",
+    "video studio"
+  ],
+  "requiredCapabilities": []
+}

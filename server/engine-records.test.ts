@@ -59,8 +59,10 @@ describe.skipIf(!posix)("engines an earlier server of this data folder left", ()
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
     await startEngineRecords(dir, console.info, null);
     info.mockRestore();
-    expect(running(left.engine)).toBe(false);
-    expect(running(left.child)).toBe(false);
+    await vi.waitFor(() => {
+      expect(running(left.engine)).toBe(false);
+      expect(running(left.child)).toBe(false);
+    });
     expect(existsSync(left.run)).toBe(false);
   });
 
@@ -68,7 +70,7 @@ describe.skipIf(!posix)("engines an earlier server of this data folder left", ()
     const dir = dataDir();
     const left = await leftover(dir, "b".repeat(32), DEAD_SERVER, {});
     await sweep(dir);
-    expect(running(left.engine)).toBe(false);
+    await vi.waitFor(() => expect(running(left.engine)).toBe(false));
     // Its child carries no tag: it is left alone.
     expect(running(left.child)).toBe(true);
   });

@@ -9970,6 +9970,7 @@
   "storageNotice.open": "在設定中開啟儲存空間",
   "settings.page.devices": "裝置",
   "devicesPage.addGroup.phone": "新增手機",
+  "devicesPage.connectQr": "以 QR 碼連線",
   "devicesPage.group.phonesTablets": "手機和平板",
   "devicesPage.add": "新增裝置",
   "devicesPage.mapLabel": "你的裝置及其連線方式",
@@ -10529,5 +10530,7 @@
   "server.github.card.description": "連線 GitHub 後，{bot} 就能把工作推送到你的儲存庫。",
   "server.github.card.connectInApps": "請在電腦上的應用程式中透過此卡片連線 GitHub，或在「應用程式」中連線。",
   "githubSignIn.title": "GitHub 登入",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

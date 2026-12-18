@@ -1,4 +1,4 @@
-import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
+import { cloudAsleep, onCloudPower } from "../lib/cloud-power"; import { withServerVoice } from "../lib/local-voice";
 import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { serverFetch } from "@/lib/relay-server";
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions";
 import { capHeldInBackground, loadOlderPage, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history";
@@ -1019,7 +1019,7 @@ function reduceApp(state: AppState, action: Action): AppState {
     case "instances":
       return { ...state, instances: action.instances };
     case "configStatus":
-      return sameJson(state.config, action.config) ? state : { ...state, config: action.config };
+      return sameJson(state.config, action.config) ? withServerVoice(action.config, state) : withServerVoice(action.config, { ...state, config: action.config });
     case "liveCall":
       return { ...state, liveCall: action.call, liveCallVersion: state.liveCallVersion + 1 };
     case "liveCallLookup":

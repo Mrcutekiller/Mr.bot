@@ -101,6 +101,8 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   edit_image: "activity.tool.team.editImage",
   generate_video: "activity.tool.team.generateVideo",
   edit_video: "activity.tool.team.editVideo",
+  inspect_video_reference: "activity.tool.team.inspectVideoReference",
+  create_product_promo: "activity.tool.team.createProductPromo",
   buffer_list_channels: "activity.tool.team.bufferListChannels",
   buffer_post: "activity.tool.team.bufferPost",
   list_bots: "activity.tool.team.listBots",

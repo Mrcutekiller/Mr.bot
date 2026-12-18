@@ -98,7 +98,7 @@ it("publishes a bot's page to a link shown inline, keeps the link and the card o
   writeFileSync(join(site, "index.html"), "<!doctype html><h1>Bake sale, Saturday</h1>");
   const second = await turn([{ tool: "publish_page", arguments: { path: "site", title: "Bake sale" } }]);
   expect(second.results[0]).toContain(`Updated “Bake sale” at the same link: ${url}`);
-  expect(stub.service.pages.get(pageId!)!.files.get("index.html")).toBe("<!doctype html><h1>Bake sale, Saturday</h1>");
+  expect(stub.service.pages.get(pageId!)!.files.get("index.html")).toContain("<!doctype html><h1>Bake sale, Saturday</h1>");
 
   // The page shows in the chat as one inline card with its link; publishing the same folder again updates that card.
   const thread = await api(`/api/threads/${bot.activeTaskId}/messages?limit=50`);

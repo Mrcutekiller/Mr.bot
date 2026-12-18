@@ -7,6 +7,7 @@ import { FAKE_DESKTOP_TOKEN, FAKE_HOME, FAKE_TOKEN_URL, fakePagesService } from 
 import { applyIncludedPagesMessage, pagesHomeSignature } from "./access.ts";
 import { PageBundleError, readPageBundle, skippedNote } from "./bundle.ts";
 import * as bundle from "./bundle.ts";
+import { HOST_BADGE_STYLE } from "./host-badge.ts";
 import { PublishedPagesStore } from "./store.ts";
 import { createPublishedPages } from "./service.ts";
 import { createPagesInternalRoutes, createPublishedPageRoutes, type AppPages } from "../routes/published-pages.ts";
@@ -53,11 +54,11 @@ function setup(options: { home?: boolean; quota?: number; selfHosted?: boolean; 
 }
 
 describe("publishing a page", () => {
-  it("asks the person to sign in to MausBot when this app has no account, and publishes nothing", async () => {
+  it("asks the person to sign in to Mr.bot when this app has no account, and publishes nothing", async () => {
     const f = setup();
     writeSite(join(f.work, "site"));
     const outcome = await f.publish({ path: "site" });
-    expect(outcome).toEqual({ status: 403, text: "Publishing a page needs a MausBot account. Sign in to MausBot in the app's Settings, then ask again." });
+    expect(outcome).toEqual({ status: 403, text: "Publishing a page needs a Mr.bot account. Sign in to Mr.bot in the app's Settings, then ask again." });
     expect(f.service.minted).toEqual([]);
     expect(f.cards).toEqual([]);
   });
@@ -80,7 +81,7 @@ describe("publishing a page", () => {
     expect(f.service.minted).toEqual([]);
     expect(f.cards).toEqual([]);
     applyIncludedPagesMessage({ type: "openmausbot:included-pages", access: null });
-    expect((await f.publish({ path: "site" })).text).toMatch(/^Publishing a page needs a MausBot account/u);
+    expect((await f.publish({ path: "site" })).text).toMatch(/^Publishing a page needs a Mr\.bot account/u);
   });
 
   it("publishes a folder to a new link with a card showing the link and the usage, and remembers it", async () => {
@@ -93,10 +94,13 @@ describe("publishing a page", () => {
     const url = `https://${page}.mausbot.page/`;
     expect(outcome.text).toContain(`Published “Bake sale” at ${url}`);
     expect(outcome.text).toContain("This account now has 1 of 5 pages.");
-    expect(outcome.text.split("\n").at(-1)).toBe("Free pages carry a small “Made with MausBot” badge.");
+    expect(outcome.text.split("\n").at(-1)).toBe("Free pages carry the host’s badge; this page hides it.");
     expect(f.cards).toEqual([{ threadId: "thread-1", id: "m1", text: `Published “Bake sale”: ${url} (1 of 5 pages)`,
       card: { state: "live", title: "Bake sale", pageId: page, url, usage: { pages: 1, limit: 5 } } }]);
-    expect(Object.fromEntries(f.service.pages.get(page!)!.files)).toEqual(SITE);
+    const uploaded = Object.fromEntries(f.service.pages.get(page!)!.files);
+    expect(uploaded["index.html"]).toContain(SITE["index.html"]);
+    expect(uploaded["index.html"]).toContain(HOST_BADGE_STYLE);
+    expect(uploaded["style.css"]).toBe(SITE["style.css"]);
     expect(new PublishedPagesStore(join(f.data, "published-pages.json")).get(page!)).toMatchObject({ url, title: "Bake sale", botId: "bot-1",
       cards: [{ threadId: "thread-1", messageId: "m1" }] });
   });
@@ -112,13 +116,13 @@ describe("publishing a page", () => {
     expect(again.text).toContain(`Updated “Bake sale” at the same link: https://${page}.mausbot.page/`);
     expect(f.service.minted.map((call) => call.action)).toEqual(["create", "update"]);
     expect(f.service.pages.size).toBe(1);
-    expect(f.service.pages.get(page!)!.files.get("index.html")).toBe("<h1>Tomorrow's menu</h1>");
+    expect(f.service.pages.get(page!)!.files.get("index.html")).toContain("<h1>Tomorrow's menu</h1>");
     writeSite(join(f.work, "other"), { "index.html": "<p>Other</p>" });
     // A page id from the link updates that page even when this app didn't publish it (the same account elsewhere).
     f.pages.store.forget(page!);
     await f.publish({ path: "other", pageId: page });
     expect(f.service.minted.at(-1)).toEqual({ action: "update", pageId: page, caller: "desktop" });
-    expect(f.service.pages.get(page!)!.files.get("index.html")).toBe("<p>Other</p>");
+    expect(f.service.pages.get(page!)!.files.get("index.html")).toContain("<p>Other</p>");
     expect(f.cards.map((card) => card.card.url)).toEqual(Array(3).fill(`https://${page}.mausbot.page/`));
   });
 
@@ -208,7 +212,7 @@ describe("publishing a page", () => {
     writeFileSync(join(f.work, "card.html"), "<p>Card</p>");
     await f.publish({ path: "card.html", title: "Card" });
     const [single] = [...f.service.pages.values()];
-    expect(Object.fromEntries(single!.files)).toEqual({ "index.html": "<p>Card</p>" });
+    expect(Object.fromEntries(single!.files)).toEqual({ "index.html": expect.stringContaining("<p>Card</p>") });
     const site = writeSite(join(f.work, "site"), { ...SITE, ".env": "SECRET=1", ".git/config": "x", "app.py": "print()", "node_modules/a.js": "x", "img/logo.svg": "<svg/>" });
     writeFileSync(join(dir, "secret.txt"), "outside");
     symlinkSync(join(dir, "secret.txt"), join(site, "linked.txt"));
@@ -591,7 +595,7 @@ describe("sharing a chat page from its card", () => {
     const first = await call("POST", path, { rev: 2 }) as { status: number; body: any };
     expect(first).toMatchObject({ status: 200, body: { ok: true, card: { state: "live", title: "Pricing" } } });
     const [pageId] = [...f.service.pages.keys()];
-    expect(f.service.pages.get(pageId!)!.files.get("index.html")).toBe("<!DOCTYPE html><h1>Pricing</h1>");
+    expect(f.service.pages.get(pageId!)!.files.get("index.html")).toContain("<!DOCTYPE html><h1>Pricing</h1>");
     expect(shown).toEqual([{ threadId: "thread-1", messageId: "m7", card: first.body.card }]);
     expect(f.cards).toEqual([]);
     expect(await call("POST", path, {})).toMatchObject({ status: 200, body: { card: { pageId } } });
@@ -608,7 +612,9 @@ describe("sharing a chat page from its card", () => {
     const { call } = route(f, () => ({ ok: true, title: "Dash", rev: 0, folder: join(realpathSync.native(f.work), "dash"),
       files: [{ path: "index.html", data: Buffer.from("<h1>Dash, again</h1>") }, { path: "data.csv", data: Buffer.from("a\n2") }] }));
     expect(await call("POST", "/api/threads/thread-1/messages/m9/app/publish", {})).toMatchObject({ status: 200, body: { card: { pageId } } });
-    expect(Object.fromEntries(f.service.pages.get(pageId!)!.files)).toEqual({ "index.html": "<h1>Dash, again</h1>", "data.csv": "a\n2" });
+    const shared = Object.fromEntries(f.service.pages.get(pageId!)!.files);
+    expect(shared["index.html"]).toContain("<h1>Dash, again</h1>");
+    expect(shared["data.csv"]).toBe("a\n2");
   });
 
   it("refuses a room, a bad body and a page that can't be built, and shows no card for the plan's limit", async () => {
@@ -653,7 +659,8 @@ describe("a live published page", () => {
     const html = f.service.pages.get(page!)!.files.get("index.html")!;
     expect(html.startsWith("<!doctype html><meta name=\"omb-live\" content=\"")).toBe(true);
     expect(html).toContain("location.reload()");
-    expect(html.endsWith("<h1>Bake sale</h1>")).toBe(true);
+    expect(html).toContain("<h1>Bake sale</h1>");
+    expect(html).toContain(HOST_BADGE_STYLE);
     expect(f.service.pages.get(page!)!.files.get("style.css")).toBe(SITE["style.css"]);
     expect(f.pages.store.get(page!)).toMatchObject({ live: true });
   });
@@ -681,7 +688,7 @@ describe("a live published page", () => {
     expect(f.pages.store.get(page!)).toMatchObject({ live: true });
     await publishLive(f, false);
     expect(f.pages.store.get(page!)).not.toHaveProperty("live");
-    expect(f.service.pages.get(page!)!.files.get("index.html")).toBe(SITE["index.html"]);
+    expect(f.service.pages.get(page!)!.files.get("index.html")).toContain(SITE["index.html"]);
   });
 
   it("stops being published again once its bot can no longer read the folder, and keeps its link", async () => {

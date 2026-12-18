@@ -296,6 +296,24 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
               </RowLines>
             </button>
           )}
+          {menu.recommended && (
+            <button
+              type="button"
+              data-menu-row
+              data-recommended-model
+              tabIndex={-1}
+              onClick={() => props.onPick(menu.recommended!.instance, menu.recommended!.option.id)}
+              className={SIMPLE_MENU_ROW}
+            >
+              <Gutter><InstanceProviderMark instance={menu.recommended.instance} size={14} /></Gutter>
+              <RowLines label={menu.recommended.label}>
+                <span className={cn(SIMPLE_MENU_META, "text-[#3ecf8e]")}>Recommended</span>
+              </RowLines>
+              {props.menu.current?.instance?.instanceId === menu.recommended.instance.instanceId
+                && props.menu.current.label.includes(menu.recommended.label)
+                && <Check size={14} className="shrink-0 text-ink" aria-hidden="true" />}
+            </button>
+          )}
           {top && menu.groups.length > 0 && <div role="separator" className={MENU_SEPARATOR} />}
 
           {menu.groups.map((group, index) => {
