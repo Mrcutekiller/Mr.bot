@@ -4,6 +4,7 @@ import { AGENTS_ACTION_TOOLS, agentsCallMember } from "../shared/agents-tool-nam
 import { bridgedCallName } from "./agents-bridge-names.ts";
 import { readDecisions, type DecisionKind, type DecisionRow } from "./decision-log.ts";
 import { isRuntimeEvent, readRecentLines } from "./thread-events.ts";
+import { MOONLIGHT_MCP_NAME } from "./moonlight.ts";
 
 import type { ActivityOutcome, ActivityRow } from "../shared/activity.ts";
 
@@ -101,6 +102,8 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   edit_image: "activity.tool.team.editImage",
   generate_video: "activity.tool.team.generateVideo",
   edit_video: "activity.tool.team.editVideo",
+  inspect_video_reference: "activity.tool.team.inspectVideoReference",
+  create_product_promo: "activity.tool.team.createProductPromo",
   buffer_list_channels: "activity.tool.team.bufferListChannels",
   buffer_post: "activity.tool.team.bufferPost",
   list_bots: "activity.tool.team.listBots",
@@ -224,6 +227,7 @@ export function describedTool(name: string, input?: unknown): Described {
     const [, server = "", ...rest] = name.split("__");
     const action = rest.join("__");
     if (server === "composio") return describeTool(action);
+    if (server === MOONLIGHT_MCP_NAME) return ownAction("MOONLIGHT", action.replace(/^desktop_/, ""), {});
     if (server === "computer") return ownAction("Computer", action, COMPUTER_ACTION_KEYS);
     if (server === "agents") {
       if (action === "research_call") {

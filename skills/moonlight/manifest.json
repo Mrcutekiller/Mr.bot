@@ -1,0 +1,18 @@
+{
+  "id": "moonlight",
+  "name": "MOONLIGHT",
+  "version": "1.0.0",
+  "description": "Drive the desktop apps on this computer through the accessibility tree: observe, click, type, drag and verify on a ref, without screenshots.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "desktop app",
+    "agent-desktop",
+    "accessibility tree",
+    "operate the app",
+    "drive the app",
+    "type into",
+    "click the button",
+    "moonlight"
+  ],
+  "requiredCapabilities": ["moonlight"]
+}

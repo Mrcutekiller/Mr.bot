@@ -297,7 +297,7 @@ describe("free OpenRouter models", () => {
     try {
       await vi.waitFor(() => expect(calls.some((call) => call.url.endsWith("/key"))).toBe(true));
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(instance.models.default).toBe("meta-llama/llama-3.3-70b-instruct");
+      expect(instance.models.default).toBe("gpt-6.1-terra");
       models.release();
       await instance.startupModelRefresh;
       expect(instance.models.default).toBe("deepseek/deepseek-v4.1-flash-1017");

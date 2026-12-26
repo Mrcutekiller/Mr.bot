@@ -1,0 +1,14 @@
+{
+  "id": "opencut",
+  "name": "Opencut",
+  "version": "1.0.0",
+  "description": "Open-source CapCut alternative video editor for timeline editing, trimming, captions, and exports via OpenCut.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "opencut",
+    "capcut",
+    "timeline editing",
+    "video editor"
+  ],
+  "requiredCapabilities": []
+}

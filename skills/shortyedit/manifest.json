@@ -1,0 +1,15 @@
+{
+  "id": "shortyedit",
+  "name": "Shortyedit",
+  "version": "1.0.0",
+  "description": "Turn raw phone or PC photos into cinematic 9:16 and 16:9 videos (real estate tours, product reels, social clips) via ShortyEdit MCP.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "shortyedit",
+    "9:16",
+    "real estate",
+    "product reel",
+    "photos into"
+  ],
+  "requiredCapabilities": []
+}

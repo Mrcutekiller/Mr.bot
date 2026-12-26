@@ -1,0 +1,16 @@
+{
+  "id": "study-tutor",
+  "name": "Study Tutor",
+  "version": "1.0.0",
+  "description": "Solvely.ai and ThetaWise.ai style interactive AI Study Tutor with reactive personality, step-by-step whiteboard breakdowns, analogies, Socratic hints, flashcards, and voice-ready captions.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "study tutor",
+    "flashcard",
+    "socratic",
+    "analogies",
+    "solvely",
+    "whiteboard breakdown"
+  ],
+  "requiredCapabilities": []
+}

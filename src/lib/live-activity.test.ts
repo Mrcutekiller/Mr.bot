@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { activityStepLabel, formatProgressSize, liveActivityLabel, liveActivityPhrases, phraseAt, phraseHoldMs, turnNowPhrases } from "./live-activity";
+import { activityStepLabel, formatProgressSize, liveActivityLabel, liveActivityPhrases, phraseAt, phraseHoldMs, sidebarMessage, sidebarStatus, turnNowPhrases } from "./live-activity";
 import { friendlyNowPhrases } from "./friendly-activity";
 import type { Message } from "@/state/store";
 
@@ -179,5 +179,26 @@ describe("turnNowPhrases: what the status line says is happening now", () => {
     expect(formatProgressSize(1023)).toBeUndefined();
     expect(formatProgressSize(1024)).toBe("1 KB");
     expect(formatProgressSize(undefined)).toBeUndefined();
+  });
+});
+
+describe("desktop steps", () => {
+  it("names the app a desktop call is using, or the screen when it names none", () => {
+    expect(turnNowPhrases({ activity: "tool", target: "Chrome" })).toEqual({ phase: "live:tool:Chrome", phrases: ["Using Chrome"] });
+    expect(turnNowPhrases({ activity: "read", target: "the screen" })).toEqual({ phase: "live:read:the screen", phrases: ["Reading the screen"] });
+    expect(turnNowPhrases({ activity: "tool", tool: "mcp__moonlight__desktop_click" })).toBeNull();
+  });
+
+  it("keeps a desktop app's name in the sidebar and hides a file path", () => {
+    expect(sidebarStatus({ activity: "tool", target: "Chrome" })).toEqual({ activity: "tool", target: "Chrome" });
+    expect(sidebarStatus({ activity: "read", target: "the screen" })).toEqual({ activity: "read", target: "the screen" });
+    expect(sidebarStatus({ activity: "read", target: "notes.md" })).toEqual({ activity: "read" });
+    expect(sidebarStatus({ activity: "command", target: "scrape.py" })).toEqual({ activity: "command" });
+    const file = activity("Read", { step: { activity: "read", target: "C:\\work\\notes.md" } });
+    expect(sidebarMessage(file)?.tool?.step?.target).toBe("");
+    const app = activity("mcp__moonlight__desktop_snapshot", { step: { activity: "read", target: "Chrome" } });
+    expect(sidebarMessage(app)).toBe(app);
+    const desktop = activity("mcp__moonlight__desktop_click", { step: { activity: "tool", target: "Chrome" } });
+    expect(sidebarMessage(desktop)).toBe(desktop);
   });
 });

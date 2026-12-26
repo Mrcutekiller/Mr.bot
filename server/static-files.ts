@@ -16,13 +16,18 @@ const MIME: Record<string, string> = {
   ".woff2": "font/woff2",
   ".apk": "application/vnd.android.package-archive",
   ".exe": "application/octet-stream",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
 };
 
 /** Never framed (a hidden frame could act on a pair or sign-in page unseen), and no Referer. */
 const PAGE_HEADERS = { "content-security-policy": "frame-ancestors 'none'", "x-frame-options": "DENY", "referrer-policy": "no-referrer" } as const;
 
-/** Pages with an entry of their own: the app, and the desktop window's rail of places. */
-const PAGES: Record<string, string> = { "/": "/index.html", "/rail": "/rail.html" };
+/** Pages with an entry of their own: the app, the desktop window's rail of places, and the motion hero. */
+const PAGES: Record<string, string> = { "/": "/index.html", "/rail": "/rail.html", "/hero": "/landing/index.html" };
 
 /** Public by design: the same bundle anyone can download, with no secrets, and /pair must load before a session exists. */
 export function serveStatic(res: ServerResponse, path: string, staticDir: string | null): boolean {

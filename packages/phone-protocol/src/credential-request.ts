@@ -119,6 +119,12 @@ export const CREDENTIAL_TARGETS = {
     placeholder: "sk-…",
     helpUrl: "https://platform.deepseek.com/api_keys",
   },
+  pirouterApiKey: {
+    label: "Pirouter API key",
+    description: "Runs the free Pirouter models with your own key.",
+    placeholder: "sk-pi-…",
+    helpUrl: "https://app.pirouter.ai",
+  },
 } as const;
 
 export type CredentialTargetId = keyof typeof CREDENTIAL_TARGETS;
@@ -127,7 +133,7 @@ export type LoginCredentialTargetId = "onePasswordToken";
 export type ConfigCredentialTargetId = Exclude<CredentialTargetId, LoginCredentialTargetId>;
 /** AI provider keys: refused where Admin manages the models, and typed only in the computer's own app or a desktop paired to it, never on a phone. */
 export const PROVIDER_CREDENTIAL_TARGETS = [
-  "openaiApiKey", "anthropicApiKey", "openrouterApiKey", "mistralApiKey", "cerebrasApiKey", "groqApiKey", "greenferenceApiKey", "modelgoApiKey", "metaApiKey", "deepseekApiKey",
+  "openaiApiKey", "anthropicApiKey", "openrouterApiKey", "mistralApiKey", "cerebrasApiKey", "groqApiKey", "greenferenceApiKey", "modelgoApiKey", "metaApiKey", "deepseekApiKey", "pirouterApiKey",
 ] as const satisfies readonly ConfigCredentialTargetId[];
 export type DesktopCredentialSlot = ConfigCredentialTargetId;
 export type CredentialConfig = {
@@ -147,6 +153,7 @@ export type CredentialConfig = {
   modelgo?: { key?: string };
   meta?: { key?: string };
   deepseek?: { key?: string };
+  pirouter?: { key?: string };
   /** Not in the settings file: the server fills it from its login store. */
   onePassword?: { connected?: boolean };
 };
@@ -221,6 +228,8 @@ export function credentialConfigPatch(id: ConfigCredentialTargetId, value: strin
       return { meta: { key: value } };
     case "deepseekApiKey":
       return { deepseek: { key: value } };
+    case "pirouterApiKey":
+      return { pirouter: { key: value } };
   }
 }
 
@@ -264,6 +273,8 @@ export function credentialIsConfigured(config: CredentialConfig, id: CredentialT
       return Boolean(config.meta?.key);
     case "deepseekApiKey":
       return Boolean(config.deepseek?.key);
+    case "pirouterApiKey":
+      return Boolean(config.pirouter?.key);
   }
 }
 

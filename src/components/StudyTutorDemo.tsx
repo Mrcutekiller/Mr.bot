@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { api } from "@/state/api";
 import { AnimatedBotLogo, type BotMascotMood } from "./AnimatedBotLogo";
+import { LiveWhiteboard } from "./LiveWhiteboard";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { speaker } from "@/lib/tts";
 import { composeMessage, discardUnsentUpload, fileAttachmentFromFile, type FileAttachment } from "@/lib/composer-attachments";
@@ -272,6 +273,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
   const [demoPreviewMode, setDemoPreviewMode] = useState(false);
   const [turnSeed, setTurnSeed] = useState(0);
   const [drawCycle, setDrawCycle] = useState(0);
+  void drawCycle;
   const [localSpeaking, setLocalSpeaking] = useState(false);
   const speech = useSpeech();
   const stepTimersRef = useRef<number[]>([]);
@@ -312,6 +314,13 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
     const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [isAnswered, presetIndex]);
+
+  /* The board writes itself the moment the whiteboard opens, before anyone clicks: the lesson is already live, and the
+   * answer buttons only change what it says next. */
+  useEffect(() => {
+    revealStepsProgressively(preset.steps.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetIndex]);
 
   useEffect(() => {
     return () => {
@@ -511,6 +520,8 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
   const formatTimer = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   const options = isAm ? preset.optionsAm : preset.options;
+  const activeLessonSteps = tutorLesson?.steps ?? preset.steps;
+  const activeStep = visibleSteps > 0 ? activeLessonSteps[Math.min(activeLessonSteps.length - 1, visibleSteps - 1)] : undefined;
 
   return (
     <section id="study-tutor" className="mt-16 sm:mt-20">
@@ -717,7 +728,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
           <div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1F1F1F] p-3">
               <div className="flex items-center gap-3">
-                <AnimatedBotLogo size={46} speaking={speaking} mood={mascotMood} interactive />
+                <AnimatedBotLogo size={52} speaking={speaking} mood={mascotMood} teaching={speaking || asking || Boolean(tutorLesson)} interactive className="mrbot-tutor-mascot" />
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
                     <PencilRuler size={14} className="text-[#3ecf8e]" />
@@ -763,58 +774,47 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
                 </div>
               ) : (
                 <>
-                  {/* Animated SVG Whiteboard Sketch */}
-                  <div key={drawCycle} className="overflow-hidden rounded-lg border border-white/10 bg-black/40 p-2">
-                    <svg viewBox="0 0 640 120" className="h-[104px] w-full" role="img" aria-label="Live whiteboard diagram">
-                      {(() => {
-                        const activeSteps = tutorLesson ? tutorLesson.steps : preset.steps;
-                        const shown = activeSteps.slice(0, Math.max(1, visibleSteps));
-                        const count = shown.length;
-                        const boxW = Math.min(184, Math.floor((600 - (count - 1) * 28) / count));
-                        return shown.map((step, i) => {
-                          const x = 16 + i * (boxW + 28);
-                          const stroke = step.tone === "danger" ? "#fb7185" : step.tone === "success" ? "#3ecf8e" : "#38bdf8";
-                          const label = (isAm && "titleAm" in step && typeof step.titleAm === "string" ? step.titleAm : step.title).slice(0, 22);
-                          const sub = step.visual.slice(0, 26);
-                          return (
-                            <g key={`${step.badge}-${i}`}>
-                              <rect
-                                x={x}
-                                y={18}
-                                width={boxW}
-                                height={82}
-                                rx={10}
-                                fill="rgba(18, 21, 26, 0.9)"
-                                stroke={stroke}
-                                strokeWidth="2"
-                                className="mrbot-draw-stroke"
-                              />
-                              <text x={x + 10} y={38} fill={stroke} fontSize="10" fontWeight="700">
-                                {step.badge.slice(0, 18)}
-                              </text>
-                              <text x={x + 10} y={58} fill="#ffffff" fontSize="11" fontWeight="600">
-                                {label}
-                              </text>
-                              <text x={x + 10} y={78} fill="#a1a1aa" fontSize="10">
-                                {sub}
-                              </text>
-                              {i < count - 1 && (
-                                <path
-                                  d={`M ${x + boxW + 4} 59 L ${x + boxW + 24} 59 M ${x + boxW + 18} 53 L ${x + boxW + 24} 59 L ${x + boxW + 18} 65`}
-                                  fill="none"
-                                  stroke="#3ecf8e"
-                                  strokeWidth="2.2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  className="mrbot-draw-stroke"
-                                />
-                              )}
-                            </g>
-                          );
-                        });
-                      })()}
-                    </svg>
+                  {/* The board writes itself live: strokes draw and lines type out in teaching order. */}
+                  <div className="overflow-hidden rounded-lg border border-white/10 bg-black/40 p-2">
+                    <LiveWhiteboard
+                      lesson={{
+                        heading: isAm ? preset.subjectAm : preset.subject,
+                        steps: (tutorLesson ? tutorLesson.steps : preset.steps).map((step) => ({
+                          badge: step.badge,
+                          title: isAm && "titleAm" in step && typeof step.titleAm === "string" ? step.titleAm : step.title,
+                          visual: step.visual,
+                          tone: step.tone,
+                        })),
+                        question: tutorLesson
+                          ? tutorLesson.followUpQuestion
+                          : isAm ? preset.questionAm : preset.question,
+                      }}
+                    />
                   </div>
+
+                  {activeStep && (
+                    <div
+                      data-teaching-stage="true"
+                      className="relative overflow-hidden rounded-xl border border-[#3ecf8e]/25 bg-[radial-gradient(circle_at_70%_20%,rgba(62,207,142,0.18),transparent_42%),#101418] p-4 [perspective:900px]"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#3ecf8e]">
+                        <span>{isAm ? "የቀጥታ ማስተማሪያ ነጥብ" : "Live teaching stage"}</span>
+                        <span className="text-[#a1a1aa]">{activeStep.badge}</span>
+                      </div>
+                      <div className="mt-3 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+                        <div>
+                          <h4 className="text-[15px] font-semibold text-white">{isAm && "titleAm" in activeStep && typeof activeStep.titleAm === "string" ? activeStep.titleAm : activeStep.title}</h4>
+                          <p className="mt-1 text-[12px] leading-relaxed text-[#a1a1aa]">{isAm && "noteAm" in activeStep && typeof activeStep.noteAm === "string" ? activeStep.noteAm : activeStep.note}</p>
+                        </div>
+                        <div className="relative mx-auto h-[96px] w-[140px] [transform:rotateX(12deg)_rotateY(-16deg)] [transform-style:preserve-3d]" aria-label={`3D study object: ${activeStep.visual}`} role="img">
+                          <div className="absolute inset-2 translate-x-2 translate-y-2 rounded-2xl border border-sky-300/20 bg-sky-500/10 shadow-[14px_14px_0_rgba(56,189,248,0.12)]" />
+                          <div className="relative flex h-full items-center justify-center rounded-2xl border border-sky-300/50 bg-gradient-to-br from-sky-400/25 via-[#121a24] to-[#0b1016] px-3 text-center text-[12px] font-semibold text-white shadow-[0_16px_30px_rgba(0,0,0,0.38)]">
+                            <span>{activeStep.visual}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {tutorLesson ? (
                     <>
@@ -889,7 +889,7 @@ export function StudyTutorDemo({ lang = "en" }: { lang?: "en" | "am" }) {
 
           {/* Mascot + Waveform + Live Captions */}
           <div className="mt-4 flex items-center gap-4 rounded-xl border border-white/10 bg-[#12151a] p-3.5">
-            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} interactive />
+            <AnimatedBotLogo size={56} speaking={speaking} mood={mascotMood} teaching={speaking || asking || Boolean(tutorLesson)} interactive className="mrbot-tutor-mascot" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-[#3ecf8e]">Mr.bot Tutor</span>

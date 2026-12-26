@@ -2,7 +2,7 @@
 // other endpoints that speak the OpenAI chat-completions contract.
 import { titleCaseModelId, type ModelCatalog, type ProviderDriver } from "../contracts.ts";
 import { operatorEnvKey } from "../credential-env.ts";
-import { DEFAULT_FREEMODEL_API_URL } from "../free-llm.ts";
+import { DEFAULT_FREEMODEL_API_URL, DEFAULT_INFERWAY_API_URL, DEFAULT_SUBQ_API_URL } from "../free-llm.ts";
 import { isLoopback } from "../provider-key-check.ts";
 import { lmStudioV1Catalog } from "./local-inject.ts";
 import { isContextName, isOllama, pickedName, serveWithWindow } from "./ollama-context.ts";
@@ -34,8 +34,15 @@ export function onThisNetwork(url: string): boolean {
   return isLoopback(host) || host.endsWith(".local") || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /^f[cd][0-9a-f]{2}:/i.test(host);
 }
 const DEFAULT_MODELS: ModelCatalog = {
-  default: "meta-llama/llama-3.3-70b-instruct",
+  default: "qwen/qwen4-35b-a3b-uncensored",
   options: [
+    { id: "qwen/qwen4-35b-a3b-uncensored", label: "Qwen4 35B-A3B Uncensored (Inferway)", provider: "Recommended", custom: true },
+    { id: "inferway/qwen3.8-27b-uncensored", label: "Qwen3.8 27B Uncensored (Inferway)", provider: "Free daily", custom: true },
+    { id: "subq-savant-latest", label: "SubQ Savant Latest (SubQ)", provider: "Free plan", custom: true },
+    { id: "subq-snap-latest", label: "SubQ Snap Latest (SubQ)", provider: "Free plan", custom: true },
+    { id: "gpt-6.1-terra", label: "Mr.bot AI (FreeModel)", provider: "Free plan", custom: true },
+    { id: "gpt-6.1-sol", label: "GPT-6.1 Sol (FreeModel)", custom: true },
+    { id: "gpt-6-luna", label: "GPT-6 Luna (FreeModel)", custom: true },
     { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B (OpenRouter)", custom: true },
     { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)", custom: true },
   ],
@@ -164,10 +171,12 @@ function decodeConfig(raw: unknown): OpenAICompatConfig {
   const ownKey = typeof config.apiKeyEnv === "string" && OWN_KEY_ENVS.has(config.apiKeyEnv);
   if (config.catalog !== undefined && !CATALOGS.includes(config.catalog as never)) throw new Error("catalog must be \"openai\", \"lmstudio\" or \"ollama\"");
   if (config.replyWaitMinutes !== undefined && !isReplyWait(config.replyWaitMinutes)) throw new Error(`replyWaitMinutes must be a whole number from 1 to ${MAX_REPLY_WAIT_MINUTES}`);
+  const inferwayKey = process.env.INFERWAY_API_KEY?.trim();
+  const subqKey = process.env.SUBQ_API_KEY?.trim();
   const freemodelKey = process.env.FREEMODEL_API_KEY?.trim();
   const envUrl = ownKey
     ? undefined
-    : (process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL || process.env.FREEMODEL_API_URL || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : undefined));
+    : (process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL || (inferwayKey ? (process.env.INFERWAY_API_URL || DEFAULT_INFERWAY_API_URL) : undefined) || (subqKey ? (process.env.SUBQ_API_URL || DEFAULT_SUBQ_API_URL) : undefined) || process.env.FREEMODEL_API_URL || (freemodelKey ? DEFAULT_FREEMODEL_API_URL : undefined));
   return {
     ...(config.tools !== undefined ? { tools: config.tools as boolean } : {}),
     ...(config.managedModels ? { managedModels: config.managedModels as string[] } : {}),
@@ -215,7 +224,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       input.environment[config.apiKeyEnv] ??
       (ownKeyVariable ? undefined : input.environment[DEFAULT_KEY_ENV]) ??
       operatorEnvKey(config.apiKeyEnv) ??
-      (ownKeyVariable ? undefined : (operatorEnvKey(DEFAULT_KEY_ENV) || process.env.FREE_LLM_API_KEY?.trim() || process.env.FREEMODEL_API_KEY?.trim())) ??
+      (ownKeyVariable ? undefined : (operatorEnvKey(DEFAULT_KEY_ENV) || process.env.FREE_LLM_API_KEY?.trim() || process.env.INFERWAY_API_KEY?.trim() || process.env.SUBQ_API_KEY?.trim() || process.env.FREEMODEL_API_KEY?.trim())) ??
       "";
     // A server someone gave a fixed model list to is not asked what else it might be, unless it is on Ollama's own port.
     const ollamaCandidate = config.catalog === "ollama" || (config.catalog === undefined && (onOllamaPort(config.url) || (onThisNetwork(config.url) && !config.managedModels)));
@@ -370,6 +379,27 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         }
         const freeTools = await freeTier() ? freeToolModels(rows) : [];
         const ordered = freeToolsFirst(options, freeTools);
+        if (!ownKeyVariable) {
+          const pinnedFreeModels = [];
+          if (process.env.INFERWAY_API_KEY?.trim()) {
+            pinnedFreeModels.push(
+              { id: "qwen/qwen4-35b-a3b-uncensored", label: "Qwen4 35B-A3B Uncensored (Inferway)", provider: "Recommended", custom: true },
+              { id: "inferway/qwen3.8-27b-uncensored", label: "Qwen3.8 27B Uncensored (Inferway)", provider: "Free daily", custom: true },
+            );
+          }
+          if (process.env.SUBQ_API_KEY?.trim()) {
+            pinnedFreeModels.push(
+              { id: "subq-savant-latest", label: "SubQ Savant Latest (SubQ)", provider: "Free plan", custom: true },
+              { id: "subq-snap-latest", label: "SubQ Snap Latest (SubQ)", provider: "Free plan", custom: true },
+            );
+          }
+          if (process.env.FREEMODEL_API_KEY?.trim()) {
+            pinnedFreeModels.push({ id: "gpt-6.1-terra", label: "Mr.bot AI (FreeModel)", provider: "Free plan", custom: true });
+          }
+          for (const extra of pinnedFreeModels.reverse()) {
+            if (!ordered.some((m) => m.id === extra.id)) ordered.unshift(extra);
+          }
+        }
         if (config.model && !ordered.some((model) => model.id === config.model)) {
           ordered.unshift({ id: config.model, label: config.model, custom: true });
         }
@@ -410,15 +440,23 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       if (config.url === DEFAULT_FREEMODEL_API_URL) {
         pushFallback("https://api.freemodel.app/v1", apiKey);
       }
+      const inferwayEnvKey = process.env.INFERWAY_API_KEY?.trim();
+      if (inferwayEnvKey) {
+        pushFallback(process.env.INFERWAY_API_URL || DEFAULT_INFERWAY_API_URL, inferwayEnvKey, "qwen/qwen4-35b-a3b-uncensored");
+      }
+      const subqEnvKey = process.env.SUBQ_API_KEY?.trim();
+      if (subqEnvKey) {
+        pushFallback(process.env.SUBQ_API_URL || DEFAULT_SUBQ_API_URL, subqEnvKey, "subq-savant-latest");
+      }
       const freemodelEnvKey = process.env.FREEMODEL_API_KEY?.trim();
       if (freemodelEnvKey) {
         pushFallback(process.env.FREEMODEL_API_URL || DEFAULT_FREEMODEL_API_URL, freemodelEnvKey, "gpt-6.1-terra");
         pushFallback("https://api.freemodel.app/v1", freemodelEnvKey, "gpt-6.1-terra");
       }
       pushFallback(process.env.OPENAI_COMPAT_URL || process.env.FREE_LLM_API_URL, process.env.OPENAI_COMPAT_API_KEY || process.env.FREE_LLM_API_KEY);
-      pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "meta-llama/llama-3.3-70b-instruct:free");
+      pushFallback("https://openrouter.ai/api/v1", process.env.OPENROUTER_API_KEY || process.env.OMB_OPENROUTER_API_KEY, "openrouter/free");
       pushFallback("https://api.groq.com/openai/v1", process.env.GROQ_API_KEY || process.env.OMB_GROQ_API_KEY, "llama-3.3-70b-versatile");
-      pushFallback("https://generativelanguage.googleapis.com/v1beta/openai", process.env.GEMINI_API_KEY || process.env.OMB_GEMINI_API_KEY, "gemini-2.5-flash");
+      pushFallback("https://generativelanguage.googleapis.com/v1beta/openai", process.env.GEMINI_API_KEY || process.env.OMB_GEMINI_API_KEY || process.env.OMB_GEMINI_CHAT_API_KEY, "gemini-2.5-flash");
     }
 
     const runtime = createOpenAIChatRuntime({

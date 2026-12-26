@@ -35,6 +35,12 @@ describe("describeTool", () => {
     expect(describeTool("mcp__agents__delegate_bot")).toEqual({ app: "Team", label: "Delegate bot" });
   });
 
+  it("files the desktop tool's calls under MOONLIGHT, by the action alone", () => {
+    expect(describeTool("mcp__moonlight__desktop_click")).toEqual({ app: "MOONLIGHT", label: "Click" });
+    expect(describeTool("mcp__moonlight__desktop_snapshot")).toEqual({ app: "MOONLIGHT", label: "Snapshot" });
+    expect(describedTool("mcp__moonlight__desktop_type").appKey).toBeUndefined();
+  });
+
   it("files the X research tools under X, not Team", () => {
     expect(describeTool("mcp__agents__x_search")).toEqual({ app: "X", label: "Searched X" });
     expect(describeTool("mcp__agents__x_user_posts")).toEqual({ app: "X", label: "Read X posts" });

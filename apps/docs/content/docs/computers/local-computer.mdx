@@ -30,3 +30,16 @@ Ubuntu 24.04 GNOME host control is temporarily disabled while the real-seat inpu
 - Choose **This computer** for each bot that should receive the capability.
 - A bot on **Ask for approval** asks before each computer action; at **Full access**, the default, they run without a card.
 - Missing permissions, unexpected binaries, unsupported desktop sessions, and failed health checks fail closed.
+
+## Optional Agent Desktop tools
+
+For an accessibility-tree-based alternative, install Agent Desktop on the computer running MausBot:
+
+```sh
+npm install -g agent-desktop
+agent-desktop status
+```
+
+In **Settings → Apps → MCP servers**, add a command server named `agent-desktop` with command `agent-desktop` and argument `mcp`, then test it and enable it only for bots you want to use it. Restart MausBot after installing if the command is not found. The MCP connection is optional; the bundled local-computer driver remains available and is the one shown in the Screen panel.
+
+Agent Desktop can read accessible app content and operate desktop controls. Its MCP server is a command you trust with the host's desktop, so only connect it to bots you trust and use their MCP permissions and approval level deliberately. Screenshots, accessibility snapshots and clipboard content can contain private information. This command runs where MausBot's server runs: on My Cloud it does not control your personal PC.

@@ -9,6 +9,7 @@ import { LIMIT_IDLE_POLL_MS, LIMIT_POLL_MS, limitReadDue } from "./limit-poll.ts
 import { codexHasCreditRoom } from "./codex-credits.ts";
 import { claudeHasExtraUsageRoom, loadPlanUsage, type PlanAccount, type PlanProviderRow, type PlanUsageReport, type PlanWindow } from "./plan-usage.ts";
 import type { RuntimeEvent } from "../shared/runtime-events.ts";
+import { antigravityQuotaFamily } from "./drivers/antigravity-turn-outcome.ts";
 import { OPENCODE_GO_MODEL_PREFIX, typedOpenCodeModel } from "../shared/opencode-model-id.ts";
 
 export { LIMIT_POLL_MS };
@@ -171,6 +172,16 @@ export class LimitResetClock {
 
   limit(engine: string): EngineLimit | undefined {
     return this.report().engines.find((candidate) => candidate.engine === engine);
+  }
+
+  /** Fresh reported allowance for a selected model, when its provider has a matching usage meter. */
+  remainingQuota(engine: string, model: string): number | undefined {
+    const usage = this.reading(engine);
+    const readAt = this.readAt.get(engine);
+    if (!usage || readAt === undefined || this.now() - readAt > LIMIT_IDLE_POLL_MS || usage.checkedAt !== undefined || usage.usedPercent === null || !Number.isFinite(usage.usedPercent)) return undefined;
+    if (usage.driver === "opencode" && !(typedOpenCodeModel(model) ?? model).startsWith(OPENCODE_GO_MODEL_PREFIX)) return undefined;
+    if (usage.meter === "Gemini" && antigravityQuotaFamily(model) !== "gemini") return undefined;
+    return 100 - usage.usedPercent;
   }
 
   report(): EngineLimitsReport {

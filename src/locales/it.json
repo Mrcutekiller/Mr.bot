@@ -11031,6 +11031,7 @@
   "settings.page.data": "Dati",
   "settings.page.devices": "Dispositivi",
   "devicesPage.addGroup.phone": "Aggiungi un telefono",
+  "devicesPage.connectQr": "Connetti con codice QR",
   "devicesPage.group.phonesTablets": "Telefoni e tablet",
   "settings.page.desktops": "Desktop e browser",
   "settings.page.overview": "Panoramica",
@@ -11866,5 +11867,7 @@
   "server.github.card.description": "Connetti GitHub perché {bot} possa inviare il suo lavoro ai tuoi repository.",
   "server.github.card.connectInApps": "Connetti GitHub da questa scheda nell'app sul tuo computer, oppure in App.",
   "githubSignIn.title": "Accesso a GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

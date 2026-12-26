@@ -1,0 +1,16 @@
+{
+  "id": "excalidraw",
+  "name": "Excalidraw",
+  "version": "1.0.0",
+  "description": "Create interactive hand-drawn whiteboards, system architecture diagrams, flowcharts, and visual study sketches inspired by Excalidraw (https://github.com/excalidraw/excalidraw). Use when the user asks for diagrams, whiteboards, wireframes, or visual explanations.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "excalidraw",
+    "whiteboard",
+    "flowchart",
+    "wireframe",
+    "hand-drawn",
+    "architecture diagram"
+  ],
+  "requiredCapabilities": []
+}

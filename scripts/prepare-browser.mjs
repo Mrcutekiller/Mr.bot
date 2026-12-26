@@ -165,6 +165,19 @@ export async function stageBrowserTarget(root, target, { cacheDirectory = proces
   const scratch = mkdtempSync(join(parent, `.prepare-${target}-`));
   const stage = join(scratch, "bundle");
   const destination = join(parent, target);
+  // A bundle that already passes every pinned check is reused rather than torn down and rebuilt. Replacing the tree
+  // needs the directory itself to be renameable, which a desktop folder held open by a sync client is not, and the
+  // rebuild would fail on that rename after downloading the same archive again.
+  if (existsSync(destination)) {
+    try {
+      verifyBrowserBundle(destination, target);
+      rmSync(scratch, { recursive: true, force: true });
+      console.log(`Browser already ready: reusing ${target}`);
+      return destination;
+    } catch {
+      // Not the pinned release, or damaged: fall through and stage a fresh one.
+    }
+  }
   try {
     const [engine, chrome] = await Promise.all([releaseBytes(spec.engine, cacheDirectory), releaseBytes(spec.chrome, cacheDirectory)]);
     mkdirSync(join(stage, "chrome"), { recursive: true });

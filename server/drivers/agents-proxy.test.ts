@@ -680,6 +680,8 @@ describe("agents-proxy MCP surface", () => {
       "extract",
       "what_changed",
       "generate_video",
+      "inspect_video_reference",
+      "create_product_promo",
       "edit_video",
       "buffer_list_channels",
       "buffer_post",

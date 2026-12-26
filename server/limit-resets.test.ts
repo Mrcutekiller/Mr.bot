@@ -55,6 +55,28 @@ describe("a Claude account's usage", () => {
     expect(instance.report().engines.map((limit) => [limit.engine, limit.usedPercent])).toEqual([["claude", 38], ["codex", 20]]);
   });
 
+  it("reports fresh remaining quota only for models covered by the provider meter", () => {
+    const accounts = planAccountsFromInstances({
+      claude: { driver: "claudeAgent" },
+      antigravity: { driver: "antigravityAgent" },
+      opencode: { driver: "opencodeGo" },
+    });
+    let now = NOW;
+    const instance = new LimitResetClock({ accounts: () => accounts, now: () => now });
+    instance.noteUsage(report(
+      claude([38, NOW + 2 * HOUR], [12, NOW + 50 * HOUR]),
+      antigravity([25, NOW + 2 * HOUR], [10, NOW + 50 * HOUR]),
+      row("opencode", "opencode", parseOpenCodeUsage({ usage: { rolling: { percent: 45, resetsAt: iso(NOW + HOUR) } } })),
+    ));
+    expect(instance.remainingQuota("claude", "claude-opus-5-5")).toBe(62);
+    expect(instance.remainingQuota("antigravity", "gemini-3-pro")).toBe(75);
+    expect(instance.remainingQuota("antigravity", "claude-sonnet-5")).toBeUndefined();
+    expect(instance.remainingQuota("opencode", "opencode/big-pickle")).toBeUndefined();
+    expect(instance.remainingQuota("opencode", "opencode-go/kimi-k2")).toBe(55);
+    now += 60 * 60_000 + 1;
+    expect(instance.remainingQuota("claude", "claude-opus-5-5")).toBeUndefined();
+  });
+
   it("stops a full reading from holding it once its config sets usageMeter to false, and keeps a refusal's hold", () => {
     const account = { id: "claude", name: "Claude", driver: "claude" as const, environment: {} };
     let accounts: Array<typeof account & { noUsage?: true }> = [account];

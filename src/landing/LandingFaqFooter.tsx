@@ -11,8 +11,8 @@ const FAQ_ITEMS = [
   {
     q: "Can I use Mr.bot without a Windows PC?",
     amQ: "ያለ ኮምፒውተር በስልክ ብቻ መጠቀም እችላለሁ?",
-    a: "Yes. Install the Android APK or open Mr.bot directly in any mobile or desktop browser. Your 24/7 cloud workspace keeps running even when your device is offline.",
-    amA: "አዎ። የአንድሮይድ APK መተግበሪያውን በመጫን ወይም በስልክ ብራውዘር በመክፈት ሙሉ አገልግሎቱን ማግኘት ይችላሉ።",
+    a: "Yes. Install the Android APK or open Mr.bot in any browser, then sign in with the same email as your PC and your PC workspace opens on that device. No account yet? Create one in the Windows app first.",
+    amA: "አዎ። የአንድሮይድ APK መተግበሪያውን በመጫን ወይም በስልክ ብራውዘር በመክፈት፣ ከኮምፒውተርዎ ጋር ተመሳሳይ ኢሜይል በመጠቀም ይግቡ — የእርስዎ የኮምፒውተር ሥራ ቦታ በእርስዎ መሣሪያ ላይ ይከፍታል። መለያ የሌለ በመጀመሪያ በክፍል ሶፍትዌሩ ይመዝገቡ።",
   },
   {
     q: "How fast is CBE Birr receipt verification?",
@@ -29,7 +29,7 @@ const FAQ_ITEMS = [
   {
     q: "Can I start for free before upgrading?",
     amQ: "ሳልከፍል በነፃ መሞከር እችላለሁ?",
-    a: "Yes. The Starter plan is free with no credit card required so you can test chat, study tools, and downloads first.",
+    a: "Yes. The Free plan is free with no credit card required so you can test chat, study tools, and downloads first.",
     amA: "አዎ። ምንም ካርድ ሳያስገቡ በነፃው ዕቅድ መጀመር እና መሞከር ይችላሉ።",
   },
   {

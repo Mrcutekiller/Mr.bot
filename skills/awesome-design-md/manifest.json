@@ -1,0 +1,17 @@
+{
+  "id": "awesome-design-md",
+  "name": "Awesome Design Md",
+  "version": "1.0.0",
+  "description": "Apply curated DESIGN.md design systems, typography scales, color tokens, spacing, and layout craft from VoltAgent/awesome-design-md (https://github.com/VoltAgent/awesome-design-md). Use before designing or building any website, landing page, or app UI.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "design system",
+    "design systems",
+    "typography",
+    "color tokens",
+    "layout craft",
+    "awesome-design-md",
+    "design.md"
+  ],
+  "requiredCapabilities": []
+}

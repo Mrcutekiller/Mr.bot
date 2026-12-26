@@ -5609,6 +5609,7 @@
   "storageNotice.open": "Ayarlar'da Depolama'yı aç",
   "settings.page.devices": "Cihazlar",
   "devicesPage.addGroup.phone": "Telefon ekle",
+  "devicesPage.connectQr": "QR koduyla bağlan",
   "devicesPage.group.phonesTablets": "Telefonlar ve tabletler",
   "devicesPage.add": "Cihaz ekle",
   "devicesPage.mapLabel": "Cihazlarınız ve nasıl bağlandıkları",
@@ -6209,5 +6210,7 @@
   "server.github.card.description": "{bot} işini depolarınıza gönderebilsin diye GitHub'ı bağlayın.",
   "server.github.card.connectInApps": "GitHub'ı bilgisayarınızdaki uygulamada bu karttan ya da Uygulamalar'dan bağlayın.",
   "githubSignIn.title": "GitHub oturumu",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

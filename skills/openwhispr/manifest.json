@@ -1,0 +1,15 @@
+{
+  "id": "openwhispr",
+  "name": "Openwhispr",
+  "version": "1.0.0",
+  "description": "Voice-to-text dictation with local Whisper/Parakeet or cloud BYOK models via OpenWhispr.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "openwhispr",
+    "voice-to-text",
+    "dictation",
+    "whisper",
+    "parakeet"
+  ],
+  "requiredCapabilities": []
+}

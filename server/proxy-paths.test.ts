@@ -58,3 +58,13 @@ describe("harness MCP proxy runtime path", () => {
     expect(entryPoints).not.toMatch(/["']browser-proxy\.ts["']/);
   });
 });
+
+describe("moonlight proxy runtime path", () => {
+  it("ships the gated desktop bridge", () => {
+    expect(SPAWNED_PROXIES.moonlight).toBe(join(SERVER_ROOT, "moonlight-proxy.ts"));
+    expect(existsSync(SPAWNED_PROXIES.moonlight)).toBe(true);
+    const script = readFileSync(join(SERVER_ROOT, "../scripts/bundle-server.mjs"), "utf8");
+    const entryPoints = script.match(/const ENTRY_POINTS = \[([\s\S]*?)\];/)?.[1];
+    expect(entryPoints).toMatch(/["']moonlight-proxy\.ts["']/);
+  });
+});

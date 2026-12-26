@@ -19,7 +19,7 @@ const BY_PHASE: Array<[readonly string[], LocaleKey[]]> = [
 ];
 
 /** Servers of the app's own tools: their work reads as what it does, never as "Working in …". */
-const OWN_SERVERS = new Set(["ogb", "agents", "omb", "openmausbot", "computer", "browser", "harness"]);
+const OWN_SERVERS = new Set(["ogb", "agents", "omb", "openmausbot", "computer", "browser", "harness", "moonlight"]);
 
 /** The outside service a tool call works in, by its MCP server or a connected-app tool's name, as a person names it. */
 export function toolService(name: string | undefined): string | null {
@@ -48,6 +48,7 @@ export function friendlyNowPhrases(status: LiveStatus | null, message?: Message)
   if (service) return { phase: `friendly:service:${service}`, phrases: [t("chat.friendly.service", { service })] };
   if (!now) return phrases("generic", GENERIC);
   if (now.phase.startsWith("live:read:")) return phrases("digging", ["chat.friendly.digging"]);
+  if (now.phase.startsWith("live:tool:")) return phrases("clicking", ["chat.friendly.clicking"]);
   if (now.phase.startsWith("live:")) return phrases("code", ["chat.friendly.code"]);
   const match = BY_PHASE.find(([phases]) => phases.includes(now.phase));
   return match ? phrases(match[1][0]!, match[1]) : phrases("generic", GENERIC);

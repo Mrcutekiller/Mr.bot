@@ -6,6 +6,7 @@ import { writeFileAtomic } from "../atomic.ts";
 import type { AppConfig } from "../config.ts";
 import { launcherOf } from "../cloud-connections.ts";
 import { customMcpServers } from "../config.ts";
+import { MOONLIGHT_MCP_NAME, moonlightServer } from "../moonlight.ts";
 import type { McpServerSpec, StdioMcpSpec } from "../contracts.ts";
 import { addBotMcpServer, claimBotMcpServers, keepForBot, withoutBotMcpServers, type BotKept, type BotMcpServerAdd } from "../mcp-bot-servers.ts";
 import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
@@ -105,7 +106,14 @@ function withRestarts(servers: Record<string, McpServerSpec>, restarts: Readonly
 }
 
 export function createMcpServersHost(deps: McpServersHostDeps) {
-  const configured = (bot: Bot): Record<string, McpServerSpec> => deps.policy(customMcpServers(deps.cfg(), bot.mcpServers, bot.id));
+  /* MOONLIGHT: when the person switched it on, every bot gets the desktop tool, unless it already names one of its own
+     under the same name. */
+  const withMoonlight = (servers: Record<string, McpServerSpec>): Record<string, McpServerSpec> => {
+    const moonlight = moonlightServer(deps.cfg().features);
+    if (!moonlight || servers[MOONLIGHT_MCP_NAME]) return servers;
+    return { ...servers, [MOONLIGHT_MCP_NAME]: { command: moonlight.command, args: moonlight.args, env: moonlight.env } };
+  };
+  const configured = (bot: Bot): Record<string, McpServerSpec> => withMoonlight(deps.policy(customMcpServers(deps.cfg(), bot.mcpServers, bot.id)));
   /** The bot's servers with their Vault keys read, and those whose key it can't have now, with why. */
   const keyed = (bot: Bot): { servers: Record<string, McpServerSpec>; off: McpServerOff[] } => {
     const servers: Record<string, McpServerSpec> = {}, off: McpServerOff[] = [];

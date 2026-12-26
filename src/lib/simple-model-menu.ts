@@ -66,6 +66,8 @@ export interface MenuCurrent {
 export interface SimpleMenu {
   current: MenuCurrent | null;
   follow: boolean;
+  recommended: { instance: InstanceInfo; option: ModelChoice; label: string } | null;
+  recommendedModels: Array<{ instance: InstanceInfo; option: ModelChoice; label: string; tag: string }>;
   groups: MenuGroup[];
   search: boolean;
   query: string;
@@ -170,6 +172,24 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   const { subscription, api, custom } = splitEngineRail(listed);
   const ordered = [...subscription, ...api, ...custom];
   const current = ordered.find((instance) => instance.instanceId === selection.instanceId);
+  const compatInstance = api.find((instance) =>
+    instance.driverKind === "openai-compat" && !instance.policy && !needsCli(instance) && (models.get(instance.instanceId)?.all.length ?? 0) > 0);
+  const compatOptions = compatInstance ? models.get(compatInstance.instanceId)!.all : [];
+  const compatOption = compatInstance
+    ? (compatOptions.find((option) => option.id === "qwen/qwen4-35b-a3b-uncensored" || option.id === "gpt-6.1-terra" || option.provider === "Recommended")
+      ?? compatOptions[0])
+    : undefined;
+  const recommended = !query && compatInstance && compatOption
+    ? { instance: compatInstance, option: compatOption, label: modelOptionLabel(compatOption) }
+    : null;
+  const recommendedModels = !query && compatInstance
+    ? compatOptions.slice(0, 4).map((option, idx) => ({
+        instance: compatInstance,
+        option,
+        label: modelOptionLabel(option),
+        tag: idx === 0 || option.provider === "Recommended" ? "Recommended" : (option.provider || "Available"),
+      }))
+    : [];
 
   function groupBody(instance: InstanceInfo, provider: string): MenuGroupBody | null {
     if (instance.policy) return query ? null : { kind: "policy", organization: instance.policy.organizationName, ...(instance.policy.team ? { team: true } : {}) };
@@ -225,6 +245,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   return {
     current: query ? null : currentRow(input),
     follow: !query && bot.follows === false,
+    recommended,
+    recommendedModels,
     groups,
     search,
     query,

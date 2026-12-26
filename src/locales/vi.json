@@ -5609,6 +5609,7 @@
   "storageNotice.open": "Mở Dung lượng lưu trữ trong Cài đặt",
   "settings.page.devices": "Thiết bị",
   "devicesPage.addGroup.phone": "Thêm điện thoại",
+  "devicesPage.connectQr": "Kết nối bằng mã QR",
   "devicesPage.group.phonesTablets": "Điện thoại và máy tính bảng",
   "devicesPage.add": "Thêm thiết bị",
   "devicesPage.mapLabel": "Các thiết bị của bạn và cách chúng kết nối",
@@ -6209,5 +6210,7 @@
   "server.github.card.description": "Kết nối GitHub để {bot} có thể đẩy công việc lên kho mã của bạn.",
   "server.github.card.connectInApps": "Kết nối GitHub từ thẻ này trong ứng dụng trên máy tính, hoặc trong Ứng dụng.",
   "githubSignIn.title": "Đăng nhập GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

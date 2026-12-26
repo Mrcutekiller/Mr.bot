@@ -6872,6 +6872,7 @@
   "storageNotice.open": "Открыть «Хранилище» в настройках",
   "settings.page.devices": "Устройства",
   "devicesPage.addGroup.phone": "Добавить телефон",
+  "devicesPage.connectQr": "Подключить с помощью QR-кода",
   "devicesPage.group.phonesTablets": "Телефоны и планшеты",
   "devicesPage.add": "Добавить устройство",
   "devicesPage.mapLabel": "Ваши устройства и их подключения",
@@ -7464,5 +7465,7 @@
   "server.github.card.description": "Подключите GitHub, чтобы {bot} мог отправлять работу в ваши репозитории.",
   "server.github.card.connectInApps": "Подключите GitHub через эту карточку в приложении на компьютере или в разделе «Приложения».",
   "githubSignIn.title": "Вход в GitHub",
-  "githubSignIn.tokenPlaceholder": "github_pat_…"
+  "githubSignIn.tokenPlaceholder": "github_pat_…",
+  "keys.pirouter.label": "Pirouter API key",
+  "keys.purpose.pirouter": "Pirouter free models"
 }

@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mr.bot</title>
+  <style>
+    :root {
+      --bg: #e9e9ec;
+      --ink: #0b0b0c;
+      --muted: #8a8a8f;
+      --soft: #f1f1f3;
+      --line: #e3e3e6;
+      --black: #0a0a0a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow: hidden;
+      letter-spacing: -0.01em;
+    }
+    #stage { position: relative; width: 100%; height: 100%; }
+    .screen { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg); }
+    .screen.active { display: flex; }
+    .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    .btn {
+      display: flex; align-items: center; justify-content: center;
+      height: 54px; border-radius: 999px; font-size: 16px; font-weight: 600;
+      width: 100%; transition: transform .08s ease, opacity .15s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn[disabled] { opacity: .55; }
+    .btn-dark { background: var(--black); color: #fff; }
+    .btn-soft { background: #dcdce0; color: var(--ink); }
+    .linkbtn {
+      display: block; width: 100%; text-align: center; font-size: 14px;
+      font-weight: 500; color: #6a6a70; padding: 14px 0 4px;
+    }
+    .linkbtn b { color: var(--ink); font-weight: 600; }
+    .linkbtn[hidden] { display: none; }
+    ::-webkit-scrollbar { width: 0; height: 0; }
+    .round-btn {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(10,10,10,.07);
+      display: flex; align-items: center; justify-content: center; font-size: 19px; flex: none;
+    }
+    .round-btn:active { background: rgba(10,10,10,.13); }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--soft);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    /* ---------- welcome ---------- */
+    #s-welcome { align-items: center; justify-content: center; overflow: hidden; }
+    .blob-layer { position: absolute; inset: 0; pointer-events: none; }
+    .blob { position: absolute; opacity: .96; animation: float 7s ease-in-out infinite; }
+    .b1 { top: 7%;  left: 9%;  animation-delay: 0s; }
+    .b2 { top: 17%; right: 10%; animation-delay: 1.2s; }
+    .b3 { bottom: 12%; left: 6%; animation-delay: 2.1s; }
+    .b4 { bottom: 17%; right: 9%; animation-delay: .6s; }
+    .b5 { bottom: 4%;  left: 38%; animation-delay: 1.7s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+    .welcome-center { position: relative; z-index: 2; width: 100%; padding: 0 34px; text-align: center; }
+    .brand { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; }
+    .tag { margin-top: 14px; font-size: 17px; line-height: 1.45; color: #77777d; font-weight: 500; }
+    .auth-btns { margin-top: 44px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ---------- auth screens ---------- */
+    .auth-top { padding: 14px 16px 0; }
+    .auth-body { flex: 1; overflow-y: auto; padding: 18px 24px 34px; display: flex; flex-direction: column; }
+    .headline { font-size: 44px; line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; text-align: center; }
+    .sub { margin-top: 14px; font-size: 15px; line-height: 1.5; color: #77777d; text-align: center; }
+    .sub b { color: var(--ink); font-weight: 600; }
+    .fields { margin-top: 30px; display: flex; flex-direction: column; gap: 6px; }
+    .lbl { font-size: 12px; font-weight: 600; color: #6a6a70; margin: 12px 0 6px 6px; }
+    .lbl .opt { font-weight: 400; color: #a0a0a5; }
+    .field {
+      width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      padding: 15px 16px; font-size: 15px; font-family: inherit; outline: none; color: var(--ink);
+    }
+    .field:focus { border-color: #b9b9be; }
+    .field::placeholder { color: #b0b0b6; }
+    .err {
+      margin-top: 14px; background: #fdecec; color: #b3261e; border-radius: 14px;
+      padding: 12px 14px; font-size: 13.5px; line-height: 1.45;
+    }
+    .cta { margin-top: 22px; }
+    .switch { margin-top: 18px; text-align: center; font-size: 14.5px; color: #77777d; }
+    .switch a { color: var(--ink); font-weight: 600; }
+    .center { text-align: center; align-items: center; justify-content: center; }
+    .nopc-art { margin-bottom: 8px; }
+    .or {
+      margin-top: 20px; display: flex; align-items: center; gap: 12px;
+      color: #a0a0a5; font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+    }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    /* ---------- QR scanner ---------- */
+    .scanner {
+      position: fixed; inset: 0; z-index: 60; background: #0a0a0a; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 28px 24px; text-align: center;
+    }
+    .scanner[hidden] { display: none; }
+    .scan-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+    .scan-view {
+      position: relative; width: min(76vw, 292px); aspect-ratio: 1;
+      border-radius: 24px; overflow: hidden; background: #17171a;
+    }
+    .scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scan-view.off video { display: none; }
+    .scan-frame { position: absolute; inset: 18px; border: 3px solid rgba(255,255,255,.92); border-radius: 18px; pointer-events: none; }
+    .scan-view.off .scan-frame { display: none; }
+    .scan-hint { font-size: 14px; line-height: 1.5; color: #a0a0a5; max-width: 300px; }
+    .scan-hint b { color: #fff; font-weight: 600; }
+    .scan-hint.bad { color: #ff9f9a; }
+    .scan-manual { display: flex; gap: 8px; width: min(76vw, 292px); }
+    .scan-manual .field { flex: 1; min-width: 0; background: #17171a; border-color: #2c2c31; color: #fff; text-align: center; }
+    .scan-manual .field::placeholder { color: #6a6a70; }
+    .scan-manual .btn { width: auto; flex: none; padding: 0 22px; height: 50px; background: #fff; color: #0a0a0a; }
+
+    /* ---------- home / bots ---------- */
+    #s-home { background: #fff; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 6px; }
+    .top-actions { display: flex; gap: 10px; }
+    .avatar-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(140deg, #ffd8a8, #ff8fab);
+      border: 2px solid #f0f0f2; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 700; color: #7a3b12;
+    }
+    .featured { display: flex; gap: 10px; padding: 14px 12px 10px; }
+    .feat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; border-radius: 18px; }
+    .feat:active { background: #f7f7f8; }
+    .feat .art-wrap { position: relative; }
+    .feat .star {
+      position: absolute; right: -4px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%;
+      background: #ff9f0a; border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #fff;
+    }
+    .feat .nm { font-size: 13px; font-weight: 500; color: #4a4a50; text-align: center; }
+    .sec-label { padding: 12px 18px 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .bot-row { display: flex; align-items: center; gap: 13px; padding: 12px 16px; }
+    .bot-row:active { background: #f7f7f8; }
+    .bot-row .txt { flex: 1; min-width: 0; }
+    .bot-row .nm { font-size: 15.5px; font-weight: 600; }
+    .bot-row .pv { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .bot-row .tm { font-size: 12px; color: #a5a5aa; flex: none; align-self: flex-start; margin-top: 3px; }
+    .fab {
+      position: absolute; right: 16px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%;
+      background: var(--black); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,.28); z-index: 5;
+    }
+    .fab:active { transform: scale(.95); }
+
+    /* ---------- chat ---------- */
+    #s-chat { background: #fff; }
+    .chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #f0f0f2; }
+    .name-pill {
+      flex: 1; display: flex; align-items: center; gap: 9px; background: var(--soft);
+      border-radius: 999px; padding: 5px 16px 5px 5px; font-weight: 600; font-size: 15.5px; min-width: 0;
+    }
+    .name-pill .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msgs { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+    .day { align-self: center; color: #a5a5aa; font-size: 13px; margin: 4px 0 8px; }
+    .bub { max-width: 82%; padding: 12px 16px; border-radius: 20px; font-size: 15px; line-height: 1.42; }
+    .bub.me { align-self: flex-end; background: var(--black); color: #fff; border-bottom-right-radius: 7px; }
+    .bub.bot { align-self: flex-start; background: var(--soft); color: var(--ink); border-bottom-left-radius: 7px; }
+    .doc {
+      align-self: flex-start; display: flex; align-items: center; gap: 11px; background: var(--soft);
+      border-radius: 16px; padding: 12px 16px; max-width: 82%;
+    }
+    .doc .dic { width: 30px; height: 36px; border-radius: 5px; background: #f7b32b; flex: none;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px;
+      font-size: 11px; font-weight: 700; color: #fff; }
+    .doc .dttl { font-size: 14.5px; font-weight: 600; }
+    .doc .durl { font-size: 13px; color: var(--muted); }
+    .composer { display: flex; align-items: center; gap: 10px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+    .composer .pill {
+      flex: 1; height: 50px; background: var(--soft); border-radius: 999px; border: none;
+      padding: 0 20px; font-size: 15px; font-family: inherit; outline: none; color: var(--ink);
+    }
+    .composer .pill::placeholder { color: #9a9aa0; }
+    .composer .rnd {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--soft); flex: none;
+      display: flex; align-items: center; justify-content: center; font-size: 21px; color: #3a3a40;
+    }
+    .composer .rnd.recording { background: #ffe5e5; animation: mic-pulse 1.1s ease-in-out infinite; }
+    @keyframes mic-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,59,48,.32); } 50% { box-shadow: 0 0 0 9px rgba(255,59,48,0); } }
+
+    /* ---------- plugins ---------- */
+    #s-plugins { background: var(--bg); }
+    .pl-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px; }
+    .pl-sheet { flex: 1; background: #fff; border-radius: 30px 30px 0 0; overflow-y: auto; padding: 18px 18px 30px; }
+    .pl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .pl-head h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+    .search-row { display: flex; gap: 10px; align-items: center; }
+    .search-row input {
+      flex: 1; height: 50px; background: var(--soft); border: none; border-radius: 999px;
+      padding: 0 20px; font-size: 15px; font-family: inherit; outline: none;
+    }
+    .pl-sec { display: flex; justify-content: space-between; align-items: center; margin: 22px 4px 6px; }
+    .pl-sec .t { font-size: 15px; font-weight: 600; }
+    .pl-sec .v { font-size: 14px; color: var(--muted); }
+    .pl-row { display: flex; align-items: center; gap: 13px; padding: 13px 4px; }
+    .pl-ic {
+      width: 44px; height: 44px; border-radius: 12px; flex: none; display: flex;
+      align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff;
+    }
+    .pl-row .txt { flex: 1; min-width: 0; }
+    .pl-row .nm { font-size: 16px; font-weight: 600; }
+    .pl-row .ds { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .chip {
+      flex: none; padding: 9px 17px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      background: var(--soft); color: #3a3a40;
+    }
+    .chip.on { background: #e6f8ee; color: #10a55a; }
+
+    /* ---------- create bot ---------- */
+    #s-create { background: var(--bg); }
+    .cr-card {
+      flex: 1; margin: 8px; background: #f5f5f7; border-radius: 30px; overflow-y: auto;
+      padding: 18px 18px 26px; display: flex; flex-direction: column;
+    }
+    .cr-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+    .cr-head h2 { font-size: 20px; font-weight: 700; }
+    .cr-preview { display: flex; justify-content: center; padding: 20px 0 8px; }
+    .name-input {
+      width: 100%; background: #ececef; border: none; border-radius: 16px; padding: 16px;
+      font-size: 17px; font-weight: 600; text-align: center; font-family: inherit; outline: none; color: var(--ink);
+    }
+    .shape-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+    .shape-opt {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 16px; padding: 6px;
+    }
+    .shape-opt.sel { background: #fff; box-shadow: 0 0 0 1px #d9d9de; }
+    .colors { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
+    .dot { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); }
+    .dot.sel { box-shadow: 0 0 0 3px #f5f5f7, 0 0 0 4.5px #b9b9c0; }
+    .cr-create { margin-top: auto; padding-top: 26px; }
+
+    /* ---------- sheet + toast ---------- */
+    #sheet-back {
+      position: absolute; inset: 0; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none;
+      transition: opacity .2s ease; z-index: 20;
+    }
+    #sheet-back.open { opacity: 1; pointer-events: auto; }
+    #sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: #fff;
+      border-radius: 28px 28px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      transform: translateY(110%); transition: transform .25s ease; max-height: 86%; overflow-y: auto;
+    }
+    #sheet.open { transform: translateY(0); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .sheet-head h3 { font-size: 19px; font-weight: 700; }
+    .kv { font-size: 14px; color: #6a6a70; margin: 6px 0 2px; }
+    .kv b { color: var(--ink); font-weight: 600; }
+    .sheet-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .mini { height: 48px; font-size: 15px; }
+    #toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
+      background: rgba(10,10,10,.92); color: #fff; font-size: 14px; font-weight: 500;
+      padding: 12px 20px; border-radius: 999px; opacity: 0; pointer-events: none;
+      transition: all .25s ease; z-index: 40; max-width: 86%; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .spin {
+      width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+      border-radius: 50%; animation: rot .7s linear infinite; display: inline-block; margin-right: 9px;
+      vertical-align: -3px;
+    }
+    .spin.dark { border-color: rgba(0,0,0,.25); border-top-color: #0a0a0a; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+  </style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ welcome ============ -->
+  <section class="screen active" id="s-welcome">
+    <div class="blob-layer">
+      <div class="blob b1" data-art data-shape="circle" data-color="#12c964" data-size="86"></div>
+      <div class="blob b2" data-art data-shape="star" data-color="#ff9f0a" data-size="92"></div>
+      <div class="blob b3" data-art data-shape="hexagon" data-color="#f5223c" data-size="84"></div>
+      <div class="blob b4" data-art data-shape="cloud" data-color="#2f6bff" data-size="96"></div>
+      <div class="blob b5" data-art data-shape="blob" data-color="#ff2d9b" data-size="78"></div>
+    </div>
+    <div class="welcome-center">
+      <h1 class="brand">Mr.bot</h1>
+      <p class="tag">Your team of always-on Bots<br>that finish the work.</p>
+      <div class="auth-btns">
+        <button class="btn btn-dark" onclick="show('s-login')">Log in</button>
+        <button class="btn btn-soft" onclick="show('s-signup')">Sign up</button>
+      </div>
+      <button class="linkbtn" onclick="openScanner()"><b>Scan QR code</b> — connect without a password</button>
+      <button class="linkbtn" id="continue-btn" hidden onclick="continueToPc()">Already signed in? <b>Open your PC workspace →</b></button>
+    </div>
+  </section>
+
+  <!-- ============ log in ============ -->
+  <section class="screen" id="s-login">
+    <div class="auth-top"><button class="round-btn" onclick="show('s-welcome')">←</button></div>
+    <div class="auth-body">
+      <h2 class="headline">Welcome<br>back</h2>
+      <p class="sub">Your PC connects this phone with a <b>code</b>, not a password. Open <b>Settings → Devices → Connect with QR code</b> on your PC, then scan it or type the six digits.</p>
+      <button class="btn btn-dark cta" id="scan-btn" onclick="openScanner()">Scan QR code on my PC</button>
+      <div class="fields">
+        <label class="lbl" for="pair-code">Pairing code</label>
+        <input class="field" id="pair-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+      </div>
+      <div class="err" id="pair-err" hidden></div>
+      <button class="btn btn-dark cta" id="pair-btn" onclick="doPair()">Connect with code</button>
+      <p class="or">or log in with email</p>
+      <div class="fields">
+        <label class="lbl" for="login-email">Email</label>
+        <input class="field" id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="you@example.com" />
+        <label class="lbl" for="login-pass">Password</label>
+        <input class="field" id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <label class="lbl" for="login-server">Your PC address <span class="opt">(optional — leave empty to find it automatically)</span></label>
+        <input class="field" id="login-server" type="text" inputmode="url" placeholder="http://192.168.1.20:8799" />
+      </div>
+      <div class="err" id="login-err" hidden></div>
+      <button class="btn btn-dark cta" id="login-btn" onclick="doLogin()">Log in</button>
+      <p class="switch">No account yet? <a onclick="show('s-signup')">Sign up</a></p>
+    </div>
+  </section>
+
+  <!-- ============ sign up ============ -->
+  <section class="screen" id="s-signup">
+    <div class="auth-top"><button class="round-btn" onclick="show('s-welcome')">←</button></div>
+    <div class="auth-body">
+      <h2 class="headline">Create your<br>account</h2>
+      <p class="sub">Your account lives on your PC, so this signs you in there and opens your workspace.</p>
+      <div class="fields">
+        <label class="lbl" for="signup-email">Email</label>
+        <input class="field" id="signup-email" type="email" inputmode="email" autocomplete="username" placeholder="you@example.com" />
+        <label class="lbl" for="signup-pass">Password <span class="opt">(at least 6 characters)</span></label>
+        <input class="field" id="signup-pass" type="password" autocomplete="new-password" placeholder="••••••••" />
+        <label class="lbl" for="signup-server">Your PC address <span class="opt">(optional — leave empty to find it automatically)</span></label>
+        <input class="field" id="signup-server" type="text" inputmode="url" placeholder="http://192.168.1.20:8799" />
+      </div>
+      <div class="err" id="signup-err" hidden></div>
+      <button class="btn btn-dark cta" id="signup-btn" onclick="doSignup()">Sign up</button>
+      <p class="switch">Already have an account? <a onclick="show('s-login')">Log in</a></p>
+    </div>
+  </section>
+
+  <!-- ============ no PC notice ============ -->
+  <section class="screen" id="s-nopc">
+    <div class="auth-top"><button class="round-btn" onclick="show('s-welcome')">←</button></div>
+    <div class="auth-body center">
+      <div class="nopc-art" data-art data-shape="squircle" data-color="#0a0a0a" data-size="96"></div>
+      <h2 class="headline">No PC found</h2>
+      <p class="sub">You don't have a PC connected yet. <b>Sign up on the PC software first</b> — open Mr.bot on your computer, create the account there, then come back and log in here with the <b>same email</b> to open your workspace.</p>
+      <div style="width:100%; margin-top: 30px; display:flex; flex-direction:column; gap:6px;">
+        <button class="btn btn-dark" onclick="show('s-login')">Back to log in</button>
+        <button class="linkbtn" onclick="enterPhoneMode()">Continue without a PC</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ home / bots ============ -->
+  <section class="screen" id="s-home">
+    <div class="topbar">
+      <button class="avatar-btn" onclick="openSettings()">AA</button>
+      <div class="top-actions">
+        <button class="icon-btn" aria-label="Plugins" onclick="show('s-plugins')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="New bot" onclick="openCreate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="featured" id="featured"></div>
+      <div class="sec-label">Recent</div>
+      <div id="bot-list"></div>
+      <div style="height: 90px;"></div>
+    </div>
+    <button class="fab" aria-label="Chat" onclick="openChat('chief')">
+      <svg width="26" height="26" viewBox="0 0 100 100"><path fill="#fff" d="M50 4 C56 28 72 44 96 50 C72 56 56 72 50 96 C44 72 28 56 4 50 C28 44 44 28 50 4 Z"/></svg>
+    </button>
+  </section>
+
+  <!-- ============ chat ============ -->
+  <section class="screen" id="s-chat">
+    <div class="chat-head">
+      <button class="round-btn" onclick="show('s-home')">←</button>
+      <div class="name-pill"><span id="chat-avatar"></span><span class="who" id="chat-name">Chief of Staff</span></div>
+      <button class="round-btn" onclick="openSettings()">⋯</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <button class="rnd" onclick="toast('Attachments come from your PC workspace')">＋</button>
+      <input class="pill" id="chat-input" placeholder="Ask Chief of Staff" onkeydown="if(event.key==='Enter')sendMsg()" />
+      <button class="rnd" id="mic-btn" onclick="startVoice()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a3a40" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ plugins ============ -->
+  <section class="screen" id="s-plugins">
+    <div class="pl-top">
+      <button class="avatar-btn" onclick="openSettings()">AA</button>
+      <div class="top-actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <div class="pl-sheet">
+      <div class="pl-head">
+        <button class="round-btn" onclick="show('s-home')">←</button>
+        <h2>Plugins</h2>
+      </div>
+      <div class="search-row">
+        <input id="pl-search" placeholder="Search plugins" oninput="renderPlugins()" />
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+      </div>
+      <div id="pl-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ create bot ============ -->
+  <section class="screen" id="s-create">
+    <div class="cr-card">
+      <div class="cr-head">
+        <button class="round-btn" onclick="show('s-home')">✕</button>
+        <h2>Create New Bot</h2>
+      </div>
+      <div class="cr-preview" id="cr-preview"></div>
+      <input class="name-input" id="cr-name" placeholder="Bot name" value="Personal Shopper" />
+      <div class="shape-grid" id="cr-shapes"></div>
+      <div class="colors" id="cr-colors"></div>
+      <div class="cr-create">
+        <button class="btn btn-dark" onclick="createBot()">Create</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ settings sheet ============ -->
+  <div id="sheet-back" onclick="closeSheet()"></div>
+  <div id="sheet">
+    <div class="sheet-head">
+      <h3>Account</h3>
+      <button class="round-btn" onclick="closeSheet()">✕</button>
+    </div>
+    <p class="kv">Signed in as <b id="sheet-email">not signed in</b></p>
+    <label class="lbl" for="sheet-server">PC address</label>
+    <input class="field" id="sheet-server" type="text" inputmode="url" placeholder="http://192.168.1.20:8799" />
+    <label class="lbl" for="sheet-key">Phone AI key <span class="opt">(optional, works without a PC)</span></label>
+    <input class="field" id="sheet-key" type="password" placeholder="gsk_... or sk-..." />
+    <div class="sheet-actions">
+      <button class="btn btn-dark mini" onclick="sheetOpenPc()">Open PC workspace</button>
+      <button class="btn btn-soft mini" onclick="sheetSave()">Save details</button>
+      <button class="linkbtn" onclick="sheetSignOut()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- ============ QR scanner ============ -->
+  <div class="scanner" id="scanner" hidden>
+    <div class="scan-title">Scan the code on your PC</div>
+    <div class="scan-view off" id="scan-view">
+      <video id="scan-video" autoplay playsinline muted></video>
+      <div class="scan-frame"></div>
+    </div>
+    <p class="scan-hint" id="scan-msg">In Mr.bot on your computer open <b>Settings → Devices → Connect with QR code</b>, then point your camera at it.</p>
+    <div class="scan-manual">
+      <input class="field" id="scan-code" type="text" autocomplete="one-time-code" placeholder="7KQ2-M9XD-H4TP" />
+      <button class="btn" id="scan-go" onclick="submitManual()">Connect</button>
+    </div>
+    <button class="linkbtn" style="color:#a0a0a5" onclick="closeScanner()">Cancel</button>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="jsQR.js"></script>
+<script>
+"use strict";
+
+/* ---------------- art ---------------- */
+const SHAPES = {
+  circle:   '<circle cx="50" cy="50" r="46"/>',
+  oval:     '<ellipse cx="50" cy="50" rx="48" ry="37"/>',
+  squircle: '<rect x="7" y="7" width="86" height="86" rx="30"/>',
+  pill:     '<rect x="4" y="24" width="92" height="52" rx="26"/>',
+  triangle: '<path d="M50 9 C58 9 65 13 69 20 L85 47 C91 58 86 70 75 70 H25 C14 70 9 58 15 47 L31 20 C35 13 42 9 50 9 Z"/>',
+  hexagon:  '<path d="M50 6 L86 27 V73 L50 94 L14 73 V27 Z"/>',
+  cloud:    '<path d="M31 20 C43 12 58 14 66 25 C78 25 88 35 86 47 C94 57 89 71 77 74 C71 86 55 90 45 84 C33 90 17 83 16 69 C6 63 7 47 17 41 C15 29 23 22 31 20 Z"/>',
+  drop:     '<path d="M50 7 C63 25 81 39 81 56 C81 74 67 88 50 88 C33 88 19 74 19 56 C19 44 29 34 37 26 Z"/>',
+  flower:   '<path d="M50 7 C60 7 66 15 64 25 C74 21 84 27 84 37 C84 47 76 53 66 51 C72 59 72 71 64 77 C56 83 44 83 36 77 C28 71 28 59 34 51 C24 53 16 47 16 37 C16 27 26 21 36 25 C34 15 40 7 50 7 Z"/>',
+  star:     '<path d="M50 4 C56 28 72 44 96 50 C72 56 56 72 50 96 C44 72 28 56 4 50 C28 44 44 28 50 4 Z"/>',
+  blob:     '<path d="M29 18 C45 8 67 12 77 27 C90 39 92 61 81 74 C71 87 47 93 31 85 C14 77 6 57 12 39 C16 27 21 22 29 18 Z"/>'
+};
+function eyes() {
+  return '<g fill="#fff">' +
+    '<rect x="38" y="40" width="9" height="26" rx="4.5" transform="rotate(-12 42.5 53)"/>' +
+    '<rect x="55" y="40" width="9" height="26" rx="4.5" transform="rotate(-12 59.5 53)"/></g>';
+}
+function art(shape, color, size, withEyes) {
+  const path = SHAPES[shape] || SHAPES.circle;
+  const mark = withEyes === false ? "" : eyes();
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" style="display:block">' +
+    '<g fill="' + color + '">' + path + '</g>' + mark + '</svg>';
+}
+function paintArt(root) {
+  (root || document).querySelectorAll('[data-art]').forEach(el => {
+    if (el.dataset.painted) return;
+    el.innerHTML = art(el.dataset.shape, el.dataset.color, el.dataset.size || 64, el.dataset.eyes !== 'false');
+    el.dataset.painted = '1';
+  });
+}
+
+/* ---------------- navigation ---------------- */
+let current = 's-welcome';
+const BACK = {
+  's-login': 's-welcome', 's-signup': 's-welcome', 's-nopc': 's-welcome',
+  's-home': 's-welcome', 's-chat': 's-home', 's-plugins': 's-home', 's-create': 's-home'
+};
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  current = id;
+  if (id === 's-home') renderHome();
+  if (id === 's-plugins') renderPlugins();
+  const scroller = document.querySelector('#' + id + ' .scroll, #' + id + ' .auth-body, #' + id + ' .pl-sheet, #' + id + ' .cr-card');
+  if (scroller) scroller.scrollTop = 0;
+}
+window.onHardwareBack = function () {
+  if (document.getElementById('sheet').classList.contains('open')) { closeSheet(); return true; }
+  if (current === 's-welcome') return false;
+  show(BACK[current] || 's-welcome');
+  return true;
+};
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const val = id => ($(id) ? $(id).value.trim() : '');
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function showErr(id, msg) { const e = $(id); e.textContent = msg; e.hidden = false; }
+
+/* The mic asks the phone to listen and the words come back through onVoiceResult. In a browser there is no bridge, so
+   it falls back to the web speech API, and says so when neither can listen. */
+let listening = false;
+let browserRecognition = null;
+function setMic(on) {
+  listening = on;
+  const btn = $('mic-btn');
+  if (!btn) return;
+  btn.classList.toggle('recording', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+window.onVoiceResult = function (text) {
+  setMic(false);
+  const words = (text || '').trim();
+  if (!words) return;
+  const input = $('chat-input');
+  if (!input) return;
+  input.value = input.value ? input.value + ' ' + words : words;
+  input.focus();
+};
+function startVoice() {
+  if (listening) { if (browserRecognition) { try { browserRecognition.stop(); } catch (e) {} } setMic(false); return; }
+  if (window.MrBot && typeof window.MrBot.listen === 'function') { setMic(true); window.MrBot.listen(); return; }
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) { toast('This browser cannot listen. Type instead.'); return; }
+  try {
+    browserRecognition = new Ctor();
+    browserRecognition.lang = document.documentElement.lang || 'en-US';
+    browserRecognition.interimResults = false;
+    browserRecognition.onresult = (e) => window.onVoiceResult(e.results[0][0].transcript);
+    browserRecognition.onerror = () => { setMic(false); toast('Could not hear that. Try again.'); };
+    browserRecognition.onend = () => setMic(false);
+    setMic(true);
+    browserRecognition.start();
+  } catch (e) { setMic(false); toast('Could not start the microphone.'); }
+}
+function hideErr(id) { const e = $(id); e.hidden = true; e.textContent = ''; }
+function busy(btnId, label, on, dark) {
+  const b = $(btnId);
+  b.disabled = on;
+  b.innerHTML = on ? '<span class="spin' + (dark ? '' : ' dark') + '"></span>' + label : label;
+}
+function bridge() { return window.MrBot && typeof window.MrBot === 'object' ? window.MrBot : null; }
+
+/* ---------------- auth ---------------- */
+function authCall(action, email, password, server) {
+  return new Promise(resolve => {
+    const b = bridge();
+    if (!b || typeof b[action] !== 'function') { resolve({ ok: false, code: 'unreachable' }); return; }
+    window.__authCb = resolve;
+    b[action](email, password, server, '__authCb');
+  });
+}
+function openPc(url) {
+  const b = bridge();
+  if (!b) { toast('PC workspace needs the phone app'); return; }
+  toast('Opening your PC workspace…');
+  b.openWorkspace(url);
+}
+function continueToPc() {
+  const b = bridge();
+  if (b && b.savedServer && b.savedServer()) openPc(b.savedServer());
+}
+function rememberAccount(email, server) {
+  if (email) localStorage.setItem('mrbot_email', email);
+  if (server) localStorage.setItem('mrbot_server', server);
+}
+
+/* ---------------- scan a QR to connect ---------------- */
+let scanStream = null, scanFrame = 0;
+const scanCanvas = document.createElement('canvas');
+const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+function pairCall(text) {
+  return new Promise(resolve => {
+    const b = bridge();
+    if (!b || typeof b.pair !== 'function') { resolve({ ok: false, code: 'unreachable' }); return; }
+    window.__pairCb = resolve;
+    b.pair(text, val('login-server') || localStorage.getItem('mrbot_server') || '', '__pairCb');
+  });
+}
+
+async function openScanner() {
+  hideErr('login-err');
+  $('scan-code').value = '';
+  setScanMsg('In Mr.bot on your computer open <b>Settings → Devices → Connect with QR code</b>, then point your camera at it.', false);
+  $('scanner').hidden = false;
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch (e) {
+    $('scan-view').classList.add('off');
+    setScanMsg('Camera unavailable — type the pairing code shown on your PC instead.', false);
+    return;
+  }
+  const video = $('scan-video');
+  video.srcObject = scanStream;
+  try { await video.play(); } catch (e) {}
+  $('scan-view').classList.remove('off');
+  scanLoop();
+}
+
+function closeScanner() {
+  $('scanner').hidden = true;
+  if (scanFrame) cancelAnimationFrame(scanFrame);
+  scanFrame = 0;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $('scan-video').srcObject = null;
+}
+
+function setScanMsg(html, bad) {
+  const el = $('scan-msg');
+  el.innerHTML = html;
+  el.classList.toggle('bad', Boolean(bad));
+}
+
+function scanLoop() {
+  if (!scanStream) return;
+  const video = $('scan-video');
+  if (video.readyState >= 2 && video.videoWidth > 0) {
+    const w = video.videoWidth, h = video.videoHeight;
+    if (scanCanvas.width !== w) { scanCanvas.width = w; scanCanvas.height = h; }
+    scanCtx.drawImage(video, 0, 0, w, h);
+    const decode = typeof window.jsQR === 'function' ? window.jsQR : (window.jsQR && window.jsQR.default);
+    let found = null;
+    try { found = decode ? decode(scanCtx.getImageData(0, 0, w, h).data, w, h) : null; } catch (e) {}
+    if (found && found.data) { void connectWith(found.data); return; }
+  }
+  scanFrame = requestAnimationFrame(scanLoop);
+}
+
+function submitManual() {
+  const text = val('scan-code');
+  if (!text) { setScanMsg('Type the pairing code shown on your PC, then tap Connect.', true); return; }
+  void connectWith(text);
+}
+
+async function doPair() {
+  const code = val('pair-code').replace(/[^0-9]/g, '');
+  if (code.length !== 6) { showErr('pair-err', 'The code on your PC is six digits.'); return; }
+  hideErr('pair-err');
+  await connectWith(code);
+}
+
+async function connectWith(text) {
+  const clean = String(text || '').trim();
+  if (!clean || connectWith.busy) return;
+  closeScanner();
+  connectWith.busy = true;
+  busy('scan-btn', 'Connecting…', true, true);
+  const res = await pairCall(clean);
+  connectWith.busy = false;
+  busy('scan-btn', 'Scan QR code on my PC', false, true);
+  if (res.ok) {
+    rememberAccount('', res.server);
+    localStorage.setItem('mrbot_paired', '1');
+    toast('Connected — opening your PC workspace…');
+    setTimeout(() => openPc(res.server), 350);
+    return;
+  }
+  /* Typed into the code field, so the refusal belongs beside that field rather than under the password below it. */
+  showPairError(res, 'pair-err');
+  hideErr('login-err');
+}
+
+function showPairError(res, into = 'login-err') {
+  if (current !== 's-login') show('s-login');
+  if (res.code === 'unreachable') {
+    showErr(into, "We can't find your PC. Open the Mr.bot PC software, keep this phone on the same Wi-Fi, then scan the code again.");
+  } else if (res.code === 'pair' || res.code === 'rate') {
+    showErr(into, res.error || 'That pairing code was not accepted. On your PC open Settings → Devices and show a new QR code.');
+  } else if (res.code === 'invalid') {
+    showErr(into, res.error || 'That is not a pairing code.');
+  } else {
+    showErr(into, res.error || 'Your PC answered with an error. Try again.');
+  }
+}
+
+async function doLogin() {
+  if (doLogin.busy) return;
+  const email = val('login-email'), pass = val('login-pass');
+  const server = val('login-server') || localStorage.getItem('mrbot_server') || '';
+  if (!email.includes('@')) return showErr('login-err', 'Enter a valid email address.');
+  if (!pass) return showErr('login-err', 'Enter your password.');
+  hideErr('login-err');
+  doLogin.busy = true;
+  busy('login-btn', 'Checking…', true, true);
+  const res = await authCall('login', email, pass, server);
+  doLogin.busy = false;
+  busy('login-btn', 'Log in', false, true);
+  if (res.ok) {
+    rememberAccount(email, server || res.server);
+    toast('Signed in — opening your PC workspace…');
+    setTimeout(() => openPc(res.server), 350);
+    return;
+  }
+  if (res.code === 'auth') {
+    showErr('login-err', "That email and password don't match an account on your PC. If you don't have an account, sign up on the PC software first.");
+  } else if (/pair this device/i.test(res.error || '')) {
+    /* The PC's own phone bridge answers this: it takes a paired device, never an email and password. The code on the
+       PC screen is the only way in, so send the person to it instead of letting them guess a password again. */
+    showErr('login-err', 'Your PC connects this phone with a code, not a password. On your PC open Settings, then Devices, then Connect with QR code, and scan it or type the six-digit code here.');
+  } else if (res.code === 'invalid') {
+    showErr('login-err', res.error || 'Check your email and password.');
+  } else if (res.code === 'server') {
+    showErr('login-err', res.error || 'Your PC answered with an error. Try again.');
+  } else {
+    showErr('login-err', "We can't find your PC. Open the Mr.bot PC software, keep this phone on the same Wi-Fi, then try again — or type your PC address above.");
+  }
+}
+
+async function doSignup() {
+  if (doSignup.busy) return;
+  const email = val('signup-email'), pass = val('signup-pass');
+  const server = val('signup-server') || localStorage.getItem('mrbot_server') || '';
+  if (!email.includes('@')) return showErr('signup-err', 'Enter a valid email address.');
+  if (pass.length < 6) return showErr('signup-err', 'Password must be at least 6 characters.');
+  hideErr('signup-err');
+  doSignup.busy = true;
+  busy('signup-btn', 'Creating…', true, true);
+  const res = await authCall('signup', email, pass, server);
+  doSignup.busy = false;
+  busy('signup-btn', 'Sign up', false, true);
+  if (res.ok) {
+    rememberAccount(email, server || res.server);
+    toast('Account created — opening your PC workspace…');
+    setTimeout(() => openPc(res.server), 400);
+    return;
+  }
+  if (res.code === 'unreachable') { show('s-nopc'); return; }
+  if (res.code === 'exists') {
+    showErr('signup-err', 'This email already has an account on that PC. Log in instead.');
+    return;
+  }
+  showErr('signup-err', res.error || "Your PC answered with an error. Try again.");
+}
+
+function enterPhoneMode() {
+  show('s-home');
+}
+
+/* ---------------- bots ---------------- */
+const BOTS = [
+  { id: 'chief', name: 'Chief of Staff', shape: 'circle', color: '#0a0a0a', star: true,
+    preview: 'Board deck v5 sent to the team.', time: '8:41 AM' },
+  { id: 'ea', name: 'EA', shape: 'drop', color: '#2f6bff',
+    preview: 'Your 2pm moved to 3pm — agenda updated.', time: '8:33 AM' },
+  { id: 'inbox', name: 'Inbox Manager', shape: 'cloud', color: '#12c964',
+    preview: '12 newsletters filed, 3 need you.', time: '8:20 AM' },
+  { id: 'sales', name: 'Sales Outbound', shape: 'squircle', color: '#12b886',
+    preview: 'Outreach drafts queued for approval.', time: '8:41 AM' },
+  { id: 'talent', name: 'Talent Scout', shape: 'blob', color: '#8b5a2b',
+    preview: 'Shortlist of 6 candidates ready.', time: '8:22 AM' },
+  { id: 'growth', name: 'Growth Marketer', shape: 'flower', color: '#ff9f0a',
+    preview: 'A/B copy variants ready to review.', time: '8:05 AM' },
+  { id: 'support', name: 'Customer Support', shape: 'flower', color: '#ff6b00',
+    preview: '12 tickets resolved, 2 escalated.', time: 'Yesterday' },
+  { id: 'expense', name: 'Expense Manager', shape: 'star', color: '#ff2d9b',
+    preview: 'Receipts coded — one needs a look.', time: 'Yesterday' },
+  { id: 'invoice', name: 'Invoice Collector', shape: 'cloud', color: '#8e8e93',
+    preview: 'Pulled 9 invoices from vendor portals.', time: 'Tuesday' },
+  { id: 'hunter', name: 'Apartment Hunter', shape: 'pill', color: '#12c964',
+    preview: '3 new listings match your filters.', time: 'Tuesday' }
+];
+const FEATURED = ['chief', 'ea', 'inbox'];
+const CANNED = [
+  'On it — I\'ll take care of this and come back to you.',
+  'Done. Want me to send it to the team as well?',
+  'Pulled the latest numbers and updated it.',
+  'Finished — next batch is queued for your review.'
+];
+let cannedIndex = 0;
+
+function renderHome() {
+  const featured = $('featured');
+  featured.innerHTML = FEATURED.map(id => {
+    const b = BOTS.find(x => x.id === id);
+    if (!b) return '';
+    return '<button class="feat" onclick="openChat(\'' + b.id + '\')">' +
+      '<span class="art-wrap">' + art(b.shape, b.color, 74) +
+      (b.star ? '<span class="star">★</span>' : '') + '</span>' +
+      '<span class="nm">' + b.name + '</span></button>';
+  }).join('');
+  $('bot-list').innerHTML = BOTS.map(b =>
+    '<div class="bot-row" onclick="openChat(\'' + b.id + '\')">' +
+    art(b.shape, b.color, 44) +
+    '<div class="txt"><div class="nm">' + b.name + '</div><div class="pv">' + b.preview + '</div></div>' +
+    '<div class="tm">' + b.time + '</div></div>'
+  ).join('');
+}
+
+/* ---------------- chat ---------------- */
+let activeBot = BOTS[0];
+const SEED = {
+  chief: [
+    { who: 'bot', text: 'GM! Can I get your approval for the board deck review at 2pm?' },
+    { who: 'bot', text: "Updated the numbers based on today's pull from Salesforce, Mercury, QuickBooks, and Hex." },
+    { who: 'doc', title: 'Q3 board deck v4', url: 'docs.google.com' },
+    { who: 'me', text: 'Can you add a slide for headcount and pull from Rippling' },
+    { who: 'bot', text: 'Pulled and added' },
+    { who: 'doc', title: 'Q3 board deck v5', url: 'docs.google.com' },
+    { who: 'me', text: 'Looks good, send it to the team' },
+    { who: 'bot', text: 'Sent' }
+  ]
+};
+function openChat(id) {
+  const bot = BOTS.find(b => b.id === id) || BOTS[0];
+  activeBot = bot;
+  $('chat-name').textContent = bot.name;
+  $('chat-avatar').innerHTML = art(bot.shape, bot.color, 30);
+  $('chat-input').placeholder = 'Ask ' + bot.name;
+  const msgs = $('msgs');
+  msgs.innerHTML = '<div class="day">Today 8:00 AM</div>';
+  const seed = SEED[bot.id] || [{ who: 'bot', text: "Hey — I'm " + bot.name + ". Tell me what needs doing and I'll take it from there." }];
+  seed.forEach(m => addBubble(m.text || m.title, m.who, m));
+  show('s-chat');
+}
+function addBubble(text, who, extra) {
+  const msgs = $('msgs');
+  let el;
+  if (who === 'doc') {
+    el = document.createElement('div');
+    el.className = 'doc';
+    el.innerHTML = '<div class="dic">▤</div><div><div class="dttl">' + extra.title + '</div>' +
+      '<div class="durl">' + extra.url + '</div></div>';
+  } else {
+    el = document.createElement('div');
+    el.className = 'bub ' + (who === 'me' ? 'me' : 'bot');
+    el.textContent = text;
+  }
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  return el;
+}
+async function sendMsg() {
+  const input = $('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addBubble(text, 'me');
+  const key = localStorage.getItem('mrbot_api_key') || '';
+  const bubble = addBubble('Thinking…', 'bot');
+  if (!key) {
+    setTimeout(() => { bubble.textContent = CANNED[cannedIndex++ % CANNED.length]; }, 700);
+    return;
+  }
+  const base = (localStorage.getItem('mrbot_api_url') || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
+  const model = localStorage.getItem('mrbot_api_model') || 'llama-3.3-70b-versatile';
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model, messages: [
+        { role: 'system', content: 'You are ' + activeBot.name + ' for Mr.bot. Speak raw, real and direct — no corporate polish.' },
+        { role: 'user', content: text }
+      ] })
+    });
+    const data = await res.json();
+    bubble.textContent = data?.choices?.[0]?.message?.content || data?.error?.message || 'No response';
+  } catch (e) {
+    bubble.textContent = 'Connection error: ' + e.message;
+  }
+}
+
+/* ---------------- plugins ---------------- */
+const PLUGINS = [
+  { id: 'gmail', name: 'Gmail', desc: 'Search, read, draft, and manage email', color: '#ea4335', letter: 'M', added: true, team: false },
+  { id: 'gcal', name: 'Google Calendar', desc: 'Search events and schedule meetings', color: '#4285f4', letter: '31', added: true, team: false },
+  { id: 'gdrive', name: 'Google Drive', desc: 'Search, read, create, and share files', color: '#34a853', letter: '▲', added: true, team: false },
+  { id: 'granola', name: 'Granola', desc: "Your meetings in your workflow. Granola gives access to your team's notes", color: '#6b8e23', letter: 'G', added: false, team: false },
+  { id: 'loom', name: 'Loom', desc: 'Record and share video updates with your team', color: '#625df5', letter: '✺', added: false, team: true },
+  { id: '1password', name: '1Password', desc: 'Share a dedicated vault with each bot through a service account', color: '#0364d3', letter: '1', added: false, team: true },
+  { id: 'airtable', name: 'Airtable', desc: 'Read and update bases your team already runs on', color: '#f82b60', letter: 'A', added: false, team: true }
+];
+function renderPlugins() {
+  const q = (val('pl-search') || '').toLowerCase();
+  const match = p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+  const row = p =>
+    '<div class="pl-row">' +
+    '<div class="pl-ic" style="background:' + p.color + '">' + p.letter + '</div>' +
+    '<div class="txt"><div class="nm">' + p.name + '</div><div class="ds">' + p.desc + '</div></div>' +
+    '<button class="chip' + (p.added ? ' on' : '') + '" onclick="togglePlugin(\'' + p.id + '\')">' +
+    (p.added ? '✓ Added' : 'Add') + '</button></div>';
+  const featured = PLUGINS.filter(p => !p.team && match(p));
+  const team = PLUGINS.filter(p => p.team && match(p));
+  $('pl-list').innerHTML =
+    '<div class="pl-sec"><span class="t">Featured</span><span class="v">View all</span></div>' +
+    (featured.map(row).join('') || '<p class="ds" style="padding:14px 4px">No plugins match.</p>') +
+    '<div class="pl-sec"><span class="t">Team plugins</span><span class="v">View all</span></div>' +
+    team.map(row).join('');
+}
+function togglePlugin(id) {
+  const p = PLUGINS.find(x => x.id === id);
+  if (!p) return;
+  p.added = !p.added;
+  renderPlugins();
+  toast(p.added ? p.name + ' added' : p.name + ' removed');
+}
+
+/* ---------------- create bot ---------------- */
+const CR_SHAPES = ['circle', 'oval', 'squircle', 'pill', 'triangle', 'hexagon', 'cloud', 'drop'];
+const CR_COLORS = ['#ffffff', '#8b5a2b', '#f5223c', '#ff6b00', '#ffb100', '#12c964',
+  '#12b886', '#2f6bff', '#8b5cf6', '#ff2d9b', '#8e8e93', '#0a0a0a'];
+let crShape = 'cloud', crColor = '#ff6b00';
+function openCreate() {
+  renderCreate();
+  show('s-create');
+}
+function renderCreate() {
+  $('cr-preview').innerHTML = art(crShape, crColor, 118);
+  $('cr-shapes').innerHTML = CR_SHAPES.map(s =>
+    '<button class="shape-opt' + (s === crShape ? ' sel' : '') + '" onclick="pickShape(\'' + s + '\')">' +
+    art(s, crColor, 54, false) + '</button>').join('');
+  $('cr-colors').innerHTML = CR_COLORS.map(c =>
+    '<button class="dot' + (c === crColor ? ' sel' : '') + '" style="background:' + c + '" onclick="pickColor(\'' + c + '\')"></button>').join('');
+}
+function pickShape(s) { crShape = s; renderCreate(); }
+function pickColor(c) { crColor = c; renderCreate(); }
+function createBot() {
+  const name = val('cr-name') || 'New Bot';
+  const id = 'bot_' + Date.now();
+  BOTS.push({ id, name, shape: crShape, color: crColor, preview: 'New bot — tap to start.', time: 'Now' });
+  show('s-home');
+  toast(name + ' created');
+}
+
+/* ---------------- settings sheet ---------------- */
+function openSettings() {
+  $('sheet-email').textContent = localStorage.getItem('mrbot_email') || 'not signed in';
+  const b = bridge();
+  const saved = b && b.savedServer ? b.savedServer() : '';
+  $('sheet-server').value = saved || localStorage.getItem('mrbot_server') || '';
+  $('sheet-key').value = localStorage.getItem('mrbot_api_key') || '';
+  $('sheet').classList.add('open');
+  $('sheet-back').classList.add('open');
+}
+function closeSheet() {
+  $('sheet').classList.remove('open');
+  $('sheet-back').classList.remove('open');
+}
+function sheetSave() {
+  localStorage.setItem('mrbot_server', val('sheet-server'));
+  localStorage.setItem('mrbot_api_key', val('sheet-key'));
+  toast('Saved');
+  closeSheet();
+}
+function sheetOpenPc() {
+  const b = bridge();
+  const url = (b && b.savedServer && b.savedServer()) || val('sheet-server') || localStorage.getItem('mrbot_server');
+  if (!url) { toast('Add your PC address first'); return; }
+  localStorage.setItem('mrbot_server', url);
+  openPc(url);
+}
+function sheetSignOut() {
+  const b = bridge();
+  if (b && b.signOut) b.signOut();
+  localStorage.removeItem('mrbot_email');
+  closeSheet();
+  show('s-welcome');
+  toast('Signed out');
+}
+
+/* ---------------- boot ---------------- */
+paintArt();
+$('login-email').value = localStorage.getItem('mrbot_email') || '';
+$('signup-email').value = localStorage.getItem('mrbot_email') || '';
+try {
+  const b = bridge();
+  if (b && b.hasSession && b.hasSession()) $('continue-btn').hidden = false;
+} catch (e) {}
+renderHome();
+renderPlugins();
+renderCreate();
+</script>
+</body>
+</html>

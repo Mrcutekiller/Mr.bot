@@ -96,8 +96,9 @@ export function showAppBesideChat(dispatch: SidePanelDispatch, preview: AppPrevi
 }
 
 /** Opens a link the way a published page's Open does: a page in the bot's browser panel when the desktop app has one,
- * anything else outside the chat. It never sends a message, starts a turn or opens a chat. With `beside`, a link in a
- * message to something a bot put online opens in the preview beside the chat instead of leaving it. */
+ * anything else outside the chat. It never sends a message, starts a turn or opens a chat. With `beside`, every web
+ * address opens in the preview beside the chat instead of leaving it, so a link a reply gives is read where it was
+ * given. */
 export function usePageOpener(options: { beside?: boolean } = {}): (url: string) => void {
   // Outside the app's store (a message drawn on its own) there is no panel: the page opens outside the chat.
   const store = useOptionalStoreRef();
@@ -106,21 +107,21 @@ export function usePageOpener(options: { beside?: boolean } = {}): (url: string)
   const beside = options.beside === true;
   return useCallback((url: string) => {
     const app = latest.current, state = app?.state();
+    const preview = app && beside && showable(url, window.location.origin) ? publishedLink(url) ?? { url, title: new URL(url).host } : null;
+    if (app && preview) return showAppBesideChat(app.dispatch, preview);
     const botId = app && state ? pagePanelBot(url, { selectedId: state.selectedId, bots: state.bots ?? [], groups: state.groups ?? [], config: state.config, desktop: window.ogb }) : null;
     if (app && botId) {
       requestPanelPage(botId, url);
       app.dispatch({ type: "toggleComputer", open: true });
       return;
     }
-    const preview = app && beside && showable(url, window.location.origin) ? publishedLink(url) : null;
-    if (app && preview) return showAppBesideChat(app.dispatch, preview);
     void openExternalLink(url).catch(() => {});
   }, [beside]);
 }
 
-/** A page link's click opens it like the card's Open; a click its hover card already took stays taken. */
+/** A web link's click opens it beside the chat; a click its hover card already took stays taken. */
 export function withPageOpen<T extends { onClick?: (event: MouseEvent<HTMLElement>) => void }>(href: string | undefined, open: (url: string) => void, anchor: T): T {
-  if (!publishedLink(href)) return anchor;
+  if (!href || !showable(href, typeof window === "undefined" ? "" : window.location.origin)) return anchor;
   const link = href as string;
   return { ...anchor, onClick: (event: MouseEvent<HTMLElement>) => {
     anchor.onClick?.(event);

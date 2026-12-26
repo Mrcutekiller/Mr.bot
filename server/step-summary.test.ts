@@ -105,6 +105,22 @@ describe("toolStep", () => {
     expect(step.detail).toBe(query);
   });
 
+  it("reads a desktop call as a look or an action by the tool, and by the app it names", () => {
+    expect(toolStep({ title: "mcp__moonlight__desktop_snapshot" })).toEqual({ activity: "read", target: "the screen" });
+    expect(toolStep({ title: "desktop_list_windows" })).toEqual({ activity: "read", target: "the screen" });
+    expect(toolStep({ title: "desktop_clipboard_get" })).toEqual({ activity: "read", target: "the screen" });
+    expect(toolStep({ title: "desktop_screenshot", input: toolDetailPreview({ app: "chrome" }) })).toEqual({ activity: "read", target: "Chrome" });
+    expect(toolStep({ title: "desktop_click", input: toolDetailPreview({ app: "chrome", x: 40, y: 90 }) })).toEqual({ activity: "tool", target: "Chrome" });
+    expect(toolStep({ title: "desktop_type", input: toolDetailPreview({ app: "Notepad", text: "hello" }) })).toEqual({ activity: "tool", target: "Notepad" });
+    expect(toolStep({ title: "desktop_clipboard_set", input: toolDetailPreview({ text: "copied" }) })).toEqual({ activity: "tool", target: "the desktop" });
+    expect(toolStep({ title: "desktop_launch", input: toolDetailPreview({ app: "chrome" }) })).toEqual({ activity: "tool", target: "Chrome" });
+  });
+
+  it("keeps a desktop step's name to the cap", () => {
+    const step = toolStep({ title: "desktop_type", input: toolDetailPreview({ app: "A".repeat(70) }) })!;
+    expect(step.target.length).toBeLessThanOrEqual(STEP_TARGET_MAX);
+  });
+
   it("says nothing it cannot read", () => {
     expect(toolStep({ title: "mcp__agents__ask_bot", input: toolDetailPreview({ bot: "Kai" }) })).toBeUndefined();
     expect(toolStep({ title: "WebFetch", input: toolDetailPreview({ url: "file:///etc/passwd" }) })).toBeUndefined();

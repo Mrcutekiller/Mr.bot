@@ -329,6 +329,8 @@ export function DevicesPage() {
           block={phones ? "phones" : undefined} notes={phones ? phoneNotes : undefined} notice={notice?.group === entry.group ? noticeLine : undefined}
           lead={phones && ctx.here ? <><PairWithCloudRow />{state && <OpenCodeRow c={c} state={state} />}</> : undefined}
           addLabel={phones && !canAddPhone ? null : t(ADD_LABEL[entry.group])}
+          qrLabel={phones && ctx.here && canAddPhone ? t("devicesPage.connectQr") : null}
+          onQr={phones && ctx.here && canAddPhone ? () => startPhone("qr") : null}
           onAdd={() => startAdding(ADD_KIND[entry.group], `[data-add-group="${entry.group}"]`)} />
         {phones && ctx.here && (state
           ? <ReachSection c={c} state={state} simple={!ctx.advanced} moreWaysAsked={anchor === "more-ways"} managedBy={blocked} onPair={startPhone} />

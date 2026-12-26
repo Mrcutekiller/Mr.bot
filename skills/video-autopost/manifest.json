@@ -1,0 +1,15 @@
+{
+  "id": "video-autopost",
+  "name": "Video Autopost",
+  "version": "1.0.0",
+  "description": "Create free AI videos, edit them for TikTok/Instagram/YouTube with ffmpeg, and publish or schedule them automatically via Buffer.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "autopost",
+    "tiktok",
+    "ffmpeg",
+    "ai videos",
+    "publish or schedule"
+  ],
+  "requiredCapabilities": []
+}

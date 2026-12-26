@@ -2,6 +2,7 @@
 // redacted again before it is cut. An environment assignment's value never leaves: the target skips assignments and the
 // detail masks their values.
 import { progressFile, type LiveStep } from "../shared/turn-progress.ts";
+import { cleanAppName } from "../shared/your-computer.ts";
 import { redactSecretsInText } from "./redact.ts";
 import { COMMAND_SUMMARY_MAX } from "./tool-summary.ts";
 
@@ -238,6 +239,10 @@ const FETCH = /fetch|read.?page|read.?url|get.?page|scrape|crawl/i;
 const WRITE = /^(?:write|write.?file|create.?file)$/i;
 const EDIT = /^(?:edit|multi.?edit|notebook.?edit|str.?replace|replace|apply.?patch)$/i;
 const READ = /^(?:read|read.?file|view|open.?file)$/i;
+const DESKTOP = /^desktop_/;
+/** Reads the screen or an app without changing it; every other desktop tool moves what is on it, so an unknown one
+ * reads as an action rather than a look. */
+const DESKTOP_OBSERVE = /^(?:snapshot|find|screenshot|get|is|wait|status|permissions|version|list_\w+|clipboard_get|skills_\w+|session_list|sandbox_(?:status|list)|trace_show)$/;
 
 function withDetail(step: LiveStep, detail: string | undefined): LiveStep {
   const shown = detail ? cut(detail, COMMAND_SUMMARY_MAX) : "";
@@ -247,6 +252,12 @@ function withDetail(step: LiveStep, detail: string | undefined): LiveStep {
 export function toolStep(call: { title?: string; summary?: string; input?: string }): LiveStep | undefined {
   const title = (call.title ?? "").replace(/^mcp__.+?__/, "").trim();
   const parsed = parsedInput(call.input);
+  if (DESKTOP.test(title)) {
+    const observing = DESKTOP_OBSERVE.test(title.slice("desktop_".length));
+    const app = inputField(parsed, ["app"]);
+    const target = (app && cleanAppName(app)) ?? (observing ? "the screen" : "the desktop");
+    return { activity: observing ? "read" : "tool", target: cut(target, STEP_TARGET_MAX) };
+  }
   if (call.summary?.trim()) {
     const target = commandTarget(call.summary);
     return target ? withDetail({ activity: "command", target }, maskAssignments(call.summary)) : undefined;

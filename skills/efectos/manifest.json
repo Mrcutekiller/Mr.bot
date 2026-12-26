@@ -1,0 +1,16 @@
+{
+  "id": "efectos",
+  "name": "Efectos",
+  "version": "1.0.0",
+  "description": "Apply the carousel, over-the-shoulder, wall, glass, or message-overlay effect to a video edit. Use when the user invokes /efectos or asks for one of these named video effects.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "efectos",
+    "/efectos",
+    "carousel",
+    "over-the-shoulder",
+    "message-overlay",
+    "video effect"
+  ],
+  "requiredCapabilities": []
+}

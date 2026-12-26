@@ -1,0 +1,15 @@
+{
+  "id": "xtool",
+  "name": "Xtool",
+  "version": "1.0.0",
+  "description": "Build, sign, and deploy native iOS apps without Xcode using xtool (https://github.com/xtool-org/xtool). Use when the user asks to create, build, package, or run an iOS app on iPhone/iPad from Windows, Linux, or macOS.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "xtool",
+    "ios app",
+    "iphone",
+    "ipad",
+    "xcode"
+  ],
+  "requiredCapabilities": []
+}

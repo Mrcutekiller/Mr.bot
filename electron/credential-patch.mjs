@@ -12,6 +12,7 @@ export const CREDENTIAL_PATCH = {
   modelgoApiKey: (value) => ({ modelgo: { key: value } }),
   metaApiKey: (value) => ({ meta: { key: value } }),
   deepseekApiKey: (value) => ({ deepseek: { key: value } }),
+  pirouterApiKey: (value) => ({ pirouter: { key: value } }),
   openaiCompatApiKey: (value) => ({ openaiCompat: { key: value } }),
   composioApiKey: (value) => ({ composio: { apiKey: value } }),
   xaiApiKey: (value) => ({ xai: { key: value } }),

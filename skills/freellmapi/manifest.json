@@ -1,0 +1,16 @@
+{
+  "id": "freellmapi",
+  "name": "Freellmapi",
+  "version": "1.0.0",
+  "description": "Connect and route across 87+ free LLM providers (Groq, Gemini, Cerebras, OpenRouter, NVIDIA NIM, Mistral, Hugging Face) using FreeLLMAPI's unified OpenAI-compatible /v1 endpoint.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "freellmapi",
+    "llm providers",
+    "openrouter",
+    "groq",
+    "openai-compatible",
+    "free llm"
+  ],
+  "requiredCapabilities": []
+}
